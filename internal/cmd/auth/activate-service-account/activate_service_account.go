@@ -96,7 +96,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			rt, err := sdkAuth.SetupAuth(cfg)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "setup auth: %v", err)
-				return &cliErr.ActivateServiceAccountError{}
+				return &cliErr.ActivateServiceAccountError{Err: err}
 			}
 
 			// Authenticates the service account and stores credentials
@@ -180,7 +180,7 @@ func runOIDCMode(params *types.CmdParams, model *inputModel) error {
 	rt, err := sdkAuth.SetupAuth(wifCfg)
 	if err != nil {
 		params.Printer.Debug(print.ErrorLevel, "setup workload identity federation auth: %v", err)
-		return &cliErr.ActivateServiceAccountError{}
+		return &cliErr.ActivateServiceAccountError{Err: err}
 	}
 
 	// credentials are never written to disk in OIDC mode
