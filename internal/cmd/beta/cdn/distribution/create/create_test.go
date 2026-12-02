@@ -52,6 +52,10 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 func flagsHTTPBackend() func(flagValues map[string]string) {
 	return func(flagValues map[string]string) {
 		delete(flagValues, flagBucket)
+		delete(flagValues, flagBucketURL)
+		delete(flagValues, flagBucketCredentialsAccessKeyID)
+		delete(flagValues, flagBucketRegion)
+		delete(flagValues, flagBucketPassword)
 		flagValues[flagHTTP] = "true"
 		flagValues[flagHTTPOriginURL] = "https://http-backend.example.com"
 	}
@@ -60,6 +64,9 @@ func flagsHTTPBackend() func(flagValues map[string]string) {
 func flagsBucketBackend() func(flagValues map[string]string) {
 	return func(flagValues map[string]string) {
 		delete(flagValues, flagHTTP)
+		delete(flagValues, flagHTTPOriginURL)
+		delete(flagValues, flagHTTPOriginRequestHeaders)
+		delete(flagValues, flagHTTPGeofencing)
 		flagValues[flagBucket] = "true"
 		flagValues[flagBucketURL] = "https://bucket-backend.example.com"
 		flagValues[flagBucketCredentialsAccessKeyID] = "access-key-id"
@@ -506,6 +513,84 @@ func TestParseInput(t *testing.T) {
 				func(model *inputModel) {
 					model.MonthlyLimitBytes = ptr.To[int64](1073741824)
 				}),
+		},
+		{
+			description: "both backends rejected",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagBucket] = "true"
+			}),
+			isValid: false,
+		},
+		{
+			description: "http backend with bucket url rejected",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagBucketURL] = "https://bucket-backend.example.com"
+			}),
+			isValid: false,
+		},
+		{
+			description: "http backend with bucket password rejected",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagBucketPassword] = "@" + testPwFile
+			}),
+			isValid: false,
+		},
+		{
+			description: "bucket backend with http origin url rejected",
+			flagValues: fixtureFlagValues(
+				flagsBucketBackend(),
+				func(flagValues map[string]string) {
+					flagValues[flagHTTPOriginURL] = "https://http-backend.example.com"
+				},
+			),
+			isValid: false,
+		},
+		{
+			description: "bucket backend with http geofencing rejected",
+			flagValues: fixtureFlagValues(
+				flagsBucketBackend(),
+				func(flagValues map[string]string) {
+					flagValues[flagHTTPGeofencing] = "https://dach.example.com DE"
+				},
+			),
+			isValid: false,
+		},
+		{
+			description: "http set to false rejected",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagHTTP] = "false"
+				delete(flagValues, flagHTTPOriginURL)
+			}),
+			isValid: false,
+		},
+		{
+			description: "bucket set to false rejected",
+			flagValues: fixtureFlagValues(
+				flagsBucketBackend(),
+				func(flagValues map[string]string) {
+					flagValues[flagBucket] = "false"
+					delete(flagValues, flagBucketURL)
+					delete(flagValues, flagBucketCredentialsAccessKeyID)
+					delete(flagValues, flagBucketRegion)
+					delete(flagValues, flagBucketPassword)
+				},
+			),
+			isValid: false,
+		},
+		{
+			description: "loki child flag without loki rejected",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagLokiPushURL] = "https://loki.example.com"
+			}),
+			isValid: false,
+		},
+		{
+			description: "loki set to false with loki child flag rejected",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagLoki] = "false"
+				flagValues[flagLokiUsername] = "loki-user"
+			}),
+			isValid: false,
 		},
 	}
 	for _, tt := range tests {
