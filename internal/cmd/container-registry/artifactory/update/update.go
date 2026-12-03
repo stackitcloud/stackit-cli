@@ -101,13 +101,8 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 
 			// Wait for async operation, if async mode not enabled
 			if !model.Async {
-				err := spinner.Run(params.Printer, "Updating artifactory", func() error {
-					waitResp, waitErr := wait.UpdateArtifactoryWaitHandler(ctx, apiClient.DefaultAPI, model.ProjectId, model.Region, model.ArtifactoryId).WaitWithContext(ctx)
-					if waitErr != nil {
-						return waitErr
-					}
-					resp = waitResp
-					return nil
+				resp, err = spinner.Run2(params.Printer, "Updating artifactory", func() (*registry.Artifactory, error) {
+					return wait.UpdateArtifactoryWaitHandler(ctx, apiClient.DefaultAPI, model.ProjectId, model.Region, model.ArtifactoryId).WaitWithContext(ctx)
 				})
 				if err != nil {
 					return fmt.Errorf("wait for artifactory update: %w", err)

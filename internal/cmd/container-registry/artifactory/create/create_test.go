@@ -108,12 +108,16 @@ func TestParseInput(t *testing.T) {
 			}),
 		},
 		{
-			description: "proxy url without credentials",
+			description: "with proxy without credentials",
 			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
 				flagValues[proxyUrlFlag] = testProxyUrl
 				flagValues[proxyRegistryTypeFlag] = testProxyRegistryType
 			}),
-			isValid: false,
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.ProxyUrl = utils.Ptr(testProxyUrl)
+				model.ProxyRegistryType = utils.Ptr(testProxyRegistryType)
+			}),
 		},
 		{
 			description: "with proxy full",
@@ -199,6 +203,14 @@ func TestParseInput(t *testing.T) {
 			description: "no values",
 			flagValues:  map[string]string{},
 			isValid:     false,
+		},
+		{
+			description: "proxy credentials without proxy url",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[proxyAccessKeyFlag] = testProxyAccessKey
+				flagValues[proxyAccessSecretFlag] = "@" + testSecretFile
+			}),
+			isValid: false,
 		},
 		{
 			description: "proxy description without proxy url",

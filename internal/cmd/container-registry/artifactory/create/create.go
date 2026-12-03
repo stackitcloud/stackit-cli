@@ -102,13 +102,8 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 
 			// Wait for async operation, if async mode not enabled
 			if !model.Async {
-				err := spinner.Run(params.Printer, "Creating artifactory", func() error {
-					waitResp, waitErr := wait.CreateArtifactoryWaitHandler(ctx, apiClient.DefaultAPI, model.ProjectId, model.Region, artifactoryId).WaitWithContext(ctx)
-					if waitErr != nil {
-						return waitErr
-					}
-					resp = waitResp
-					return nil
+				resp, err = spinner.Run2(params.Printer, "Creating artifactory", func() (*registry.Artifactory, error) {
+					return wait.CreateArtifactoryWaitHandler(ctx, apiClient.DefaultAPI, model.ProjectId, model.Region, artifactoryId).WaitWithContext(ctx)
 				})
 				if err != nil {
 					return fmt.Errorf("wait for artifactory creation: %w", err)
@@ -135,7 +130,8 @@ func configureFlags(cmd *cobra.Command, params *types.CmdParams) {
 	err := flags.MarkFlagsRequired(cmd, nameFlag)
 	cobra.CheckErr(err)
 
-	cmd.MarkFlagsRequiredTogether(proxyUrlFlag, proxyRegistryTypeFlag, proxyAccessKeyFlag, proxyAccessSecretFlag)
+	cmd.MarkFlagsRequiredTogether(proxyUrlFlag, proxyRegistryTypeFlag)
+	cmd.MarkFlagsRequiredTogether(proxyAccessKeyFlag, proxyAccessSecretFlag)
 }
 
 func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, error) {
@@ -153,9 +149,17 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 		return nil, err
 	}
 
-	hasProxy := proxyUrl != nil || proxyRegistryType != nil || proxyKey != nil || proxySecret != nil
-	if proxyDesc != nil && !hasProxy {
-		return nil, fmt.Errorf("--%s can only be set when configuring a proxy", proxyDescriptionFlag)
+	if proxyDesc != nil && (proxyUrl == nil || proxyRegistryType == nil) {
+		return nil, &cliErr.FlagValidationError{
+			Flag:    proxyDescriptionFlag,
+			Details: fmt.Sprintf("can only be set when configuring a proxy (--%s and --%s must also be set)", proxyUrlFlag, proxyRegistryTypeFlag),
+		}
+	}
+	if (proxyKey != nil || proxySecret != nil) && (proxyUrl == nil || proxyRegistryType == nil) {
+		return nil, &cliErr.FlagValidationError{
+			Flag:    proxyAccessKeyFlag,
+			Details: fmt.Sprintf("can only be set when configuring a proxy (--%s and --%s must also be set)", proxyUrlFlag, proxyRegistryTypeFlag),
+		}
 	}
 
 	model := inputModel{
