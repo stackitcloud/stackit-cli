@@ -59,6 +59,7 @@ const (
 	CDNCustomEndpointKey               = "cdn_custom_endpoint"
 	IntakeCustomEndpointKey            = "intake_custom_endpoint"
 	LogsCustomEndpointKey              = "logs_custom_endpoint"
+	TelemetryRouterCustomEndpointKey   = "telemetry_router_custom_endpoint"
 	ValkeyCustomEndpointKey            = "valkey_custom_endpoint"
 	ContainerRegistryCustomEndpointKey = "container_registry_custom_endpoint"
 	VPNCustomEndpointKey               = "vpn_custom_endpoint"
@@ -132,6 +133,7 @@ var ConfigKeys = []string{
 	ServiceAccountCustomEndpointKey,
 	ServiceEnablementCustomEndpointKey,
 	SfsCustomEndpointKey,
+	TelemetryRouterCustomEndpointKey,
 	TokenCustomEndpointKey,
 	ValkeyCustomEndpointKey,
 	ContainerRegistryCustomEndpointKey,
@@ -143,7 +145,12 @@ var configFolderPath string
 var profileFilePath string
 
 func InitConfig() {
-	initConfig(getInitialConfigDir())
+	dir := defaultConfigFolderPath
+	if dir == "" {
+		dir = getInitialConfigDir()
+	}
+
+	initConfig(dir)
 }
 
 func initConfig(configPath string) {
@@ -232,6 +239,7 @@ func setConfigDefaults() {
 	viper.SetDefault(AlbCustomEndpoint, "")
 	viper.SetDefault(AlbWafCustomEndpointKey, "")
 	viper.SetDefault(LogsCustomEndpointKey, "")
+	viper.SetDefault(TelemetryRouterCustomEndpointKey, "")
 	viper.SetDefault(CDNCustomEndpointKey, "")
 	viper.SetDefault(ValkeyCustomEndpointKey, "")
 	viper.SetDefault(ContainerRegistryCustomEndpointKey, "")
@@ -256,4 +264,9 @@ func getInitialProfileFilePath() string {
 	}
 
 	return filepath.Join(configFolderPath, fmt.Sprintf("%s.%s", profileFileName, profileFileExtension))
+}
+
+// SetDefaultConfigFolderPath overrides the default config folder path. Intended for testing.
+func SetDefaultConfigFolderPath(path string) {
+	defaultConfigFolderPath = path
 }
