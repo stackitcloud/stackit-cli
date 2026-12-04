@@ -62,6 +62,7 @@ const (
 	telemetryRouterCustomEndpointFlag   = "telemetry-router-custom-endpoint"
 	cdnCustomEndpointFlag               = "cdn-custom-endpoint"
 	vpnCustomEndpointFlag               = "vpn-custom-endpoint"
+	containerRegistryCustomEndpointFlag = "container-registry-custom-endpoint"
 )
 
 var (
@@ -117,6 +118,7 @@ type inputModel struct {
 	TelemetryRouterCustomEndpoint   bool
 	CDNCustomEndpoint               bool
 	VpnCustomEndpoint               bool
+	ContainerRegistryCustomEndpoint bool
 }
 
 func NewCmd(params *types.CmdParams) *cobra.Command {
@@ -319,6 +321,10 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 				viper.Set(config.VPNCustomEndpointKey, "")
 			}
 
+			if model.ContainerRegistryCustomEndpoint {
+				viper.Set(config.ContainerRegistryCustomEndpointKey, "")
+			}
+
 			err := config.Write()
 			if err != nil {
 				return fmt.Errorf("write config to file: %w", err)
@@ -380,6 +386,7 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().Bool(sfsCustomEndpointFlag, false, "SFS API base URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(cdnCustomEndpointFlag, false, "Custom CDN endpoint URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(vpnCustomEndpointFlag, false, "VPN API base URL. If unset, uses the default base URL")
+	cmd.Flags().Bool(containerRegistryCustomEndpointFlag, false, "Container Registry API base URL. If unset, uses the default base URL")
 }
 
 func parseInput(p *print.Printer, cmd *cobra.Command) *inputModel {
@@ -431,6 +438,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command) *inputModel {
 		TelemetryRouterCustomEndpoint:   flags.FlagToBoolValue(p, cmd, telemetryRouterCustomEndpointFlag),
 		CDNCustomEndpoint:               flags.FlagToBoolValue(p, cmd, cdnCustomEndpointFlag),
 		VpnCustomEndpoint:               flags.FlagToBoolValue(p, cmd, vpnCustomEndpointFlag),
+		ContainerRegistryCustomEndpoint: flags.FlagToBoolValue(p, cmd, containerRegistryCustomEndpointFlag),
 	}
 
 	p.DebugInputModel(model)

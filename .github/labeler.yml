@@ -41,6 +41,7 @@
     - "internal/cmd/ufw/**"
     - "internal/cmd/workflows/**"
     - "internal/cmd/valkey/**"
+    - "internal/cmd/container-registry/**"
 # databases
 "domain:Databases":
 - changed-files:
