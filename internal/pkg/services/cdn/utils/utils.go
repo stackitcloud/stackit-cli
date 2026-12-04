@@ -1,10 +1,40 @@
 package utils
 
 import (
+	"encoding/json"
+	"fmt"
 	"strings"
 
+	"github.com/spf13/cobra"
+
+	"github.com/stackitcloud/stackit-cli/internal/pkg/errors"
+	"github.com/stackitcloud/stackit-cli/internal/pkg/flags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
 )
+
+func ParseJSONFlag[T any](p *print.Printer, cmd *cobra.Command, flagName string) (*T, error) {
+	raw := flags.FlagToStringPointer(p, cmd, flagName)
+	if raw == nil {
+		return nil, nil
+	}
+
+	if strings.TrimSpace(*raw) == "null" {
+		return nil, &errors.FlagValidationError{
+			Flag:    flagName,
+			Details: "invalid JSON: must not be null",
+		}
+	}
+
+	var result T
+	if err := json.Unmarshal([]byte(*raw), &result); err != nil {
+		return nil, &errors.FlagValidationError{
+			Flag:    flagName,
+			Details: fmt.Sprintf("invalid JSON: %v", err),
+		}
+	}
+
+	return &result, nil
+}
 
 func ParseGeofencing(p *print.Printer, geofencingInput []string) *map[string][]string { //nolint:gocritic // convenient for setting the SDK payload
 	geofencing := make(map[string][]string)

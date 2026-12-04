@@ -111,7 +111,11 @@ func outputResult(p *print.Printer, outputFormat string, distribution *cdn.GetDi
 
 		content = append(content, buildDistributionTable(&d))
 
-		if d.Waf != nil {
+		if d.Config.Redirects != nil && len(d.Config.Redirects.Rules) > 0 {
+			content = append(content, buildRedirectsTable(d.Config.Redirects))
+		}
+
+		if d.Waf != nil || hasWAFConfigDetails(&d.Config.Waf) {
 			content = append(content, buildWAFTable(&d))
 		}
 
@@ -210,35 +214,149 @@ func buildDistributionTable(d *cdn.Distribution) tables.Table {
 	table.AddSeparator()
 	table.AddRow("BLOCKED IPS", strings.Join(d.Config.BlockedIps, ", "))
 	table.AddSeparator()
+
+	if len(d.Config.CacheConfig.CacheKeyHeaders) > 0 {
+		table.AddRow("CACHE KEY HEADERS", strings.Join(d.Config.CacheConfig.CacheKeyHeaders, ", "))
+		table.AddSeparator()
+	}
+
+	table.AddRow("QUERY STRING VARY ENABLED", d.Config.CacheConfig.QueryStringVaryEnabled)
+	table.AddSeparator()
+
+	if len(d.Config.CacheConfig.QueryStringVaryParameters) > 0 {
+		table.AddRow("QUERY STRING VARY PARAMETERS", strings.Join(d.Config.CacheConfig.QueryStringVaryParameters, ", "))
+		table.AddSeparator()
+	}
+
 	table.AddRow("DEFAULT CACHE DURATION", defaultCacheDuration)
 	table.AddSeparator()
+	table.AddRow("FORWARD HOST HEADER", d.Config.ForwardHostHeader)
+	table.AddSeparator()
+
+	if d.Config.Labels != nil && len(*d.Config.Labels) > 0 {
+		table.AddRow("LABELS", utils.JoinStringMap(*d.Config.Labels, "=", ", "))
+		table.AddSeparator()
+	}
+
 	table.AddRow("LOG SINK PUSH URL", logSinkPushUrl)
 	table.AddSeparator()
 	table.AddRow("MONTHLY LIMIT (BYTES)", monthlyLimitBytes)
 	table.AddSeparator()
 	table.AddRow("OPTIMIZER ENABLED", optimizerEnabled)
 	table.AddSeparator()
+	table.AddRow("STRIP RESPONSE COOKIES", d.Config.StripResponseCookies)
+	table.AddSeparator()
+	table.AddRow("TLS 1.0 ENABLED", d.Config.Tls.EnableTls10)
+	table.AddSeparator()
+	table.AddRow("TLS 1.1 ENABLED", d.Config.Tls.EnableTls11)
+	table.AddSeparator()
+
+	if d.Config.Waf.Mode != "" {
+		table.AddRow("WAF MODE", d.Config.Waf.Mode)
+		table.AddSeparator()
+	}
+
+	if d.Config.Waf.Type != "" {
+		table.AddRow("WAF TYPE", d.Config.Waf.Type)
+		table.AddSeparator()
+	}
+
+	if d.Config.Waf.ParanoiaLevel != nil {
+		table.AddRow("WAF PARANOIA LEVEL", *d.Config.Waf.ParanoiaLevel)
+		table.AddSeparator()
+	}
 
 	return table
+}
+
+func buildRedirectsTable(redirects *cdn.RedirectConfig) tables.Table {
+	table := tables.NewTable()
+	table.SetTitle("Redirects")
+	table.SetHeader("TARGET URL", "STATUS CODE", "ENABLED", "DESCRIPTION", "MATCHERS")
+
+	for _, rule := range redirects.Rules {
+		enabled := true
+		if rule.Enabled != nil {
+			enabled = *rule.Enabled
+		}
+
+		description := ""
+		if rule.Description != nil {
+			description = *rule.Description
+		}
+
+		var matchers []string
+		for _, m := range rule.Matchers {
+			matchers = append(matchers, strings.Join(m.Values, ", "))
+		}
+
+		table.AddRow(rule.TargetUrl, rule.StatusCode, enabled, description, strings.Join(matchers, "; "))
+	}
+
+	return table
+}
+
+func hasWAFConfigDetails(waf *cdn.WafConfig) bool {
+	return len(waf.AllowedHttpMethods) > 0 ||
+		len(waf.AllowedHttpVersions) > 0 ||
+		len(waf.AllowedRequestContentTypes) > 0 ||
+		len(waf.EnabledRuleCollectionIds) > 0 ||
+		len(waf.DisabledRuleCollectionIds) > 0 ||
+		len(waf.LogOnlyRuleCollectionIds) > 0 ||
+		len(waf.EnabledRuleGroupIds) > 0 ||
+		len(waf.DisabledRuleGroupIds) > 0 ||
+		len(waf.LogOnlyRuleGroupIds) > 0 ||
+		len(waf.EnabledRuleIds) > 0 ||
+		len(waf.DisabledRuleIds) > 0 ||
+		len(waf.LogOnlyRuleIds) > 0
 }
 
 func buildWAFTable(d *cdn.Distribution) tables.Table {
 	table := tables.NewTable()
 	table.SetTitle("WAF")
 
-	for _, disabled := range d.Waf.DisabledRules {
-		table.AddRow("DISABLED RULE ID", disabled.Id)
-		table.AddSeparator()
+	addSliceRow := func(label string, values []string) {
+		if len(values) > 0 {
+			table.AddRow(label, strings.Join(values, ", "))
+			table.AddSeparator()
+		}
 	}
 
-	for _, enabled := range d.Waf.EnabledRules {
-		table.AddRow("ENABLED RULE ID", enabled.Id)
-		table.AddSeparator()
-	}
+	wafCfg := &d.Config.Waf
+	addSliceRow("ALLOWED HTTP METHODS", wafCfg.AllowedHttpMethods)
+	addSliceRow("ALLOWED HTTP VERSIONS", wafCfg.AllowedHttpVersions)
+	addSliceRow("ALLOWED REQUEST CONTENT TYPES", wafCfg.AllowedRequestContentTypes)
+	addSliceRow("ENABLED RULE COLLECTIONS", wafCfg.EnabledRuleCollectionIds)
+	addSliceRow("DISABLED RULE COLLECTIONS", wafCfg.DisabledRuleCollectionIds)
+	addSliceRow("LOG-ONLY RULE COLLECTIONS", wafCfg.LogOnlyRuleCollectionIds)
+	addSliceRow("ENABLED RULE GROUPS", wafCfg.EnabledRuleGroupIds)
+	addSliceRow("DISABLED RULE GROUPS", wafCfg.DisabledRuleGroupIds)
+	addSliceRow("LOG-ONLY RULE GROUPS", wafCfg.LogOnlyRuleGroupIds)
+	addSliceRow("CONFIGURED ENABLED RULES", wafCfg.EnabledRuleIds)
+	addSliceRow("CONFIGURED DISABLED RULES", wafCfg.DisabledRuleIds)
+	addSliceRow("CONFIGURED LOG-ONLY RULES", wafCfg.LogOnlyRuleIds)
 
-	for _, logOnly := range d.Waf.LogOnlyRules {
-		table.AddRow("LOG-ONLY RULE ID", logOnly.Id)
-		table.AddSeparator()
+	if d.Waf != nil {
+		disabled := make([]string, 0, len(d.Waf.DisabledRules))
+		for _, rule := range d.Waf.DisabledRules {
+			disabled = append(disabled, rule.Id)
+		}
+
+		addSliceRow("DISABLED RULE IDS", disabled)
+
+		enabled := make([]string, 0, len(d.Waf.EnabledRules))
+		for _, rule := range d.Waf.EnabledRules {
+			enabled = append(enabled, rule.Id)
+		}
+
+		addSliceRow("ENABLED RULE IDS", enabled)
+
+		logOnly := make([]string, 0, len(d.Waf.LogOnlyRules))
+		for _, rule := range d.Waf.LogOnlyRules {
+			logOnly = append(logOnly, rule.Id)
+		}
+
+		addSliceRow("LOG-ONLY RULE IDS", logOnly)
 	}
 
 	return table

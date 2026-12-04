@@ -144,13 +144,24 @@ func TestParseInput(t *testing.T) {
 					flagValues[flagRegions.Name()] = "EU,US"
 					flagValues[flagBlockedCountries] = "DE,AT,CH"
 					flagValues[flagBlockedIPs] = "127.0.0.1,10.0.0.8"
+					flagValues[flagCacheKeyHeaders] = "Accept-Encoding,X-Custom"
+					flagValues[flagCacheQueryStringVary] = "true"
+					flagValues[flagCacheQueryStringVaryParameters] = "page,sort"
 					flagValues[flagDefaultCacheDuration] = "P1DT12H"
+					flagValues[flagForwardHostHeader] = "true"
+					flagValues[flagLabels] = "env=prod"
+					flagValues[flagLabelsToRemove] = "old-key"
 					flagValues[flagLoki] = "true"
 					flagValues[flagLokiUsername] = "loki-user"
 					flagValues[flagLokiPassword] = "@" + testPwFile
 					flagValues[flagLokiPushURL] = "https://loki.example.com"
 					flagValues[flagMonthlyLimitBytes] = fmt.Sprintf("%d", testMonthlyLimitBytes)
 					flagValues[flagOptimizer] = "true"
+					flagValues[flagRedirects] = `{"rules":[{"matchers":[{"values":["/old/*"]}],"statusCode":301,"targetUrl":"https://example.com/new"}]}`
+					flagValues[flagStripResponseCookies] = "true"
+					flagValues[flagTLSEnable10] = "true"
+					flagValues[flagTLSEnable11] = "false"
+					flagValues[flagWAF] = `{"mode":"LOG_ONLY","paranoiaLevel":"L2"}`
 				},
 			),
 			isValid: true,
@@ -159,7 +170,17 @@ func TestParseInput(t *testing.T) {
 					model.Regions = []cdn.Region{cdn.REGION_EU, cdn.REGION_US}
 					model.BlockedCountries = []string{"DE", "AT", "CH"}
 					model.BlockedIPs = []string{"127.0.0.1", "10.0.0.8"}
+					model.CacheConfig = &cdn.CacheConfigPatch{
+						CacheKeyHeaders:           []string{"Accept-Encoding", "X-Custom"},
+						QueryStringVaryEnabled:    new(true),
+						QueryStringVaryParameters: []string{"page", "sort"},
+					}
 					model.DefaultCacheDuration = "P1DT12H"
+					model.ForwardHostHeader = new(true)
+					model.Labels = &map[string]*string{
+						"env":     new("prod"),
+						"old-key": nil,
+					}
 					model.Loki = &lokiInputModel{
 						Username: "loki-user",
 						PushURL:  "https://loki.example.com",
@@ -167,6 +188,27 @@ func TestParseInput(t *testing.T) {
 					}
 					model.MonthlyLimitBytes = utils.Ptr(testMonthlyLimitBytes)
 					model.Optimizer = utils.Ptr(true)
+					model.Redirects = &cdn.RedirectConfig{
+						Rules: []cdn.RedirectRule{
+							{
+								Matchers:             []cdn.Matcher{{Values: []string{"/old/*"}, AdditionalProperties: map[string]any{}}},
+								StatusCode:           cdn.REDIRECTRULESTATUSCODE__301,
+								TargetUrl:            "https://example.com/new",
+								AdditionalProperties: map[string]any{},
+							},
+						},
+						AdditionalProperties: map[string]any{},
+					}
+					model.StripResponseCookies = new(true)
+					model.TLS = &cdn.TlsConfigPatch{
+						EnableTls10: new(true),
+						EnableTls11: new(false),
+					}
+					model.WAF = &cdn.WafConfigPatch{
+						Mode:                 new(cdn.WAFMODE_LOG_ONLY),
+						ParanoiaLevel:        new(cdn.WAFPARANOIALEVEL_L2),
+						AdditionalProperties: map[string]any{},
+					}
 				},
 			),
 		},
@@ -381,12 +423,80 @@ func TestParseInput(t *testing.T) {
 			isValid: false,
 		},
 		{
+			description: "remove flags",
+			argValues:   []string{testDistributionID},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagRemoveCacheKeyHeaders] = "true"
+				flagValues[flagRemoveCacheQueryStringVaryParameters] = "true"
+				flagValues[flagRemoveDefaultCacheDuration] = "true"
+				flagValues[flagLabelsToRemove] = "k1,k2"
+				flagValues[flagRemoveLogSink] = "true"
+				flagValues[flagRemoveMonthlyLimitBytes] = "true"
+				flagValues[flagRemoveRedirects] = "true"
+			}),
+			isValid: true,
+			expected: fixtureInputModel(func(model *inputModel) {
+				model.CacheConfig = &cdn.CacheConfigPatch{
+					CacheKeyHeaders:           []string{},
+					QueryStringVaryParameters: []string{},
+				}
+				model.RemoveDefaultCacheDuration = true
+				model.Labels = &map[string]*string{"k1": nil, "k2": nil}
+				model.RemoveLogSink = true
+				model.RemoveMonthlyLimitBytes = true
+				model.Redirects = &cdn.RedirectConfig{Rules: []cdn.RedirectRule{}}
+			}),
+		},
+		{
+			description: "duplicate keys in remove labels",
+			argValues:   []string{testDistributionID},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagLabelsToRemove] = "k1,k1"
+			}),
+			isValid: true,
+			expected: fixtureInputModel(func(model *inputModel) {
+				model.Labels = &map[string]*string{"k1": nil}
+			}),
+		},
+		{
+			description: "remove flags explicitly false are no-ops",
+			argValues:   []string{testDistributionID},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagRemoveCacheKeyHeaders] = "false"
+				flagValues[flagRemoveCacheQueryStringVaryParameters] = "false"
+				flagValues[flagRemoveDefaultCacheDuration] = "false"
+				flagValues[flagRemoveLogSink] = "false"
+				flagValues[flagRemoveMonthlyLimitBytes] = "false"
+				flagValues[flagRemoveRedirects] = "false"
+			}),
+			isValid:  true,
+			expected: fixtureInputModel(),
+		},
+		{
+			description: "label both set and removed",
+			argValues:   []string{testDistributionID},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagLabels] = "env=prod"
+				flagValues[flagLabelsToRemove] = "env"
+			}),
+			isValid: false,
+		},
+		{
 			description: "bucket backend with http origin url rejected",
 			argValues:   []string{testDistributionID},
 			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
 				flagValues[flagBucket] = "true"
 				flagValues[flagBucketURL] = "https://bucket.example.com"
 				flagValues[flagHTTPOriginURL] = "https://origin.example.com"
+			}),
+			isValid: false,
+		},
+		{
+			description: "mutually exclusive cache key headers and remove",
+			argValues:   []string{testDistributionID},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagCacheKeyHeaders] = "X-Test"
+				flagValues[flagRemoveCacheKeyHeaders] = "true"
 			}),
 			isValid: false,
 		},
@@ -399,10 +509,27 @@ func TestParseInput(t *testing.T) {
 			isValid: false,
 		},
 		{
+			description: "mutually exclusive redirects and remove",
+			argValues:   []string{testDistributionID},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagRedirects] = `{"rules":[]}`
+				flagValues[flagRemoveRedirects] = "true"
+			}),
+			isValid: false,
+		},
+		{
 			description: "bucket child flag without bucket rejected",
 			argValues:   []string{testDistributionID},
 			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
 				flagValues[flagBucketRegion] = "EU"
+			}),
+			isValid: false,
+		},
+		{
+			description: "invalid redirects json",
+			argValues:   []string{testDistributionID},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagRedirects] = `{invalid`
 			}),
 			isValid: false,
 		},
@@ -447,6 +574,14 @@ func TestParseInput(t *testing.T) {
 			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
 				flagValues[flagBucket] = "true"
 				flagValues[flagBucketPassword] = "@" + testPwFile
+			}),
+			isValid: false,
+		},
+		{
+			description: "invalid waf json",
+			argValues:   []string{testDistributionID},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagWAF] = `{invalid`
 			}),
 			isValid: false,
 		},
@@ -515,7 +650,14 @@ func TestBuildRequest(t *testing.T) {
 					model.Regions = []cdn.Region{cdn.REGION_EU, cdn.REGION_US}
 					model.BlockedCountries = []string{"DE", "AT", "CH"}
 					model.BlockedIPs = []string{"127.0.0.1", "10.0.0.8"}
+					model.CacheConfig = &cdn.CacheConfigPatch{
+						CacheKeyHeaders:           []string{"Accept-Encoding"},
+						QueryStringVaryEnabled:    new(true),
+						QueryStringVaryParameters: []string{"page"},
+					}
 					model.DefaultCacheDuration = testCacheDuration
+					model.ForwardHostHeader = new(true)
+					model.Labels = &map[string]*string{"env": new("prod"), "old": nil}
 					model.MonthlyLimitBytes = utils.Ptr(testMonthlyLimitBytes)
 					model.Loki = &lokiInputModel{
 						Password: "loki-pass",
@@ -523,6 +665,18 @@ func TestBuildRequest(t *testing.T) {
 						PushURL:  "https://loki.example.com",
 					}
 					model.Optimizer = utils.Ptr(true)
+					model.Redirects = &cdn.RedirectConfig{
+						Rules: []cdn.RedirectRule{
+							{
+								Matchers:   []cdn.Matcher{{Values: []string{"/old/*"}}},
+								StatusCode: cdn.REDIRECTRULESTATUSCODE__301,
+								TargetUrl:  "https://example.com/new",
+							},
+						},
+					}
+					model.StripResponseCookies = new(true)
+					model.TLS = &cdn.TlsConfigPatch{EnableTls10: new(true), EnableTls11: new(false)}
+					model.WAF = &cdn.WafConfigPatch{Mode: new(cdn.WAFMODE_LOG_ONLY)}
 				},
 			),
 			expected: fixtureRequest(
@@ -530,7 +684,14 @@ func TestBuildRequest(t *testing.T) {
 					payload.Config.Regions = []cdn.Region{cdn.REGION_EU, cdn.REGION_US}
 					payload.Config.BlockedCountries = []string{"DE", "AT", "CH"}
 					payload.Config.BlockedIps = []string{"127.0.0.1", "10.0.0.8"}
+					payload.Config.CacheConfig = &cdn.CacheConfigPatch{
+						CacheKeyHeaders:           []string{"Accept-Encoding"},
+						QueryStringVaryEnabled:    new(true),
+						QueryStringVaryParameters: []string{"page"},
+					}
 					payload.Config.DefaultCacheDuration = *cdn.NewNullableString(utils.Ptr(testCacheDuration))
+					payload.Config.ForwardHostHeader = new(true)
+					payload.Config.Labels = &map[string]*string{"env": new("prod"), "old": nil}
 					monthlyLimitBytes := testMonthlyLimitBytes
 					payload.Config.MonthlyLimitBytes = *cdn.NewNullableInt64(&monthlyLimitBytes)
 					logSink := cdn.LokiLogSinkPatchAsConfigPatchLogSink(
@@ -543,6 +704,18 @@ func TestBuildRequest(t *testing.T) {
 					payload.Config.Optimizer = &cdn.OptimizerPatch{
 						Enabled: utils.Ptr(true),
 					}
+					payload.Config.Redirects = &cdn.RedirectConfig{
+						Rules: []cdn.RedirectRule{
+							{
+								Matchers:   []cdn.Matcher{{Values: []string{"/old/*"}}},
+								StatusCode: cdn.REDIRECTRULESTATUSCODE__301,
+								TargetUrl:  "https://example.com/new",
+							},
+						},
+					}
+					payload.Config.StripResponseCookies = new(true)
+					payload.Config.Tls = &cdn.TlsConfigPatch{EnableTls10: new(true), EnableTls11: new(false)}
+					payload.Config.Waf = &cdn.WafConfigPatch{Mode: new(cdn.WAFMODE_LOG_ONLY)}
 				},
 			),
 		},
@@ -593,6 +766,29 @@ func TestBuildRequest(t *testing.T) {
 						},
 					}
 				}),
+		},
+		{
+			description: "remove nullable and list fields",
+			model: fixtureInputModel(func(model *inputModel) {
+				model.CacheConfig = &cdn.CacheConfigPatch{
+					CacheKeyHeaders:           []string{},
+					QueryStringVaryParameters: []string{},
+				}
+				model.RemoveDefaultCacheDuration = true
+				model.RemoveLogSink = true
+				model.RemoveMonthlyLimitBytes = true
+				model.Redirects = &cdn.RedirectConfig{Rules: []cdn.RedirectRule{}}
+			}),
+			expected: fixtureRequest(func(payload *cdn.PatchDistributionPayload) {
+				payload.Config.CacheConfig = &cdn.CacheConfigPatch{
+					CacheKeyHeaders:           []string{},
+					QueryStringVaryParameters: []string{},
+				}
+				payload.Config.SetDefaultCacheDurationNil()
+				payload.Config.SetLogSinkNil()
+				payload.Config.SetMonthlyLimitBytesNil()
+				payload.Config.Redirects = &cdn.RedirectConfig{Rules: []cdn.RedirectRule{}}
+			}),
 		},
 	}
 	for _, tt := range tests {
