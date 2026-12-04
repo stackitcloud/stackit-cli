@@ -19,6 +19,9 @@ stackit beta telemetry-router instance update INSTANCE_ID [flags]
   Update the description of the Telemetry Router instance with ID "xxx"
   $ stackit beta telemetry-router instance update xxx --description new-description
 
+  Update the labels of the Telemetry Router instance with ID "xxx"
+  $ stackit beta telemetry-router instance update xxx --labels "env=prod,team=sre"
+
   Replace the filter attributes of the Telemetry Router instance with ID "xxx" with a filter configuration sourced from a JSON file so it only routes telemetry data for HTTP GET or HEAD requests, matched at the resource level; use "stackit beta telemetry-router instance generate-filter --instance-id xxx" to generate a starting point from the instance's current filter
   $ stackit beta telemetry-router instance update xxx --filter @./filter.json
 ```
@@ -26,10 +29,11 @@ stackit beta telemetry-router instance update INSTANCE_ID [flags]
 ### Options
 
 ```
-      --description string    Description
-      --display-name string   Display name
-      --filter string         Filter configuration as JSON, of the form {"attributes": [{"key": ..., "level": ..., "matcher": ..., "values": [...]}, ...], "disabled": ...}. Can be a JSON string or a file path, if prefixed with "@" (example: @./filter.json). Only the provided fields are updated: if "attributes" is set, it replaces any existing filter attributes on the instance; if "disabled" is set, it enables or disables the filter without changing its attributes (example: {"disabled": true}). Run "stackit beta telemetry-router instance generate-filter --instance-id <id>" to generate a starting point from the instance's current filter. Clearing all filter attributes is not supported; an empty "attributes" list leaves the existing attributes unchanged.
-  -h, --help[=true|false]     Help for "stackit beta telemetry-router instance update"
+      --description string      Description
+      --display-name string     Display name
+      --filter string           Filter configuration as JSON, of the form {"attributes": [{"key": ..., "level": ..., "matcher": ..., "values": [...]}, ...], "disabled": ...}. Can be a JSON string or a file path, if prefixed with "@" (example: @./filter.json). Only the provided fields are updated: if "attributes" is set, it replaces any existing filter attributes on the instance; if "disabled" is set, it enables or disables the filter without changing its attributes (example: {"disabled": true}). Run "stackit beta telemetry-router instance generate-filter --instance-id <id>" to generate a starting point from the instance's current filter. Clearing all filter attributes is not supported; an empty "attributes" list leaves the existing attributes unchanged.
+  -h, --help[=true|false]       Help for "stackit beta telemetry-router instance update"
+      --labels stringToString   Labels in key=value format, separated by commas. Replaces all existing labels. Example: --labels "key1=value1,key2=value2". (default [])
 ```
 
 ### Options inherited from parent commands
