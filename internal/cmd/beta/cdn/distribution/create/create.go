@@ -124,6 +124,11 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 --bucket --bucket-url https://bucket.example.com --bucket-credentials-access-key-id yyyy --bucket-password - --bucket-region EU \
 --regions AF,EU`,
 			),
+			examples.NewExample(
+				`Create a CDN distribution with WAF and redirect configurations from JSON files`,
+				`$ stackit beta cdn distribution create --http --http-origin-url https://example.com \
+--regions EU --waf @./waf.json --redirects @./redirects.json`,
+			),
 		),
 		PreRun: func(cmd *cobra.Command, _ []string) {
 			httpEnabled := flags.FlagToBoolValue(params.Printer, cmd, flagHTTP)
@@ -214,12 +219,6 @@ func configureFlags(cmd *cobra.Command, params *types.CmdParams) {
 	cmd.Flags().Int64(flagMonthlyLimitBytes, 0, "Monthly limit in bytes for the CDN distribution")
 	cmd.Flags().Bool(flagOptimizer, false, "Enable optimizer for the CDN distribution (paid feature).")
 
-	for _, h := range append([]string{flagHTTP}, httpChildFlags...) {
-		for _, b := range append([]string{flagBucket}, bucketChildFlags...) {
-			cmd.MarkFlagsMutuallyExclusive(h, b)
-		}
-	}
-
 	cmd.Flags().Var(flags.ReadFromFileFlag(), flagRedirects, `Redirect configuration (JSON). Can be a string or a file path, if prefixed with "@" (example: @./redirects.json).`)
 	cmd.Flags().Bool(flagStripResponseCookies, false, "Prevent origin-level cookies from being forwarded to the end user")
 	cmd.Flags().Bool(flagTLSEnable10, false, "Allow connections using TLS 1.0 (discouraged for security reasons)")
@@ -227,6 +226,13 @@ func configureFlags(cmd *cobra.Command, params *types.CmdParams) {
 	cmd.Flags().Var(flags.ReadFromFileFlag(), flagWAF, `WAF configuration (JSON, requires "mode", "type", and "enabledRuleIds"). Can be a string or a file path, if prefixed with "@" (example: @./waf.json).`)
 	cmd.MarkFlagsMutuallyExclusive(flagHTTP, flagBucket)
 	cmd.MarkFlagsOneRequired(flagHTTP, flagBucket)
+
+	for _, h := range append([]string{flagHTTP}, httpChildFlags...) {
+		for _, b := range append([]string{flagBucket}, bucketChildFlags...) {
+			cmd.MarkFlagsMutuallyExclusive(h, b)
+		}
+	}
+
 	err := flags.MarkFlagsRequired(cmd, flagRegion.Name())
 	cobra.CheckErr(err)
 }

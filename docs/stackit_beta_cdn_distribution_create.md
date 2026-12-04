@@ -26,6 +26,10 @@ stackit beta cdn distribution create [flags]
   $ cat secret.txt | stackit beta cdn distribution create -y --project-id xxx \
 --bucket --bucket-url https://bucket.example.com --bucket-credentials-access-key-id yyyy --bucket-password - --bucket-region EU \
 --regions AF,EU
+
+  Create a CDN distribution with WAF and redirect configurations from JSON files
+  $ stackit beta cdn distribution create --http --http-origin-url https://example.com \
+--regions EU --waf @./waf.json --redirects @./redirects.json
 ```
 
 ### Options
