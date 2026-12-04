@@ -42,10 +42,15 @@ const (
 	flagOptimizer                    = "optimizer"
 )
 
-var flagRegions = flags.StringEnumSliceFlag(
-	"regions",
-	cdn.AllowedRegionEnumValues,
-	"Regions in which content should be cached,",
+var (
+	flagRegions = flags.StringEnumSliceFlag(
+		"regions",
+		cdn.AllowedRegionEnumValues,
+		"Regions in which content should be cached,",
+	)
+	httpChildFlags   = []string{flagHTTPOriginURL, flagHTTPOriginRequestHeaders, flagHTTPGeofencing}
+	bucketChildFlags = []string{flagBucketURL, flagBucketCredentialsAccessKeyID, flagBucketPassword, flagBucketRegion}
+	lokiChildFlags   = []string{flagLokiUsername, flagLokiPassword, flagLokiPushURL}
 )
 
 type bucketInputModel struct {
@@ -159,7 +164,37 @@ func configureFlags(cmd *cobra.Command, params *types.CmdParams) {
 	cmd.Flags().String(flagLokiPushURL, "", "Push URL for log sink")
 	cmd.Flags().Int64(flagMonthlyLimitBytes, 0, "Monthly limit in bytes for the CDN distribution")
 	cmd.Flags().Bool(flagOptimizer, false, "Enable optimizer for the CDN distribution (paid feature).")
-	cmd.MarkFlagsMutuallyExclusive(flagHTTP, flagBucket)
+
+	for _, h := range append([]string{flagHTTP}, httpChildFlags...) {
+		for _, b := range append([]string{flagBucket}, bucketChildFlags...) {
+			cmd.MarkFlagsMutuallyExclusive(h, b)
+		}
+	}
+}
+
+func validateParentFlags(p *print.Printer, cmd *cobra.Command) error {
+	groups := []struct {
+		parent   string
+		children []string
+	}{
+		{flagHTTP, httpChildFlags},
+		{flagBucket, bucketChildFlags},
+		{flagLoki, lokiChildFlags},
+	}
+
+	for _, g := range groups {
+		if flags.FlagToBoolValue(p, cmd, g.parent) {
+			continue
+		}
+
+		for _, child := range g.children {
+			if cmd.Flags().Changed(child) {
+				return &errors.DependingFlagIsMissing{MissingFlag: g.parent, SetFlag: child}
+			}
+		}
+	}
+
+	return nil
 }
 
 func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inputModel, error) {
@@ -172,14 +207,18 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 
 	regions := flagRegions.Get()
 
-	// Reject passwords that would otherwise be silently omitted from the API payload,
-	// before resolving secrets or reading stdin.
-	if cmd.Flags().Changed(flagBucketPassword) && (!flags.FlagToBoolValue(p, cmd, flagBucket) || flags.FlagToStringValue(p, cmd, flagBucketCredentialsAccessKeyID) == "") {
-		return nil, fmt.Errorf("--%s requires --%s and a non-empty --%s", flagBucketPassword, flagBucket, flagBucketCredentialsAccessKeyID)
+	if err := validateParentFlags(p, cmd); err != nil {
+		return nil, err
 	}
 
-	if cmd.Flags().Changed(flagLokiPassword) && (!flags.FlagToBoolValue(p, cmd, flagLoki) || flags.FlagToStringValue(p, cmd, flagLokiUsername) == "") {
-		return nil, fmt.Errorf("--%s requires --%s and a non-empty --%s", flagLokiPassword, flagLoki, flagLokiUsername)
+	// Reject passwords that would otherwise be silently omitted from the API payload,
+	// before resolving secrets or reading stdin.
+	if cmd.Flags().Changed(flagBucketPassword) && flags.FlagToStringValue(p, cmd, flagBucketCredentialsAccessKeyID) == "" {
+		return nil, fmt.Errorf("--%s requires a non-empty --%s", flagBucketPassword, flagBucketCredentialsAccessKeyID)
+	}
+
+	if cmd.Flags().Changed(flagLokiPassword) && flags.FlagToStringValue(p, cmd, flagLokiUsername) == "" {
+		return nil, fmt.Errorf("--%s requires a non-empty --%s", flagLokiPassword, flagLokiUsername)
 	}
 
 	var http *httpInputModel

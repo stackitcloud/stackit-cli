@@ -41,10 +41,15 @@ const (
 	flagOptimizer                    = "optimizer"
 )
 
-var flagRegion = flags.StringEnumSliceFlag(
-	"regions",
-	cdn.AllowedRegionEnumValues,
-	"Regions in which content should be cached, multiple values accepted,",
+var (
+	flagRegion = flags.StringEnumSliceFlag(
+		"regions",
+		cdn.AllowedRegionEnumValues,
+		"Regions in which content should be cached, multiple values accepted,",
+	)
+	httpChildFlags   = []string{flagHTTPOriginURL, flagHTTPOriginRequestHeaders, flagHTTPGeofencing}
+	bucketChildFlags = []string{flagBucketURL, flagBucketCredentialsAccessKeyID, flagBucketPassword, flagBucketRegion}
+	lokiChildFlags   = []string{flagLokiUsername, flagLokiPassword, flagLokiPushURL}
 )
 
 type httpInputModel struct {
@@ -105,11 +110,13 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			),
 		),
 		PreRun: func(cmd *cobra.Command, _ []string) {
+			httpEnabled := flags.FlagToBoolValue(params.Printer, cmd, flagHTTP)
+			bucketEnabled := flags.FlagToBoolValue(params.Printer, cmd, flagBucket)
 			// either flagHTTP or flagBucket must be set, depending on which we mark other flags as required
-			if flags.FlagToBoolValue(params.Printer, cmd, flagHTTP) {
+			if httpEnabled && !bucketEnabled {
 				err := cmd.MarkFlagRequired(flagHTTPOriginURL)
 				cobra.CheckErr(err)
-			} else {
+			} else if bucketEnabled && !httpEnabled {
 				err := flags.MarkFlagsRequired(cmd, flagBucketURL, flagBucketCredentialsAccessKeyID, flagBucketRegion)
 				cobra.CheckErr(err)
 			}
@@ -185,16 +192,55 @@ func configureFlags(cmd *cobra.Command, params *types.CmdParams) {
 	cmd.Flags().String(flagLokiPushURL, "", "Push URL for log sink")
 	cmd.Flags().Int64(flagMonthlyLimitBytes, 0, "Monthly limit in bytes for the CDN distribution")
 	cmd.Flags().Bool(flagOptimizer, false, "Enable optimizer for the CDN distribution (paid feature).")
-	cmd.MarkFlagsMutuallyExclusive(flagHTTP, flagBucket)
+
+	for _, h := range append([]string{flagHTTP}, httpChildFlags...) {
+		for _, b := range append([]string{flagBucket}, bucketChildFlags...) {
+			cmd.MarkFlagsMutuallyExclusive(h, b)
+		}
+	}
+
 	cmd.MarkFlagsOneRequired(flagHTTP, flagBucket)
 	err := flags.MarkFlagsRequired(cmd, flagRegion.Name())
 	cobra.CheckErr(err)
+}
+
+func validateParentFlags(p *print.Printer, cmd *cobra.Command) error {
+	groups := []struct {
+		parent   string
+		children []string
+	}{
+		{flagHTTP, httpChildFlags},
+		{flagBucket, bucketChildFlags},
+		{flagLoki, lokiChildFlags},
+	}
+
+	for _, g := range groups {
+		if flags.FlagToBoolValue(p, cmd, g.parent) {
+			continue
+		}
+
+		for _, child := range g.children {
+			if cmd.Flags().Changed(child) {
+				return &errors.DependingFlagIsMissing{MissingFlag: g.parent, SetFlag: child}
+			}
+		}
+	}
+
+	return nil
 }
 
 func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, error) {
 	globalFlags := globalflags.Parse(p, cmd)
 	if globalFlags.ProjectId == "" {
 		return nil, &errors.ProjectIdError{}
+	}
+
+	if err := validateParentFlags(p, cmd); err != nil {
+		return nil, err
+	}
+
+	if !flags.FlagToBoolValue(p, cmd, flagHTTP) && !flags.FlagToBoolValue(p, cmd, flagBucket) {
+		return nil, &errors.RequiredMutuallyExclusiveFlagsError{Flags: []string{"--" + flagHTTP, "--" + flagBucket}}
 	}
 
 	var http *httpInputModel

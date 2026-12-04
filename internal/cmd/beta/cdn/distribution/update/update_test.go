@@ -370,6 +370,86 @@ func TestParseInput(t *testing.T) {
 				model.Loki = &lokiInputModel{PushURL: "https://loki.example.com"}
 			}),
 		},
+		{
+			description: "http backend with bucket url rejected",
+			argValues:   []string{testDistributionID},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagHTTP] = "true"
+				flagValues[flagHTTPOriginURL] = "https://origin.example.com"
+				flagValues[flagBucketURL] = "https://bucket.example.com"
+			}),
+			isValid: false,
+		},
+		{
+			description: "bucket backend with http origin url rejected",
+			argValues:   []string{testDistributionID},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagBucket] = "true"
+				flagValues[flagBucketURL] = "https://bucket.example.com"
+				flagValues[flagHTTPOriginURL] = "https://origin.example.com"
+			}),
+			isValid: false,
+		},
+		{
+			description: "http child flag without http rejected",
+			argValues:   []string{testDistributionID},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagHTTPOriginURL] = "https://origin.example.com"
+			}),
+			isValid: false,
+		},
+		{
+			description: "bucket child flag without bucket rejected",
+			argValues:   []string{testDistributionID},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagBucketRegion] = "EU"
+			}),
+			isValid: false,
+		},
+		{
+			description: "http and bucket child flags without selectors rejected",
+			argValues:   []string{testDistributionID},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagHTTPOriginURL] = "https://origin.example.com"
+				flagValues[flagBucketURL] = "https://bucket.example.com"
+			}),
+			isValid: false,
+		},
+		{
+			description: "http set to false with http child flag rejected",
+			argValues:   []string{testDistributionID},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagHTTP] = "false"
+				flagValues[flagHTTPOriginURL] = "https://origin.example.com"
+			}),
+			isValid: false,
+		},
+		{
+			description: "loki child flag without loki rejected",
+			argValues:   []string{testDistributionID},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagLokiPushURL] = "https://loki.example.com"
+			}),
+			isValid: false,
+		},
+		{
+			description: "loki password without username rejected",
+			argValues:   []string{testDistributionID},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagLoki] = "true"
+				flagValues[flagLokiPassword] = "@" + testPwFile
+			}),
+			isValid: false,
+		},
+		{
+			description: "bucket password without access key id rejected",
+			argValues:   []string{testDistributionID},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagBucket] = "true"
+				flagValues[flagBucketPassword] = "@" + testPwFile
+			}),
+			isValid: false,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
