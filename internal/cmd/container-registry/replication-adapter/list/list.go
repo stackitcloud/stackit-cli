@@ -50,6 +50,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := context.Background()
+
 			model, err := parseInput(params.Printer, cmd, args)
 			if err != nil {
 				return err
@@ -70,6 +71,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.CliVersion, cmd)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get project name: %v", err)
+
 				projectLabel = model.ProjectId
 			}
 
@@ -78,6 +80,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 	}
 
 	configureFlags(cmd)
+
 	return cmd
 }
 
@@ -105,6 +108,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 	}
 
 	p.DebugInputModel(model)
+
 	return &model, nil
 }
 
@@ -121,6 +125,7 @@ func fetchReplicationAdapters(ctx context.Context, model *inputModel, apiClient 
 	if err != nil {
 		return nil, fmt.Errorf("list replication adapters: %w", err)
 	}
+
 	if resp == nil {
 		return nil, fmt.Errorf("list replication adapters: empty response")
 	}
@@ -129,6 +134,7 @@ func fetchReplicationAdapters(ctx context.Context, model *inputModel, apiClient 
 	if adapters == nil {
 		adapters = []registry.ReplicationAdapter{}
 	}
+
 	if model.Limit != nil && len(adapters) > int(*model.Limit) {
 		adapters = adapters[:*model.Limit]
 	}

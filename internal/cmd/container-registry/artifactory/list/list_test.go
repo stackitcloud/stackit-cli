@@ -37,6 +37,7 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 	for _, mod := range mods {
 		mod(flagValues)
 	}
+
 	return flagValues
 }
 
@@ -51,6 +52,7 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 	for _, mod := range mods {
 		mod(model)
 	}
+
 	return model
 }
 
@@ -59,6 +61,7 @@ func fixtureRequest(mods ...func(request *registry.ApiListArtifactoriesRequest))
 	for _, mod := range mods {
 		mod(&request)
 	}
+
 	return request
 }
 
@@ -180,6 +183,7 @@ func TestArtifactoryPageResponse(t *testing.T) {
 		if items := resp.GetItems(); items != nil {
 			t.Errorf("expected nil items, got %v", items)
 		}
+
 		if token := resp.GetNextPageToken(); token != "" {
 			t.Errorf("expected empty token, got %q", token)
 		}
@@ -200,6 +204,7 @@ func TestArtifactoryPageResponse(t *testing.T) {
 		if diff := cmp.Diff(resp.GetItems(), expectedItems); diff != "" {
 			t.Errorf("items mismatch (-got +want):\n%s", diff)
 		}
+
 		if gotToken := resp.GetNextPageToken(); gotToken != token {
 			t.Errorf("token mismatch: got %q, want %q", gotToken, token)
 		}
@@ -211,6 +216,7 @@ func TestOutputResult(t *testing.T) {
 		projectLabel  string
 		artifactories []registry.Artifactory
 	}
+
 	tests := []struct {
 		name    string
 		args    args
@@ -240,6 +246,7 @@ func TestOutputResult(t *testing.T) {
 			wantErr: false,
 		},
 	}
+
 	params := testparams.NewTestParams()
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -333,12 +340,15 @@ func TestFetchArtifactories(t *testing.T) {
 				ListArtifactoriesExecuteMock: utils.Ptr(func(_ registry.ApiListArtifactoriesRequest) (*registry.ArtifactoryList, error) {
 					idx := callIndex
 					callIndex++
+
 					if idx < len(tt.mockErrors) && tt.mockErrors[idx] != nil {
 						return nil, tt.mockErrors[idx]
 					}
+
 					if idx < len(tt.mockResponses) {
 						return tt.mockResponses[idx], nil
 					}
+
 					return &registry.ArtifactoryList{}, nil
 				}),
 			}
@@ -348,6 +358,7 @@ func TestFetchArtifactories(t *testing.T) {
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("fetchArtifactories() error = %v, wantErr %v", err, tt.wantErr)
 			}
+
 			if !tt.wantErr && len(got) != tt.expectedItems {
 				t.Errorf("fetchArtifactories() returned %d items, want %d", len(got), tt.expectedItems)
 			}

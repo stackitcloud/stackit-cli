@@ -66,6 +66,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := context.Background()
+
 			model, err := parseInput(params.Printer, cmd, args)
 			if err != nil {
 				return err
@@ -80,10 +81,12 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.CliVersion, cmd)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get project name: %v", err)
+
 				projectLabel = model.ProjectId
 			}
 
 			prompt := fmt.Sprintf("Are you sure you want to create an artifactory for project %q?", projectLabel)
+
 			err = params.Printer.PromptForConfirmation(prompt)
 			if err != nil {
 				return err
@@ -91,13 +94,16 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 
 			// Call API
 			req := buildRequest(ctx, model, apiClient)
+
 			resp, err := req.Execute()
 			if err != nil {
 				return fmt.Errorf("create artifactory: %w", err)
 			}
+
 			if resp == nil {
 				return fmt.Errorf("create artifactory: nil response")
 			}
+
 			artifactoryId := resp.Id
 
 			// Wait for async operation, if async mode not enabled
@@ -114,6 +120,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		},
 	}
 	configureFlags(cmd, params)
+
 	return cmd
 }
 
@@ -144,6 +151,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 	proxyRegistryType := flags.FlagToStringPointer(p, cmd, proxyRegistryTypeFlag)
 	proxyDesc := flags.FlagToStringPointer(p, cmd, proxyDescriptionFlag)
 	proxyKey := flags.FlagToStringPointer(p, cmd, proxyAccessKeyFlag)
+
 	proxySecret, err := flags.ResolveSecretFlag(p, cmd, proxyAccessSecretFlag)
 	if err != nil {
 		return nil, err
@@ -155,6 +163,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 			Details: fmt.Sprintf("can only be set when configuring a proxy (--%s and --%s must also be set)", proxyUrlFlag, proxyRegistryTypeFlag),
 		}
 	}
+
 	if (proxyKey != nil || proxySecret != nil) && (proxyUrl == nil || proxyRegistryType == nil) {
 		return nil, &cliErr.FlagValidationError{
 			Flag:    proxyAccessKeyFlag,
@@ -173,6 +182,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 	}
 
 	p.DebugInputModel(model)
+
 	return &model, nil
 }
 
@@ -187,12 +197,14 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *registry.AP
 		if model.ProxyDescription != nil {
 			proxyReq.Description = model.ProxyDescription
 		}
+
 		if model.ProxyAccessKey != nil && model.ProxyAccessSecret != nil {
 			proxyReq.Credentials = &registry.Credentials{
 				AccessKey:    *model.ProxyAccessKey,
 				AccessSecret: *model.ProxyAccessSecret,
 			}
 		}
+
 		payload.Proxy = proxyReq
 	}
 
@@ -203,6 +215,7 @@ func outputResult(p *print.Printer, model *inputModel, projectLabel, artifactory
 	if model == nil {
 		return fmt.Errorf("no model passed")
 	}
+
 	return p.OutputResult(model.OutputFormat, resp, func() error {
 		if resp == nil {
 			return fmt.Errorf("no response defined")
@@ -212,7 +225,9 @@ func outputResult(p *print.Printer, model *inputModel, projectLabel, artifactory
 		if model.Async {
 			operationState = "Triggered creation of"
 		}
+
 		p.Outputf("%s artifactory for project %q. Artifactory ID: %s\n", operationState, projectLabel, artifactoryId)
+
 		return nil
 	})
 }

@@ -77,9 +77,11 @@ func TestGetArtifactoryName(t *testing.T) {
 			if tt.isValid && err != nil {
 				t.Errorf("failed on valid input: %v", err)
 			}
+
 			if !tt.isValid && err == nil {
 				t.Errorf("did not fail on invalid input")
 			}
+
 			if tt.isValid && output != tt.expectedOutput {
 				t.Errorf("expected output %q, got %q", tt.expectedOutput, output)
 			}

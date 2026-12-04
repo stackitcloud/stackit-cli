@@ -320,6 +320,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			if model.VpnCustomEndpoint {
 				viper.Set(config.VPNCustomEndpointKey, "")
 			}
+
 			if model.ContainerRegistryCustomEndpoint {
 				viper.Set(config.ContainerRegistryCustomEndpointKey, "")
 			}

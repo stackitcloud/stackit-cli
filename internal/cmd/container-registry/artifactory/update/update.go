@@ -69,6 +69,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := context.Background()
+
 			model, err := parseInput(params.Printer, cmd, args)
 			if err != nil {
 				return err
@@ -83,10 +84,12 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			artifactoryLabel, err := containerRegistryUtils.GetArtifactoryName(ctx, apiClient.DefaultAPI, model.ProjectId, model.Region, model.ArtifactoryId)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get artifactory name: %v", err)
+
 				artifactoryLabel = model.ArtifactoryId
 			}
 
 			prompt := fmt.Sprintf("Are you sure you want to update artifactory %q?", artifactoryLabel)
+
 			err = params.Printer.PromptForConfirmation(prompt)
 			if err != nil {
 				return err
@@ -94,6 +97,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 
 			// Call API
 			req := buildRequest(ctx, model, apiClient)
+
 			resp, err := req.Execute()
 			if err != nil {
 				return fmt.Errorf("update artifactory: %w", err)
@@ -113,6 +117,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		},
 	}
 	configureFlags(cmd, params)
+
 	return cmd
 }
 
@@ -138,6 +143,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 	proxyUrl := flags.FlagToStringPointer(p, cmd, proxyUrlFlag)
 	proxyDesc := flags.FlagToStringPointer(p, cmd, proxyDescriptionFlag)
 	proxyKey := flags.FlagToStringPointer(p, cmd, proxyAccessKeyFlag)
+
 	proxySecret, err := flags.ResolveSecretFlag(p, cmd, proxyAccessSecretFlag)
 	if err != nil {
 		return nil, err
@@ -157,6 +163,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 	}
 
 	p.DebugInputModel(model)
+
 	return &model, nil
 }
 
@@ -184,12 +191,15 @@ func outputResult(p *print.Printer, model *inputModel, artifactoryLabel string, 
 	if model == nil {
 		return fmt.Errorf("no model passed")
 	}
+
 	return p.OutputResult(model.OutputFormat, resp, func() error {
 		operationState := "Updated"
 		if model.Async {
 			operationState = "Triggered update of"
 		}
+
 		p.Outputf("%s artifactory %q\n", operationState, artifactoryLabel)
+
 		return nil
 	})
 }

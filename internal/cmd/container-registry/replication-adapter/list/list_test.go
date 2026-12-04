@@ -42,6 +42,7 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 	for _, mod := range mods {
 		mod(flagValues)
 	}
+
 	return flagValues
 }
 
@@ -56,6 +57,7 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 	for _, mod := range mods {
 		mod(model)
 	}
+
 	return model
 }
 
@@ -64,6 +66,7 @@ func fixtureRequest(mods ...func(request *registry.ApiListReplicationAdaptersReq
 	for _, mod := range mods {
 		mod(&request)
 	}
+
 	return request
 }
 
@@ -173,6 +176,7 @@ func TestOutputResult(t *testing.T) {
 		projectLabel string
 		adapters     []registry.ReplicationAdapter
 	}
+
 	tests := []struct {
 		name    string
 		args    args
@@ -293,10 +297,12 @@ func TestFetchReplicationAdapters(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
 			var calls atomic.Int32
+
 			handler := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 				calls.Add(1)
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(tt.statusCode)
+
 				if tt.statusCode != http.StatusOK {
 					return
 				}
@@ -313,6 +319,7 @@ func TestFetchReplicationAdapters(t *testing.T) {
 					t.Errorf("encode response: %v", err)
 				}
 			})
+
 			server := httptest.NewServer(handler)
 			defer server.Close()
 
@@ -331,12 +338,15 @@ func TestFetchReplicationAdapters(t *testing.T) {
 				}
 				return
 			}
+
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
+
 			if len(adapters) != tt.expectedLen {
 				t.Errorf("expected %d adapters, got %d", tt.expectedLen, len(adapters))
 			}
+
 			if got := calls.Load(); got != 1 {
 				t.Errorf("expected exactly 1 API call, got %d", got)
 			}

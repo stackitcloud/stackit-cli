@@ -44,6 +44,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := context.Background()
+
 			model, err := parseInput(params.Printer, cmd, args)
 			if err != nil {
 				return err
@@ -57,6 +58,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 
 			// Call API
 			req := buildRequest(ctx, model, apiClient)
+
 			resp, err := req.Execute()
 			if err != nil {
 				return fmt.Errorf("read artifactory: %w", err)
@@ -65,6 +67,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			return outputResult(params.Printer, model.OutputFormat, resp)
 		},
 	}
+
 	return cmd
 }
 
@@ -82,6 +85,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 	}
 
 	p.DebugInputModel(model)
+
 	return &model, nil
 }
 
@@ -101,26 +105,32 @@ func outputResult(p *print.Printer, outputFormat string, artifactory *registry.A
 		table.AddRow("NAME", artifactory.Name)
 		table.AddSeparator()
 		table.AddRow("STATE", string(artifactory.State))
+
 		if artifactory.ErrorDescription != nil && *artifactory.ErrorDescription != "" {
 			table.AddSeparator()
 			table.AddRow("ERROR DESCRIPTION", *artifactory.ErrorDescription)
 		}
+
 		table.AddSeparator()
 		table.AddRow("URL", artifactory.Url)
 		table.AddSeparator()
 		table.AddRow("CONSUMED QUOTA BYTES", artifactory.ConsumedQuotaBytes)
 		table.AddSeparator()
 		table.AddRow("CREATED AT", artifactory.CreateTime.Format(time.DateTime))
+
 		if artifactory.Proxy != nil {
 			table.AddSeparator()
 			table.AddRow("PROXY URL", artifactory.Proxy.Url)
+
 			if artifactory.Proxy.Description != nil && *artifactory.Proxy.Description != "" {
 				table.AddSeparator()
 				table.AddRow("PROXY DESCRIPTION", *artifactory.Proxy.Description)
 			}
+
 			table.AddSeparator()
 			table.AddRow("PROXY REGISTRY TYPE", artifactory.Proxy.RegistryType)
 		}
+
 		err := table.Display(p)
 		if err != nil {
 			return fmt.Errorf("render table: %w", err)
