@@ -25,7 +25,7 @@ require (
 	github.com/stackitcloud/stackit-sdk-go/services/edge v0.14.0
 	github.com/stackitcloud/stackit-sdk-go/services/git v0.16.0
 	github.com/stackitcloud/stackit-sdk-go/services/iaas v1.15.1
-	github.com/stackitcloud/stackit-sdk-go/services/identity v0.0.0
+	//github.com/stackitcloud/stackit-sdk-go/services/identity v0.0.0
 	github.com/stackitcloud/stackit-sdk-go/services/intake v0.12.0
 	github.com/stackitcloud/stackit-sdk-go/services/logs v0.13.0
 	github.com/stackitcloud/stackit-sdk-go/services/mongodbflex v1.14.0
@@ -293,5 +293,3 @@ tool (
 	github.com/golangci/golangci-lint/v2/cmd/golangci-lint
 	golang.org/x/tools/cmd/goimports
 )
-
-replace github.com/stackitcloud/stackit-sdk-go/services/identity v0.0.0 => ../../dev/stackit-sdk-go/services/identity
