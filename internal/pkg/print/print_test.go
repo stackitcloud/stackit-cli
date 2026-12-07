@@ -56,11 +56,13 @@ func TestOutputf(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
 			var buf bytes.Buffer
+
 			p := &Printer{
 				StdOut:    &buf,
 				StdErr:    &buf,
 				Verbosity: tt.verbosity,
 			}
+
 			viper.Reset()
 
 			if tt.outputFormatNone {
@@ -126,11 +128,13 @@ func TestOutputln(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
 			var buf bytes.Buffer
+
 			p := &Printer{
 				StdOut:    &buf,
 				StdErr:    &buf,
 				Verbosity: tt.verbosity,
 			}
+
 			viper.Reset()
 
 			if tt.outputFormatNone {
@@ -147,6 +151,161 @@ func TestOutputln(t *testing.T) {
 			output := buf.String()
 			if output != expectedOutput {
 				t.Errorf("unexpected output: got %q, want %q", output, expectedOutput)
+			}
+		})
+	}
+}
+
+func TestNoticef(t *testing.T) {
+	tests := []struct {
+		description      string
+		message          string
+		args             []any
+		verbosity        Level
+		outputFormatNone bool
+		expectedOutput   string
+	}{
+		{
+			description:    "debug verbosity",
+			message:        "Test message",
+			verbosity:      DebugLevel,
+			expectedOutput: "Test message",
+		},
+		{
+			description:    "info verbosity",
+			message:        "Test message",
+			verbosity:      InfoLevel,
+			expectedOutput: "Test message",
+		},
+		{
+			description:    "with args",
+			message:        "Test message with args: %s, %d\n",
+			args:           []any{"arg1", 2},
+			verbosity:      InfoLevel,
+			expectedOutput: "Test message with args: arg1, 2\n",
+		},
+		{
+			description:    "warning verbosity",
+			message:        "Test message",
+			verbosity:      WarningLevel,
+			expectedOutput: "Test message",
+		},
+		{
+			description:    "error verbosity",
+			message:        "Test message",
+			verbosity:      ErrorLevel,
+			expectedOutput: "Test message",
+		},
+		{
+			description:      "output format none",
+			message:          "Test message: %s",
+			args:             []any{"arg1"},
+			verbosity:        ErrorLevel,
+			outputFormatNone: true,
+			expectedOutput:   "Test message: arg1",
+		},
+		{
+			description: "empty message",
+			verbosity:   InfoLevel,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.description, func(t *testing.T) {
+			var stdout, stderr bytes.Buffer
+
+			p := &Printer{
+				StdOut:    &stdout,
+				StdErr:    &stderr,
+				Verbosity: tt.verbosity,
+			}
+
+			viper.Reset()
+
+			if tt.outputFormatNone {
+				viper.Set(outputFormatKey, NoneOutputFormat)
+			}
+
+			p.Noticef(tt.message, tt.args...)
+
+			if output := stderr.String(); output != tt.expectedOutput {
+				t.Errorf("unexpected stderr: got %q, want %q", output, tt.expectedOutput)
+			}
+
+			if output := stdout.String(); output != "" {
+				t.Errorf("unexpected stdout: got %q, want %q", output, "")
+			}
+		})
+	}
+}
+
+func TestNoticeln(t *testing.T) {
+	tests := []struct {
+		description      string
+		message          string
+		verbosity        Level
+		outputFormatNone bool
+	}{
+		{
+			description: "debug verbosity",
+			message:     "Test message",
+			verbosity:   DebugLevel,
+		},
+		{
+			description: "info verbosity",
+			message:     "Test message",
+			verbosity:   InfoLevel,
+		},
+		{
+			description: "warning verbosity",
+			message:     "Test message",
+			verbosity:   WarningLevel,
+		},
+		{
+			description: "error verbosity",
+			message:     "Test message",
+			verbosity:   ErrorLevel,
+		},
+		{
+			description:      "output format none",
+			message:          "Test message",
+			verbosity:        ErrorLevel,
+			outputFormatNone: true,
+		},
+		{
+			description: "empty message",
+			verbosity:   InfoLevel,
+		},
+		{
+			description: "literal format specifier",
+			message:     "Test message: %s",
+			verbosity:   InfoLevel,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.description, func(t *testing.T) {
+			var stdout, stderr bytes.Buffer
+
+			p := &Printer{
+				StdOut:    &stdout,
+				StdErr:    &stderr,
+				Verbosity: tt.verbosity,
+			}
+
+			viper.Reset()
+
+			if tt.outputFormatNone {
+				viper.Set(outputFormatKey, NoneOutputFormat)
+			}
+
+			p.Noticeln(tt.message)
+
+			expectedOutput := tt.message + "\n"
+			if output := stderr.String(); output != expectedOutput {
+				t.Errorf("unexpected stderr: got %q, want %q", output, expectedOutput)
+			}
+
+			if output := stdout.String(); output != "" {
+				t.Errorf("unexpected stdout: got %q, want %q", output, "")
 			}
 		})
 	}
@@ -189,11 +348,13 @@ func TestPagerDisplay(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
 			var buf bytes.Buffer
+
 			p := &Printer{
 				StdOut:    &buf,
 				StdErr:    &buf,
 				Verbosity: tt.verbosity,
 			}
+
 			viper.Reset()
 
 			if tt.outputFormatNone {
@@ -204,6 +365,7 @@ func TestPagerDisplay(t *testing.T) {
 			if err != nil {
 				t.Fatalf("unexpected error: %s", err.Error())
 			}
+
 			var expectedOutput string
 			if !tt.outputFormatNone {
 				expectedOutput = tt.content
@@ -287,8 +449,10 @@ func TestDebug(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
 			var buf bytes.Buffer
+
 			logger := slog.New(slog.NewTextHandler(&buf, &slog.HandlerOptions{AddSource: true, Level: slog.LevelDebug}))
 			slog.SetDefault(logger)
+
 			p := &Printer{
 				StdOut:    &buf,
 				StdErr:    &buf,
@@ -298,6 +462,7 @@ func TestDebug(t *testing.T) {
 			if len(tt.args) == 0 {
 				p.Debug(tt.logLevel, tt.message)
 			}
+
 			if len(tt.args) > 0 {
 				p.Debug(tt.logLevel, tt.message, tt.args...)
 			}
@@ -307,6 +472,7 @@ func TestDebug(t *testing.T) {
 			if tt.expectsLog && output == "" {
 				t.Errorf("expected a log but got none")
 			}
+
 			if !tt.expectsLog && output != "" {
 				t.Errorf("got log when it wasn't expected: got %q", output)
 			}
@@ -349,6 +515,7 @@ func TestInfo(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
 			var buf bytes.Buffer
+
 			p := &Printer{
 				StdOut:    &buf,
 				StdErr:    &buf,
@@ -358,6 +525,7 @@ func TestInfo(t *testing.T) {
 			p.Info("%s", tt.message)
 
 			expectedOutput := tt.message
+
 			output := buf.String()
 			if tt.shouldPrint {
 				if output != expectedOutput {
@@ -407,6 +575,7 @@ func TestWarn(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
 			var buf bytes.Buffer
+
 			p := &Printer{
 				StdOut:    &buf,
 				StdErr:    &buf,
@@ -416,6 +585,7 @@ func TestWarn(t *testing.T) {
 			p.Warn("%s", tt.message)
 
 			expectedOutput := fmt.Sprintf("Warning: %s", tt.message)
+
 			output := buf.String()
 			if tt.shouldPrint {
 				if output != expectedOutput {
@@ -465,6 +635,7 @@ func TestError(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
 			var buf bytes.Buffer
+
 			p := &Printer{
 				StdOut:    &buf,
 				StdErr:    &buf,
@@ -475,6 +646,7 @@ func TestError(t *testing.T) {
 			p.Error("%s", tt.message)
 
 			expectedOutput := fmt.Sprintf("Error: %s\n", tt.message)
+
 			output := buf.String()
 			if tt.shouldPrint {
 				if output != expectedOutput {
@@ -647,6 +819,7 @@ func TestPromptForConfirmation(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
 			buffer := &bytes.Buffer{}
+
 			_, err := buffer.WriteString(tt.input)
 			if err != nil {
 				t.Fatalf("failed to initialize mock input: %v", err)
@@ -665,12 +838,15 @@ func TestPromptForConfirmation(t *testing.T) {
 			if tt.isValid && err != nil {
 				t.Errorf("should not have failed: %v", err)
 			}
+
 			if !tt.isValid && err == nil {
 				t.Errorf("should have failed")
 			}
+
 			if tt.isAborted && !errors.Is(err, errAborted) {
 				t.Errorf("should have returned aborted error, instead returned: %v", err)
 			}
+
 			if !tt.isAborted && errors.Is(err, errAborted) {
 				t.Errorf("should not have returned aborted error")
 			}
@@ -852,6 +1028,7 @@ func TestOutputResult(t *testing.T) {
 		output           any
 		prettyOutputFunc func() error
 	}
+
 	tests := []struct {
 		name    string
 		args    args
@@ -910,6 +1087,7 @@ func TestOutputResult(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var buffer bytes.Buffer
+
 			p := &Printer{
 				StdOut:    &buffer,
 				Verbosity: ErrorLevel,
@@ -943,25 +1121,35 @@ func TestPromptForPassword(t *testing.T) {
 				r.Close() //nolint:errcheck // ignore error on close
 				w.Close() //nolint:errcheck // ignore error on close
 			}()
+
 			p := &Printer{
 				StdIn:     r,
 				StdErr:    &bytes.Buffer{},
 				StdOut:    &bytes.Buffer{},
 				Verbosity: ErrorLevel,
 			}
-			var pw string
-			var err error
-			var wg sync.WaitGroup
+
+			var (
+				pw  string
+				err error
+				wg  sync.WaitGroup
+			)
+
 			wg.Add(1)
+
 			go func() {
 				pw, err = p.PromptForPassword("Enter password: ")
+
 				wg.Done()
 			}()
+
 			w.Write([]byte(tt.input)) //nolint:errcheck // ignore error
 			wg.Wait()
+
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
+
 			withoutNewline := tt.input[:len(tt.input)-1]
 			if pw != withoutNewline {
 				t.Fatalf("unexpected password: got %q, want %q", pw, withoutNewline)

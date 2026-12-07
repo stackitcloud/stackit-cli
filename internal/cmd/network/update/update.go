@@ -27,6 +27,7 @@ const (
 	networkIdArg = "NETWORK_ID"
 
 	nameFlag               = "name"
+	descriptionFlag        = "description"
 	ipv4DnsNameServersFlag = "ipv4-dns-name-servers"
 	ipv4GatewayFlag        = "ipv4-gateway"
 	ipv6DnsNameServersFlag = "ipv6-dns-name-servers"
@@ -41,6 +42,7 @@ type inputModel struct {
 	*globalflags.GlobalFlagModel
 	NetworkId          string
 	Name               *string
+	Description        *string
 	IPv4DnsNameServers *[]string
 	IPv4Gateway        *string
 	IPv6DnsNameServers *[]string
@@ -63,6 +65,14 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 				`$ stackit network update xxx --name network-1-new`,
 			),
 			examples.NewExample(
+				`Update the description of network with ID "xxx"`,
+				`$ stackit network update xxx --description "My network"`,
+			),
+			examples.NewExample(
+				`Clear the description of network with ID "xxx"`,
+				`$ stackit network update xxx --description ""`,
+			),
+			examples.NewExample(
 				`Update network with ID "xxx" with no gateway`,
 				`$ stackit network update --no-ipv4-gateway`,
 			),
@@ -81,6 +91,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := context.Background()
+
 			model, err := parseInput(params.Printer, cmd, args)
 			if err != nil {
 				return err
@@ -95,23 +106,27 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			networkLabel, err := iaasUtils.GetNetworkName(ctx, apiClient.DefaultAPI, model.ProjectId, model.Region, model.NetworkId)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get network name: %v", err)
+
 				networkLabel = model.NetworkId
 			} else if networkLabel == "" {
 				networkLabel = model.NetworkId
 			}
 
 			prompt := fmt.Sprintf("Are you sure you want to update network %q?", networkLabel)
+
 			err = params.Printer.PromptForConfirmation(prompt)
 			if err != nil {
 				return err
 			}
 
 			// Call API
-			req := buildRequest(ctx, model, apiClient)
+			req := buildRequest(ctx, model, apiClient.DefaultAPI)
+
 			err = req.Execute()
 			if err != nil {
 				return fmt.Errorf("update network area: %w", err)
 			}
+
 			networkId := model.NetworkId
 
 			// Wait for async operation, if async mode not enabled
@@ -124,20 +139,25 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 					return fmt.Errorf("wait for network update: %w", err)
 				}
 			}
+
 			operationState := "Updated"
 			if model.Async {
 				operationState = "Triggered update of"
 			}
+
 			params.Printer.Info("%s network %q\n", operationState, networkLabel)
+
 			return nil
 		},
 	}
 	configureFlags(cmd)
+
 	return cmd
 }
 
 func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().StringP(nameFlag, "n", "", "Network name")
+	cmd.Flags().String(descriptionFlag, "", "Description of the network (up to 255 characters). Use an empty string to clear it")
 	cmd.Flags().StringSlice(ipv4DnsNameServersFlag, nil, "List of DNS name servers IPv4. Nameservers cannot be defined for routed networks")
 	cmd.Flags().String(ipv4GatewayFlag, "", "The IPv4 gateway of a network. If not specified, the first IP of the network will be assigned as the gateway")
 	cmd.Flags().StringSlice(ipv6DnsNameServersFlag, nil, "List of DNS name servers for IPv6. Nameservers cannot be defined for routed networks")
@@ -159,6 +179,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 	model := inputModel{
 		GlobalFlagModel:    globalFlags,
 		Name:               flags.FlagToStringPointer(p, cmd, nameFlag),
+		Description:        flags.FlagToStringPointer(p, cmd, descriptionFlag),
 		NetworkId:          networkId,
 		IPv4DnsNameServers: flags.FlagToStringSlicePointer(p, cmd, ipv4DnsNameServersFlag),
 		IPv4Gateway:        flags.FlagToStringPointer(p, cmd, ipv4GatewayFlag),
@@ -170,14 +191,26 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 		Labels:             flags.FlagToStringToAny(p, cmd, labelFlag),
 	}
 
+	if model.Name == nil && model.Description == nil &&
+		model.IPv4DnsNameServers == nil && model.IPv4Gateway == nil &&
+		model.IPv6DnsNameServers == nil && model.IPv6Gateway == nil &&
+		!model.NoIPv4Gateway && !model.NoIPv6Gateway &&
+		model.RoutingTableId == nil && model.Labels == nil {
+		return nil, &cliErr.EmptyUpdateError{}
+	}
+
 	p.DebugInputModel(model)
+
 	return &model, nil
 }
 
-func buildRequest(ctx context.Context, model *inputModel, apiClient *iaas.APIClient) iaas.ApiPartialUpdateNetworkRequest {
-	req := apiClient.DefaultAPI.PartialUpdateNetwork(ctx, model.ProjectId, model.Region, model.NetworkId)
-	var payloadIPv4 *iaas.UpdateNetworkIPv4Body
-	var payloadIPv6 *iaas.UpdateNetworkIPv6Body
+func buildRequest(ctx context.Context, model *inputModel, apiClient iaas.DefaultAPI) iaas.ApiPartialUpdateNetworkRequest {
+	req := apiClient.PartialUpdateNetwork(ctx, model.ProjectId, model.Region, model.NetworkId)
+
+	var (
+		payloadIPv4 *iaas.UpdateNetworkIPv4Body
+		payloadIPv6 *iaas.UpdateNetworkIPv6Body
+	)
 
 	if model.IPv6DnsNameServers != nil || model.NoIPv6Gateway || model.IPv6Gateway != nil {
 		payloadIPv6 = &iaas.UpdateNetworkIPv6Body{}
@@ -209,6 +242,7 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *iaas.APICli
 
 	payload := iaas.PartialUpdateNetworkPayload{
 		Name:           model.Name,
+		Description:    model.Description,
 		Ipv4:           payloadIPv4,
 		Ipv6:           payloadIPv6,
 		Labels:         model.Labels,

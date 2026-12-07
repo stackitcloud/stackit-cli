@@ -34,9 +34,10 @@ stackit config set [flags]
       --authorization-custom-endpoint string                       Authorization API base URL, used in calls to this API
       --automation-custom-endpoint string                          Automation API base URL, used in calls to this API
       --cdn-custom-endpoint string                                 CDN API base URL, used in calls to this API
+      --container-registry-custom-endpoint string                  Container Registry API base URL, used in calls to this API
       --dns-custom-endpoint string                                 DNS API base URL, used in calls to this API
       --edge-custom-endpoint string                                Edge API base URL, used in calls to this API
-  -h, --help                                                       Help for "stackit config set"
+  -h, --help[=true|false]                                          Help for "stackit config set"
       --iaas-alpha-custom-endpoint string                          IaaS Alpha API base URL, used in calls to this API
       --iaas-custom-endpoint string                                IaaS API base URL, used in calls to this API
       --identity-provider-custom-client-id string                  Identity Provider client ID, used for user authentication
@@ -56,6 +57,7 @@ stackit config set [flags]
       --redis-custom-endpoint string                               Redis API base URL, used in calls to this API
       --resource-manager-custom-endpoint string                    Resource Manager API base URL, used in calls to this API
       --runcommand-custom-endpoint string                          Run Command API base URL, used in calls to this API
+      --scf-custom-endpoint string                                 STACKIT Cloud Foundry API base URL, used in calls to this API
       --secrets-manager-custom-endpoint string                     Secrets Manager API base URL, used in calls to this API
       --server-osupdate-custom-endpoint string                     Server Update Management API base URL, used in calls to this API
       --serverbackup-custom-endpoint string                        Server Backup API base URL, used in calls to this API
@@ -65,6 +67,7 @@ stackit config set [flags]
       --sfs-custom-endpoint string                                 SFS API base URL, used in calls to this API
       --ske-custom-endpoint string                                 SKE API base URL, used in calls to this API
       --sqlserverflex-custom-endpoint string                       SQLServer Flex API base URL, used in calls to this API
+      --telemetry-router-custom-endpoint string                    Telemetry Router API base URL, used in calls to this API
       --token-custom-endpoint string                               Custom token endpoint of the Service Account API, which is used to request access tokens when the service account authentication is activated. Not relevant for user authentication.
       --vpn-custom-endpoint string                                 VPN API base URL, used in calls to this API
 ```
@@ -72,12 +75,12 @@ stackit config set [flags]
 ### Options inherited from parent commands
 
 ```
-  -y, --assume-yes             If set, skips all confirmation prompts
-      --async                  If set, runs the command asynchronously
-  -o, --output-format string   Output format, (one of: [json, pretty, none, yaml])
-  -p, --project-id string      Project ID
-      --region string          Target region for region-specific requests
-      --verbosity string       Verbosity of the CLI, (one of: [debug, info, warning, error]) (default "info")
+  -y, --assume-yes[=true|false]   If set, skips all confirmation prompts
+      --async[=true|false]        If set, runs the command asynchronously
+  -o, --output-format string      Output format, (one of: [json, pretty, none, yaml])
+  -p, --project-id string         Project ID
+      --region string             Target region for region-specific requests
+      --verbosity string          Verbosity of the CLI, (one of: [debug, info, warning, error]) (default "info")
 ```
 
 ### SEE ALSO

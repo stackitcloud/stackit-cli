@@ -4,6 +4,9 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/spf13/cobra"
+
+	"github.com/stackitcloud/stackit-cli/internal/pkg/flags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/testparams"
 )
 
@@ -39,6 +42,7 @@ func TestParseGeofencing(t *testing.T) {
 			},
 		},
 	}
+
 	params := testparams.NewTestParams()
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -82,12 +86,80 @@ func TestParseOriginRequestHeaders(t *testing.T) {
 			},
 		},
 	}
+
 	params := testparams.NewTestParams()
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got := ParseOriginRequestHeaders(params.Printer, tt.input)
 			if !reflect.DeepEqual(got, &tt.want) {
 				t.Errorf("ParseOriginRequestHeaders() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestParseJSONFlag(t *testing.T) {
+	type sample struct {
+		Name string `json:"name"`
+	}
+
+	tests := []struct {
+		name    string
+		setFlag bool
+		value   string
+		want    *sample
+		wantErr bool
+	}{
+		{
+			name:    "unset flag returns nil",
+			setFlag: false,
+			want:    nil,
+		},
+		{
+			name:    "valid json",
+			setFlag: true,
+			value:   `{"name":"test"}`,
+			want:    &sample{Name: "test"},
+		},
+		{
+			name:    "invalid json",
+			setFlag: true,
+			value:   `{invalid`,
+			wantErr: true,
+		},
+		{
+			name:    "null json rejected",
+			setFlag: true,
+			value:   `null`,
+			wantErr: true,
+		},
+		{
+			name:    "empty string rejected",
+			setFlag: true,
+			value:   ``,
+			wantErr: true,
+		},
+	}
+
+	params := testparams.NewTestParams()
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cmd := &cobra.Command{}
+			cmd.Flags().Var(flags.ReadFromFileFlag(), "test-json", "")
+
+			if tt.setFlag {
+				if err := cmd.Flags().Set("test-json", tt.value); err != nil {
+					t.Fatalf("set flag: %v", err)
+				}
+			}
+
+			got, err := ParseJSONFlag[sample](params.Printer, cmd, "test-json")
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("ParseJSONFlag() error = %v, wantErr %v", err, tt.wantErr)
+			}
+
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("ParseJSONFlag() = %v, want %v", got, tt.want)
 			}
 		})
 	}

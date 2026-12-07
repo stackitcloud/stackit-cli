@@ -51,6 +51,8 @@ type UserAuthConfig struct {
 	IsReauthentication bool
 	// Port defines which port should be used for the UserAuthFlow callback
 	Port *int
+	// NoBrowserOpen stops the browser from opening automatically during the login flow
+	NoBrowserOpen bool
 }
 
 type apiClient interface {
@@ -68,8 +70,10 @@ func AuthorizeUser(p *print.Printer, authConfig UserAuthConfig) error {
 	if err != nil {
 		return err
 	}
+
 	if idpClientID != defaultCLIClientID {
 		p.Warn("You are using a custom client ID (%s) for authentication.\n", idpClientID)
+
 		err := p.PromptForEnter("Press Enter to proceed with the login...")
 		if err != nil {
 			return err
@@ -83,27 +87,34 @@ func AuthorizeUser(p *print.Printer, authConfig UserAuthConfig) error {
 		}
 	}
 
-	var redirectURL string
-	var listener net.Listener
-	var listenerErr error
-	var ipv6Listener net.Listener
-	var ipv6ListenerErr error
-	var port int
+	var (
+		redirectURL     string
+		listener        net.Listener
+		listenerErr     error
+		ipv6Listener    net.Listener
+		ipv6ListenerErr error
+		port            int
+	)
+
 	startingPort := defaultPort
+
 	portRange := configuredPortRange
 	if authConfig.Port != nil {
 		startingPort = *authConfig.Port
 		portRange = 1
 	}
+
 	for i := range portRange {
 		port = startingPort + i
 		ipv4addr := fmt.Sprintf("127.0.0.1:%d", port)
 		ipv6addr := fmt.Sprintf("[::1]:%d", port)
 		p.Debug(print.DebugLevel, "trying to bind port %d for login redirect", port)
+
 		ipv6Listener, ipv6ListenerErr = net.Listen("tcp6", ipv6addr)
 		if ipv6ListenerErr != nil {
 			continue
 		}
+
 		listener, listenerErr = net.Listen("tcp4", ipv4addr)
 		if listenerErr == nil {
 			_ = ipv6Listener.Close()
@@ -111,11 +122,14 @@ func AuthorizeUser(p *print.Printer, authConfig UserAuthConfig) error {
 			p.Debug(print.DebugLevel, "bound port %d for login redirect", port)
 			break
 		}
+
 		p.Debug(print.DebugLevel, "unable to bind port %d for login redirect: %s", port, listenerErr)
 	}
+
 	if ipv6ListenerErr != nil {
 		return fmt.Errorf("unable to bind port for login redirect, tried from port %d to %d: %w", startingPort, port, ipv6ListenerErr)
 	}
+
 	if listenerErr != nil {
 		return fmt.Errorf("unable to bind port for login redirect, tried from port %d to %d: %w", startingPort, port, listenerErr)
 	}
@@ -163,12 +177,14 @@ func AuthorizeUser(p *print.Printer, authConfig UserAuthConfig) error {
 
 		// Get the authorization code
 		code := r.URL.Query().Get("code")
+
 		errDescription := r.URL.Query().Get("error_description")
 		if code == "" {
 			errServer = fmt.Errorf("could not find 'code' URL parameter")
 			if errDescription != "" {
 				errServer = fmt.Errorf("%w: %s", errServer, errDescription)
 			}
+
 			return
 		}
 
@@ -250,23 +266,33 @@ func AuthorizeUser(p *print.Printer, authConfig UserAuthConfig) error {
 		}
 	})
 
-	p.Debug(print.DebugLevel, "opening browser for authentication: %s", authorizationURL)
 	p.Debug(print.DebugLevel, "using authentication server on %s", idpWellKnownConfig.Issuer)
 	p.Debug(print.DebugLevel, "using client ID %s for authentication ", idpClientID)
 
-	// Open a browser window to the authorizationURL
-	err = openBrowser(authorizationURL)
-	if err != nil {
-		return fmt.Errorf("open browser to URL %s: %w", authorizationURL, err)
-	}
+	if authConfig.NoBrowserOpen {
+		p.Debug(print.DebugLevel, "skipping browser opening since the commandline flag was passed")
 
-	// Print the link
-	p.Info("Your browser has been opened to visit:\n\n")
-	p.Info("%s\n\n", authorizationURL)
+		// Print the link in terminal
+		p.Noticeln("Open the following URL in your browser:\n")
+		p.Outputf("%s\n\n", authorizationURL)
+	} else {
+		p.Debug(print.DebugLevel, "opening browser for authentication: %s", authorizationURL)
+
+		// Open a browser window to the authorizationURL
+		err = openBrowser(authorizationURL)
+		if err != nil {
+			return fmt.Errorf("open browser to URL %s: %w", authorizationURL, err)
+		}
+
+		// Print the link
+		p.Info("Your browser has been opened to visit:\n\n")
+		p.Info("%s\n\n", authorizationURL)
+	}
 
 	// Start the blocking web server loop
 	// It will exit when the handlers get fired and call server.Close()
 	p.Debug(print.DebugLevel, "listening for response from authentication server on %s", redirectURL)
+
 	err = server.Serve(listener)
 	if !errors.Is(err, http.ErrServerClosed) {
 		return fmt.Errorf("server for PKCE flow closed unexpectedly: %w", err)
@@ -294,7 +320,9 @@ func getUserAccessAndRefreshTokens(idpWellKnownConfig *wellKnownConfig, clientID
 	// Create the request and execute it
 	req, _ := http.NewRequest("POST", idpWellKnownConfig.TokenEndpoint, payload)
 	req.Header.Add("content-type", "application/x-www-form-urlencoded")
+
 	httpClient := &http.Client{}
+
 	res, err := httpClient.Do(req) //nolint:gosec // URL from well known
 	if err != nil {
 		return "", "", fmt.Errorf("call access token endpoint: %w", err)
@@ -307,6 +335,7 @@ func getUserAccessAndRefreshTokens(idpWellKnownConfig *wellKnownConfig, clientID
 			err = fmt.Errorf("close response body: %w", closeErr)
 		}
 	}()
+
 	body, err := io.ReadAll(res.Body)
 	if err != nil {
 		return "", "", fmt.Errorf("read response body: %w", err)
@@ -317,13 +346,16 @@ func getUserAccessAndRefreshTokens(idpWellKnownConfig *wellKnownConfig, clientID
 		AccessToken  string `json:"access_token"`
 		RefreshToken string `json:"refresh_token"`
 	}{}
+
 	err = json.Unmarshal(body, &responseData)
 	if err != nil {
 		return "", "", fmt.Errorf("unmarshal response: %w", err)
 	}
+
 	if responseData.AccessToken == "" {
 		return "", "", fmt.Errorf("found no access token")
 	}
+
 	if responseData.RefreshToken == "" {
 		return "", "", fmt.Errorf("found no refresh token")
 	}
@@ -354,6 +386,7 @@ func openBrowser(pageUrl string) (err error) {
 			err = exec.Command("xdg-open", pageUrl).Start() //nolint:gosec // url is validated
 			break
 		}
+
 		fallthrough
 	case "windows":
 		err = exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", pageUrl).Start() //nolint:gosec // url is validated
@@ -362,8 +395,10 @@ func openBrowser(pageUrl string) (err error) {
 	default:
 		err = fmt.Errorf("unsupported platform")
 	}
+
 	if err != nil {
 		return err
 	}
+
 	return nil
 }

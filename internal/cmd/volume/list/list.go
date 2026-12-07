@@ -58,6 +58,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := context.Background()
+
 			model, err := parseInput(params.Printer, cmd, args)
 			if err != nil {
 				return err
@@ -70,7 +71,8 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			}
 
 			// Call API
-			req := buildRequest(ctx, model, apiClient)
+			req := buildRequest(ctx, model, apiClient.DefaultAPI)
+
 			resp, err := req.Execute()
 			if err != nil {
 				return fmt.Errorf("list volumes: %w", err)
@@ -81,6 +83,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.CliVersion, cmd)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get project name: %v", err)
+
 				projectLabel = model.ProjectId
 			}
 
@@ -93,6 +96,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		},
 	}
 	configureFlags(cmd)
+
 	return cmd
 }
 
@@ -122,11 +126,12 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 	}
 
 	p.DebugInputModel(model)
+
 	return &model, nil
 }
 
-func buildRequest(ctx context.Context, model *inputModel, apiClient *iaas.APIClient) iaas.ApiListVolumesRequest {
-	req := apiClient.DefaultAPI.ListVolumes(ctx, model.ProjectId, model.Region)
+func buildRequest(ctx context.Context, model *inputModel, apiClient iaas.DefaultAPI) iaas.ApiListVolumesRequest {
+	req := apiClient.ListVolumes(ctx, model.ProjectId, model.Region)
 	if model.LabelSelector != nil {
 		req = req.LabelSelector(*model.LabelSelector)
 	}
@@ -140,8 +145,9 @@ func outputResult(p *print.Printer, outputFormat, projectLabel string, volumes [
 			p.Outputf("No volumes found for project %q\n", projectLabel)
 			return nil
 		}
+
 		table := tables.NewTable()
-		table.SetHeader("ID", "Name", "Status", "Server", "Availability Zone", "Size (GB)")
+		table.SetHeader("ID", "Name", "Status", "Server", "Availability Zone", "Size (GB)", "Encrypted")
 
 		for i := range volumes {
 			volume := volumes[i]
@@ -152,11 +158,13 @@ func outputResult(p *print.Printer, outputFormat, projectLabel string, volumes [
 				utils.PtrString(volume.ServerId),
 				volume.AvailabilityZone,
 				utils.PtrString(volume.Size),
+				utils.PtrString(volume.Encrypted),
 			)
 			table.AddSeparator()
 		}
 
 		p.Outputln(table.Render())
+
 		return nil
 	})
 }

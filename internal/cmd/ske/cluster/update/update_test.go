@@ -69,12 +69,12 @@ var testPayload = ske.CreateOrUpdateClusterPayload{
 		AdditionalProperties: map[string]any{},
 	},
 	Maintenance: &ske.Maintenance{
-		AutoUpdate: ske.MaintenanceAutoUpdate{
+		AutoUpdate: &ske.MaintenanceAutoUpdate{
 			KubernetesVersion:    utils.Ptr(true),
 			MachineImageVersion:  utils.Ptr(true),
 			AdditionalProperties: map[string]any{},
 		},
-		TimeWindow: ske.TimeWindow{
+		TimeWindow: &ske.TimeWindow{
 			End:                  time.Date(0, 1, 1, 5, 0, 0, 0, time.FixedZone("test-zone", 2*60*60)),
 			Start:                time.Date(0, 1, 1, 3, 0, 0, 0, time.FixedZone("test-zone", 2*60*60)),
 			AdditionalProperties: map[string]any{},
@@ -91,6 +91,7 @@ func fixtureArgValues(mods ...func(argValues []string)) []string {
 	for _, mod := range mods {
 		mod(argValues)
 	}
+
 	return argValues
 }
 
@@ -136,6 +137,7 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 	for _, mod := range mods {
 		mod(flagValues)
 	}
+
 	return flagValues
 }
 
@@ -152,15 +154,18 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 	for _, mod := range mods {
 		mod(model)
 	}
+
 	return model
 }
 
 func fixtureRequest(mods ...func(request *ske.ApiCreateOrUpdateClusterRequest)) ske.ApiCreateOrUpdateClusterRequest {
 	request := testClient.DefaultAPI.CreateOrUpdateCluster(testCtx, testProjectId, testRegion, fixtureInputModel().ClusterName)
+
 	request = request.CreateOrUpdateClusterPayload(testPayload)
 	for _, mod := range mods {
 		mod(&request)
 	}
+
 	return request
 }
 
@@ -275,6 +280,7 @@ func TestOutputResult(t *testing.T) {
 		clusterName  string
 		cluster      *ske.Cluster
 	}
+
 	tests := []struct {
 		name    string
 		args    args

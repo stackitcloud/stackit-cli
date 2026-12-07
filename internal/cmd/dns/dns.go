@@ -1,6 +1,8 @@
 package dns
 
 import (
+	"github.com/stackitcloud/stackit-cli/internal/cmd/dns/flush"
+	"github.com/stackitcloud/stackit-cli/internal/cmd/dns/lookup"
 	recordset "github.com/stackitcloud/stackit-cli/internal/cmd/dns/record-set"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/dns/zone"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/args"
@@ -19,10 +21,13 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		Run:   utils.CmdHelp,
 	}
 	addSubcommands(cmd, params)
+
 	return cmd
 }
 
 func addSubcommands(cmd *cobra.Command, params *types.CmdParams) {
 	cmd.AddCommand(zone.NewCmd(params))
 	cmd.AddCommand(recordset.NewCmd(params))
+	cmd.AddCommand(flush.NewCmd(params))
+	cmd.AddCommand(lookup.NewCmd(params))
 }

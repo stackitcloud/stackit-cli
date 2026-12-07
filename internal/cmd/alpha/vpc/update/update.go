@@ -53,6 +53,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := context.Background()
+
 			model, err := parseInput(params.Printer, cmd, args)
 			if err != nil {
 				return err
@@ -67,10 +68,12 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			vpcLabel, err := iaasUtils.GetVPCName(ctx, apiClient.DefaultAPI, model.ProjectId, model.VpcId)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get vpc name: %v", err)
+
 				vpcLabel = model.VpcId
 			}
 
 			prompt := fmt.Sprintf("Are you sure you want to update vpc %q?", vpcLabel)
+
 			err = params.Printer.PromptForConfirmation(prompt)
 			if err != nil {
 				return err
@@ -78,6 +81,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 
 			// Call API
 			req := buildRequest(ctx, model, apiClient)
+
 			resp, err := req.Execute()
 			if err != nil {
 				return fmt.Errorf("update vpc: %w", err)
@@ -87,19 +91,21 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		},
 	}
 	configureFlags(cmd)
+
 	return cmd
 }
 
 func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().String(nameFlag, "", "Name of the VPC")
 	cmd.Flags().String(descriptionFlag, "", "Description of the VPC")
-	cmd.Flags().StringToString(labelsFlag, nil, "Comma separated list of labels of the VPC")
+	cmd.Flags().StringToString(labelsFlag, nil, "Labels are key-value string pairs which can be attached to a vpc. E.g. '--labels key1=value1,key2=value2,...'")
 
 	cmd.MarkFlagsOneRequired(nameFlag, descriptionFlag, labelsFlag)
 }
 
 func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inputModel, error) {
 	vpcId := inputArgs[0]
+
 	globalFlags := globalflags.Parse(p, cmd)
 	if globalFlags.ProjectId == "" {
 		return nil, &errors.ProjectIdError{}
@@ -114,6 +120,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 	}
 
 	p.DebugInputModel(model)
+
 	return &model, nil
 }
 
@@ -123,6 +130,7 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *iaas.APICli
 		Description: model.Description,
 		Labels:      model.Labels,
 	}
+
 	return apiClient.DefaultAPI.PartialUpdateVPC(ctx, model.ProjectId, model.VpcId).PartialUpdateVPCPayload(payload)
 }
 
@@ -130,6 +138,7 @@ func outputResult(p *print.Printer, outputFormat, vpcLabel string, resp *iaas.VP
 	if resp == nil {
 		return fmt.Errorf("update vpc response is nil")
 	}
+
 	return p.OutputResult(outputFormat, resp, func() error {
 		p.Outputf("Updated vpc %q.\n", vpcLabel)
 		return nil

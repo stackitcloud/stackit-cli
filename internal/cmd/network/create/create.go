@@ -25,6 +25,7 @@ import (
 
 const (
 	nameFlag               = "name"
+	descriptionFlag        = "description"
 	ipv4DnsNameServersFlag = "ipv4-dns-name-servers"
 	ipv4PrefixLengthFlag   = "ipv4-prefix-length"
 	ipv4PrefixFlag         = "ipv4-prefix"
@@ -43,6 +44,7 @@ const (
 type inputModel struct {
 	*globalflags.GlobalFlagModel
 	Name               string
+	Description        *string
 	IPv4DnsNameServers []string
 	IPv4PrefixLength   *int64
 	IPv4Prefix         *string
@@ -68,6 +70,10 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			examples.NewExample(
 				`Create a network with name "network-1"`,
 				`$ stackit network create --name network-1`,
+			),
+			examples.NewExample(
+				`Create a network with name "network-1" and a description`,
+				`$ stackit network create --name network-1 --description "My network"`,
 			),
 			examples.NewExample(
 				`Create a non-routed network with name "network-1"`,
@@ -96,6 +102,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := context.Background()
+
 			model, err := parseInput(params.Printer, cmd, args)
 			if err != nil {
 				return err
@@ -110,19 +117,22 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.CliVersion, cmd)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get project name: %v", err)
+
 				projectLabel = model.ProjectId
 			} else if projectLabel == "" {
 				projectLabel = model.ProjectId
 			}
 
 			prompt := fmt.Sprintf("Are you sure you want to create a network for project %q?", projectLabel)
+
 			err = params.Printer.PromptForConfirmation(prompt)
 			if err != nil {
 				return err
 			}
 
 			// Call API
-			req := buildRequest(ctx, model, apiClient)
+			req := buildRequest(ctx, model, apiClient.DefaultAPI)
+
 			resp, err := req.Execute()
 			if err != nil {
 				return fmt.Errorf("create network : %w", err)
@@ -131,6 +141,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			if resp == nil {
 				return fmt.Errorf("create network : empty response")
 			}
+
 			networkId := resp.Id
 
 			// Wait for async operation, if async mode not enabled
@@ -143,15 +154,18 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 					return fmt.Errorf("wait for network creation: %w", err)
 				}
 			}
+
 			return outputResult(params.Printer, model.OutputFormat, model.Async, projectLabel, resp)
 		},
 	}
 	configureFlags(cmd)
+
 	return cmd
 }
 
 func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().StringP(nameFlag, "n", "", "Network name")
+	cmd.Flags().String(descriptionFlag, "", "Description of the network (up to 255 characters)")
 	cmd.Flags().StringSlice(ipv4DnsNameServersFlag, []string{}, "List of DNS name servers for IPv4. Nameservers cannot be defined for routed networks")
 	cmd.Flags().Int64(ipv4PrefixLengthFlag, 0, "The prefix length of the IPv4 network")
 	cmd.Flags().String(ipv4PrefixFlag, "", "The IPv4 prefix of the network (CIDR)")
@@ -190,6 +204,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 	model := inputModel{
 		GlobalFlagModel:    globalFlags,
 		Name:               flags.FlagToStringValue(p, cmd, nameFlag),
+		Description:        flags.FlagToStringPointer(p, cmd, descriptionFlag),
 		IPv4DnsNameServers: flags.FlagToStringSliceValue(p, cmd, ipv4DnsNameServersFlag),
 		IPv4PrefixLength:   flags.FlagToInt64Pointer(p, cmd, ipv4PrefixLengthFlag),
 		IPv4Prefix:         flags.FlagToStringPointer(p, cmd, ipv4PrefixFlag),
@@ -208,6 +223,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 
 	// IPv4 nameserver can not be set alone. IPv4 Prefix || IPv4 Prefix length must be set as well
 	isIPv4NameserverSet := len(model.IPv4DnsNameServers) > 0
+
 	isIPv4PrefixOrPrefixLengthSet := model.IPv4Prefix != nil || model.IPv4PrefixLength != nil
 	if isIPv4NameserverSet && !isIPv4PrefixOrPrefixLengthSet {
 		return nil, &cliErr.OneOfFlagsIsMissing{
@@ -215,7 +231,9 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 			SetFlag:      ipv4DnsNameServersFlag,
 		}
 	}
+
 	isIPv4GatewaySet := model.IPv4Gateway != nil
+
 	isIPv4PrefixSet := model.IPv4Prefix != nil
 	if isIPv4GatewaySet && !isIPv4PrefixSet {
 		return nil, &cliErr.DependingFlagIsMissing{
@@ -226,6 +244,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 
 	// IPv6 nameserver can not be set alone. IPv6 Prefix || IPv6 Prefix length must be set as well
 	isIPv6NameserverSet := len(model.IPv6DnsNameServers) > 0
+
 	isIPv6PrefixOrPrefixLengthSet := model.IPv6Prefix != nil || model.IPv6PrefixLength != nil
 	if isIPv6NameserverSet && !isIPv6PrefixOrPrefixLengthSet {
 		return nil, &cliErr.OneOfFlagsIsMissing{
@@ -233,7 +252,9 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 			SetFlag:      ipv6DnsNameServersFlag,
 		}
 	}
+
 	isIPv6GatewaySet := model.IPv6Gateway != nil
+
 	isIPv6PrefixSet := model.IPv6Prefix != nil
 	if isIPv6GatewaySet && !isIPv6PrefixSet {
 		return nil, &cliErr.DependingFlagIsMissing{
@@ -243,13 +264,17 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 	}
 
 	p.DebugInputModel(model)
+
 	return &model, nil
 }
 
-func buildRequest(ctx context.Context, model *inputModel, apiClient *iaas.APIClient) iaas.ApiCreateNetworkRequest {
-	req := apiClient.DefaultAPI.CreateNetwork(ctx, model.ProjectId, model.Region)
-	var ipv4Network *iaas.CreateNetworkIPv4
-	var ipv6Network *iaas.CreateNetworkIPv6
+func buildRequest(ctx context.Context, model *inputModel, apiClient iaas.DefaultAPI) iaas.ApiCreateNetworkRequest {
+	req := apiClient.CreateNetwork(ctx, model.ProjectId, model.Region)
+
+	var (
+		ipv4Network *iaas.CreateNetworkIPv4
+		ipv6Network *iaas.CreateNetworkIPv6
+	)
 
 	if model.IPv6Prefix != nil {
 		ipv6Network = &iaas.CreateNetworkIPv6{
@@ -297,6 +322,7 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *iaas.APICli
 
 	payload := iaas.CreateNetworkPayload{
 		Name:           model.Name,
+		Description:    model.Description,
 		Labels:         model.Labels,
 		Routed:         utils.Ptr(!model.NonRouted),
 		Ipv4:           ipv4Network,
@@ -311,12 +337,15 @@ func outputResult(p *print.Printer, outputFormat string, async bool, projectLabe
 	if network == nil {
 		return fmt.Errorf("network cannot be nil")
 	}
+
 	return p.OutputResult(outputFormat, network, func() error {
 		operationState := "Created"
 		if async {
 			operationState = "Triggered creation of"
 		}
+
 		p.Outputf("%s network for project %q.\nNetwork ID: %s\n", operationState, projectLabel, network.Id)
+
 		return nil
 	})
 }
