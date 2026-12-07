@@ -511,7 +511,7 @@ func TestParseInput(t *testing.T) {
 			isValid: true,
 			expected: fixtureModel(
 				func(model *inputModel) {
-					model.MonthlyLimitBytes = ptr.To[int64](1073741824)
+					model.MonthlyLimitBytes = new(int64(1073741824))
 				}),
 		},
 		{
@@ -592,6 +592,68 @@ func TestParseInput(t *testing.T) {
 			}),
 			isValid: false,
 		},
+		{
+			description: "with cache, headers, labels, redirects, tls, and waf",
+			flagValues: fixtureFlagValues(
+				func(flagValues map[string]string) {
+					flagValues[flagCacheKeyHeaders] = "Accept-Encoding,X-Custom"
+					flagValues[flagCacheQueryStringVary] = "true"
+					flagValues[flagCacheQueryStringVaryParameters] = "page,sort"
+					flagValues[flagForwardHostHeader] = "true"
+					flagValues[flagLabels] = "env=prod,team=cdn"
+					flagValues[flagRedirects] = `{"rules":[{"matchers":[{"values":["/old/*"]}],"statusCode":301,"targetUrl":"https://example.com/new"}]}`
+					flagValues[flagStripResponseCookies] = "true"
+					flagValues[flagTLSEnable10] = "true"
+					flagValues[flagTLSEnable11] = "false"
+					flagValues[flagWAF] = `{"mode":"ENABLED","type":"FREE","enabledRuleIds":["rule-1"]}`
+				}),
+			isValid: true,
+			expected: fixtureModel(
+				func(model *inputModel) {
+					model.CacheConfig = &cdn.CacheConfigCreate{
+						CacheKeyHeaders:           []string{"Accept-Encoding", "X-Custom"},
+						QueryStringVaryEnabled:    new(true),
+						QueryStringVaryParameters: []string{"page", "sort"},
+					}
+					model.ForwardHostHeader = new(true)
+					model.Labels = &map[string]string{"env": "prod", "team": "cdn"}
+					model.Redirects = &cdn.RedirectConfig{
+						Rules: []cdn.RedirectRule{
+							{
+								Matchers:             []cdn.Matcher{{Values: []string{"/old/*"}, AdditionalProperties: map[string]any{}}},
+								StatusCode:           cdn.REDIRECTRULESTATUSCODE__301,
+								TargetUrl:            "https://example.com/new",
+								AdditionalProperties: map[string]any{},
+							},
+						},
+						AdditionalProperties: map[string]any{},
+					}
+					model.StripResponseCookies = new(true)
+					model.TLS = &cdn.TlsConfig{EnableTls10: true, EnableTls11: false}
+					model.WAF = &cdn.WafConfig{
+						Mode:                 cdn.WAFMODE_ENABLED,
+						Type:                 cdn.WAFTYPE_FREE,
+						EnabledRuleIds:       []string{"rule-1"},
+						AdditionalProperties: map[string]any{},
+					}
+				}),
+		},
+		{
+			description: "invalid redirects json",
+			flagValues: fixtureFlagValues(
+				func(flagValues map[string]string) {
+					flagValues[flagRedirects] = `{invalid`
+				}),
+			isValid: false,
+		},
+		{
+			description: "invalid waf json",
+			flagValues: fixtureFlagValues(
+				func(flagValues map[string]string) {
+					flagValues[flagWAF] = `{"mode":"ENABLED"}`
+				}),
+			isValid: false,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
@@ -662,6 +724,29 @@ func TestBuildRequest(t *testing.T) {
 					model.BlockedCountries = []string{"DE", "AT"}
 					model.BlockedIPs = []string{"127.0.0.1"}
 					model.DefaultCacheDuration = "PT2H"
+					model.CacheConfig = &cdn.CacheConfigCreate{
+						CacheKeyHeaders:           []string{"Accept-Encoding"},
+						QueryStringVaryEnabled:    new(true),
+						QueryStringVaryParameters: []string{"page"},
+					}
+					model.ForwardHostHeader = new(true)
+					model.Labels = &map[string]string{"env": "prod"}
+					model.Redirects = &cdn.RedirectConfig{
+						Rules: []cdn.RedirectRule{
+							{
+								Matchers:   []cdn.Matcher{{Values: []string{"/old/*"}}},
+								StatusCode: cdn.REDIRECTRULESTATUSCODE__301,
+								TargetUrl:  "https://example.com/new",
+							},
+						},
+					}
+					model.StripResponseCookies = new(true)
+					model.TLS = &cdn.TlsConfig{EnableTls10: true, EnableTls11: false}
+					model.WAF = &cdn.WafConfig{
+						Mode:           cdn.WAFMODE_ENABLED,
+						Type:           cdn.WAFTYPE_FREE,
+						EnabledRuleIds: []string{"rule-1"},
+					}
 				},
 			),
 			expected: fixtureRequest(
@@ -673,6 +758,29 @@ func TestBuildRequest(t *testing.T) {
 					payload.BlockedCountries = []string{"DE", "AT"}
 					payload.BlockedIps = []string{"127.0.0.1"}
 					payload.DefaultCacheDuration = utils.Ptr("PT2H")
+					payload.CacheConfig = &cdn.CacheConfigCreate{
+						CacheKeyHeaders:           []string{"Accept-Encoding"},
+						QueryStringVaryEnabled:    new(true),
+						QueryStringVaryParameters: []string{"page"},
+					}
+					payload.ForwardHostHeader = new(true)
+					payload.Labels = &map[string]string{"env": "prod"}
+					payload.Redirects = &cdn.RedirectConfig{
+						Rules: []cdn.RedirectRule{
+							{
+								Matchers:   []cdn.Matcher{{Values: []string{"/old/*"}}},
+								StatusCode: cdn.REDIRECTRULESTATUSCODE__301,
+								TargetUrl:  "https://example.com/new",
+							},
+						},
+					}
+					payload.StripResponseCookies = new(true)
+					payload.Tls = &cdn.TlsConfig{EnableTls10: true, EnableTls11: false}
+					payload.Waf = &cdn.WafConfig{
+						Mode:           cdn.WAFMODE_ENABLED,
+						Type:           cdn.WAFTYPE_FREE,
+						EnabledRuleIds: []string{"rule-1"},
+					}
 				},
 			),
 		},
