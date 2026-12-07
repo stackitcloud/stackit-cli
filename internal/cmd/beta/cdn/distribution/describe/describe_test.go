@@ -371,11 +371,12 @@ func TestOutputResult(t *testing.T) {
 					r.Distribution.Config.Redirects = &cdn.RedirectConfig{
 						Rules: []cdn.RedirectRule{
 							{
-								Description: new("Old shop redirect"),
-								Enabled:     new(true),
-								Matchers:    []cdn.Matcher{{Values: []string{"/old/*"}}},
-								StatusCode:  cdn.REDIRECTRULESTATUSCODE__301,
-								TargetUrl:   "https://example.com/new",
+								Description:        new("Old shop redirect"),
+								Enabled:            new(true),
+								Matchers:           []cdn.Matcher{{Values: []string{"/old/*"}}},
+								RuleMatchCondition: new(cdn.MATCHCONDITION_ALL),
+								StatusCode:         cdn.REDIRECTRULESTATUSCODE__301,
+								TargetUrl:          "https://example.com/new",
 							},
 							{
 								Matchers:   []cdn.Matcher{{Values: []string{"/legacy/*"}}},
@@ -456,11 +457,11 @@ func TestOutputResult(t *testing.T) {
  WAF PARANOIA LEVEL           │ L2                                   
 
 
-[106;30;1m                                    Redirects                                    [0m
- TARGET URL              │ STATUS CODE │ ENABLED │ DESCRIPTION       │ MATCHERS  
-─────────────────────────┼─────────────┼─────────┼───────────────────┼───────────
- https://example.com/new │         301 │ true    │ Old shop redirect │ /old/*    
- https://example.com/v2  │         302 │ true    │                   │ /legacy/* 
+[106;30;1m                                             Redirects                                             [0m
+ TARGET URL              │ STATUS CODE │ ENABLED │ DESCRIPTION       │ MATCH CONDITION │ MATCHERS  
+─────────────────────────┼─────────────┼─────────┼───────────────────┼─────────────────┼───────────
+ https://example.com/new │         301 │ true    │ Old shop redirect │ ALL             │ /old/*    
+ https://example.com/v2  │         302 │ true    │                   │ ANY             │ /legacy/* 
 
 
 [106;30;1m                       WAF                       [0m

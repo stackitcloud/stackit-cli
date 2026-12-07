@@ -42,7 +42,6 @@ const (
 	flagRemoveDefaultCacheDuration           = "remove-default-cache-duration"
 	flagForwardHostHeader                    = "forward-host-header"
 	flagLabels                               = "labels"
-	flagLabelsToRemove                       = "labels-to-remove"
 	flagLoki                                 = "loki"
 	flagLokiUsername                         = "loki-username"
 	flagLokiPassword                         = "loki-password"
@@ -191,7 +190,6 @@ func configureFlags(cmd *cobra.Command, params *types.CmdParams) {
 	cmd.Flags().Bool(flagRemoveDefaultCacheDuration, false, "Unset the default cache duration")
 	cmd.Flags().Bool(flagForwardHostHeader, false, "Forward the 'Host' header to the origin")
 	cmd.Flags().StringToString(flagLabels, nil, "Labels are key-value string pairs which can be attached to a distribution. E.g. '--labels key1=value1,key2=value2,...'")
-	cmd.Flags().StringSlice(flagLabelsToRemove, []string{}, "Comma-separated list of label keys to remove")
 	cmd.Flags().Bool(flagLoki, false, "Enable Loki log sink for the CDN distribution")
 	cmd.Flags().String(flagLokiUsername, "", "Username for log sink")
 
@@ -357,25 +355,6 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 	}
 
 	labels := flags.FlagToStringToStringPointerPointer(p, cmd, flagLabels)
-
-	removeLabels := flags.FlagToStringSliceValue(p, cmd, flagLabelsToRemove)
-	if len(removeLabels) > 0 {
-		if labels == nil {
-			m := make(map[string]*string, len(removeLabels))
-			labels = &m
-		}
-
-		for _, key := range removeLabels {
-			if val, exists := (*labels)[key]; exists && val != nil {
-				return nil, &errors.FlagValidationError{
-					Flag:    flagLabelsToRemove,
-					Details: fmt.Sprintf("label %q cannot be both set and removed", key),
-				}
-			}
-
-			(*labels)[key] = nil
-		}
-	}
 
 	var redirects *cdn.RedirectConfig
 	if flags.FlagToBoolValue(p, cmd, flagRemoveRedirects) {

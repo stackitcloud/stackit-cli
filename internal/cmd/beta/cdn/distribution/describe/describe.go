@@ -272,7 +272,7 @@ func buildDistributionTable(d *cdn.Distribution) tables.Table {
 func buildRedirectsTable(redirects *cdn.RedirectConfig) tables.Table {
 	table := tables.NewTable()
 	table.SetTitle("Redirects")
-	table.SetHeader("TARGET URL", "STATUS CODE", "ENABLED", "DESCRIPTION", "MATCHERS")
+	table.SetHeader("TARGET URL", "STATUS CODE", "ENABLED", "DESCRIPTION", "MATCH CONDITION", "MATCHERS")
 
 	for _, rule := range redirects.Rules {
 		enabled := true
@@ -285,12 +285,17 @@ func buildRedirectsTable(redirects *cdn.RedirectConfig) tables.Table {
 			description = *rule.Description
 		}
 
+		matchCondition := cdn.MATCHCONDITION_ANY
+		if rule.RuleMatchCondition != nil {
+			matchCondition = *rule.RuleMatchCondition
+		}
+
 		var matchers []string
 		for _, m := range rule.Matchers {
 			matchers = append(matchers, strings.Join(m.Values, ", "))
 		}
 
-		table.AddRow(rule.TargetUrl, rule.StatusCode, enabled, description, strings.Join(matchers, "; "))
+		table.AddRow(rule.TargetUrl, rule.StatusCode, enabled, description, matchCondition, strings.Join(matchers, "; "))
 	}
 
 	return table

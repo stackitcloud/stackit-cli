@@ -38,7 +38,6 @@ stackit beta cdn distribution update [flags]
       --http-origin-request-headers strings                      Origin request headers for HTTP backend in the format 'HeaderName: HeaderValue', repeatable. WARNING: do not store sensitive values in the headers!
       --http-origin-url string                                   Origin URL for HTTP backend
       --labels stringToString                                    Labels are key-value string pairs which can be attached to a distribution. E.g. '--labels key1=value1,key2=value2,...' (default [])
-      --labels-to-remove strings                                 Comma-separated list of label keys to remove
       --loki[=true|false]                                        Enable Loki log sink for the CDN distribution
       --loki-password secret                                     Loki-Password. Use @<file> to read from a file (example: @./secret.txt), or - to read from stdin (hidden input on a terminal). Literal values are not supported.
       --loki-push-url string                                     Push URL for log sink

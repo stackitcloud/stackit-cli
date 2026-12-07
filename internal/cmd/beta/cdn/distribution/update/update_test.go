@@ -150,7 +150,6 @@ func TestParseInput(t *testing.T) {
 					flagValues[flagDefaultCacheDuration] = "P1DT12H"
 					flagValues[flagForwardHostHeader] = "true"
 					flagValues[flagLabels] = "env=prod"
-					flagValues[flagLabelsToRemove] = "old-key"
 					flagValues[flagLoki] = "true"
 					flagValues[flagLokiUsername] = "loki-user"
 					flagValues[flagLokiPassword] = "@" + testPwFile
@@ -178,8 +177,7 @@ func TestParseInput(t *testing.T) {
 					model.DefaultCacheDuration = "P1DT12H"
 					model.ForwardHostHeader = new(true)
 					model.Labels = &map[string]*string{
-						"env":     new("prod"),
-						"old-key": nil,
+						"env": new("prod"),
 					}
 					model.Loki = &lokiInputModel{
 						Username: "loki-user",
@@ -429,7 +427,6 @@ func TestParseInput(t *testing.T) {
 				flagValues[flagRemoveCacheKeyHeaders] = "true"
 				flagValues[flagRemoveCacheQueryStringVaryParameters] = "true"
 				flagValues[flagRemoveDefaultCacheDuration] = "true"
-				flagValues[flagLabelsToRemove] = "k1,k2"
 				flagValues[flagRemoveLogSink] = "true"
 				flagValues[flagRemoveMonthlyLimitBytes] = "true"
 				flagValues[flagRemoveRedirects] = "true"
@@ -441,21 +438,9 @@ func TestParseInput(t *testing.T) {
 					QueryStringVaryParameters: []string{},
 				}
 				model.RemoveDefaultCacheDuration = true
-				model.Labels = &map[string]*string{"k1": nil, "k2": nil}
 				model.RemoveLogSink = true
 				model.RemoveMonthlyLimitBytes = true
 				model.Redirects = &cdn.RedirectConfig{Rules: []cdn.RedirectRule{}}
-			}),
-		},
-		{
-			description: "duplicate keys in remove labels",
-			argValues:   []string{testDistributionID},
-			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
-				flagValues[flagLabelsToRemove] = "k1,k1"
-			}),
-			isValid: true,
-			expected: fixtureInputModel(func(model *inputModel) {
-				model.Labels = &map[string]*string{"k1": nil}
 			}),
 		},
 		{
@@ -471,15 +456,6 @@ func TestParseInput(t *testing.T) {
 			}),
 			isValid:  true,
 			expected: fixtureInputModel(),
-		},
-		{
-			description: "label both set and removed",
-			argValues:   []string{testDistributionID},
-			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
-				flagValues[flagLabels] = "env=prod"
-				flagValues[flagLabelsToRemove] = "env"
-			}),
-			isValid: false,
 		},
 		{
 			description: "bucket backend with http origin url rejected",
@@ -657,7 +633,7 @@ func TestBuildRequest(t *testing.T) {
 					}
 					model.DefaultCacheDuration = testCacheDuration
 					model.ForwardHostHeader = new(true)
-					model.Labels = &map[string]*string{"env": new("prod"), "old": nil}
+					model.Labels = &map[string]*string{"env": new("prod")}
 					model.MonthlyLimitBytes = utils.Ptr(testMonthlyLimitBytes)
 					model.Loki = &lokiInputModel{
 						Password: "loki-pass",
@@ -691,7 +667,7 @@ func TestBuildRequest(t *testing.T) {
 					}
 					payload.Config.DefaultCacheDuration = *cdn.NewNullableString(utils.Ptr(testCacheDuration))
 					payload.Config.ForwardHostHeader = new(true)
-					payload.Config.Labels = &map[string]*string{"env": new("prod"), "old": nil}
+					payload.Config.Labels = &map[string]*string{"env": new("prod")}
 					monthlyLimitBytes := testMonthlyLimitBytes
 					payload.Config.MonthlyLimitBytes = *cdn.NewNullableInt64(&monthlyLimitBytes)
 					logSink := cdn.LokiLogSinkPatchAsConfigPatchLogSink(
