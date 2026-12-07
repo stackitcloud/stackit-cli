@@ -61,6 +61,7 @@ const (
 	LogsCustomEndpointKey              = "logs_custom_endpoint"
 	TelemetryRouterCustomEndpointKey   = "telemetry_router_custom_endpoint"
 	ValkeyCustomEndpointKey            = "valkey_custom_endpoint"
+	ContainerRegistryCustomEndpointKey = "container_registry_custom_endpoint"
 	VPNCustomEndpointKey               = "vpn_custom_endpoint"
 
 	ProjectNameKey     = "project_name"
@@ -135,6 +136,7 @@ var ConfigKeys = []string{
 	TelemetryRouterCustomEndpointKey,
 	TokenCustomEndpointKey,
 	ValkeyCustomEndpointKey,
+	ContainerRegistryCustomEndpointKey,
 	VPNCustomEndpointKey,
 }
 
@@ -240,6 +242,7 @@ func setConfigDefaults() {
 	viper.SetDefault(TelemetryRouterCustomEndpointKey, "")
 	viper.SetDefault(CDNCustomEndpointKey, "")
 	viper.SetDefault(ValkeyCustomEndpointKey, "")
+	viper.SetDefault(ContainerRegistryCustomEndpointKey, "")
 	viper.SetDefault(VPNCustomEndpointKey, "")
 }
 
