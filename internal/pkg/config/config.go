@@ -59,6 +59,7 @@ const (
 	CDNCustomEndpointKey               = "cdn_custom_endpoint"
 	IntakeCustomEndpointKey            = "intake_custom_endpoint"
 	LogsCustomEndpointKey              = "logs_custom_endpoint"
+	UfwCustomEndpointKey               = "ufw_custom_endpoint"
 	TelemetryRouterCustomEndpointKey   = "telemetry_router_custom_endpoint"
 	ValkeyCustomEndpointKey            = "valkey_custom_endpoint"
 	ContainerRegistryCustomEndpointKey = "container_registry_custom_endpoint"
