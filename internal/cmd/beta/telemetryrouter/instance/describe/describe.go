@@ -114,6 +114,11 @@ func outputResult(p *print.Printer, outputFormat string, instance *telemetryrout
 		table.AddSeparator()
 		table.AddRow("CREATION TIME", instance.CreationTime.Format(time.DateTime))
 
+		if len(instance.GetResourceLabels()) > 0 {
+			table.AddSeparator()
+			table.AddRow("LABELS", utils.JoinStringMap(instance.GetResourceLabels(), ": ", "\n"))
+		}
+
 		if instance.Filter != nil {
 			table.AddSeparator()
 			table.AddRow("FILTER DISABLED", utils.PtrString(instance.Filter.Disabled))
