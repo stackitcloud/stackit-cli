@@ -158,7 +158,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 func buildRequest(ctx context.Context, model *inputModel, apiClient *ufw.APIClient) (ufw.ApiCreateRuleRequest, error) {
 	req := apiClient.DefaultAPI.CreateRule(ctx, model.ProjectId, model.Region)
 
-	if *model.Type != "ACL" {
+	if *model.Type != string(ufw.RULERESPONSETYPE_ACL) {
 		return req, fmt.Errorf("invalid rule type: %s, only ACL type supported for now", *model.Type)
 	}
 
