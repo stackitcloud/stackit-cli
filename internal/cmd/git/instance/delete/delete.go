@@ -41,6 +41,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := context.Background()
+
 			model, err := parseInput(params.Printer, cmd, args)
 			if err != nil {
 				return err
@@ -55,18 +56,21 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			projectName, err := projectname.GetProjectName(ctx, params.Printer, params.CliVersion, cmd)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get project name: %v", err)
+
 				projectName = model.ProjectId
 			}
 
 			instanceName, err := gitUtils.GetInstanceName(ctx, apiClient.DefaultAPI, model.ProjectId, model.InstanceId)
 			if err != nil {
-				params.Printer.Debug(print.ErrorLevel, "get stackit git instance name: %v", err)
+				params.Printer.Debug(print.ErrorLevel, "get STACKIT Git instance name: %v", err)
+
 				instanceName = model.InstanceId
 			} else if instanceName == "" {
 				instanceName = model.InstanceId
 			}
 
-			prompt := fmt.Sprintf("Are you sure you want to delete the stackit git instance %q for %q?", instanceName, projectName)
+			prompt := fmt.Sprintf("Are you sure you want to delete the STACKIT Git instance %q for %q?", instanceName, projectName)
+
 			err = params.Printer.PromptForConfirmation(prompt)
 			if err != nil {
 				return err
@@ -87,7 +91,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 					return err
 				})
 				if err != nil {
-					return fmt.Errorf("wait for stackit git instance deletion: %w", err)
+					return fmt.Errorf("wait for STACKIT Git instance deletion: %w", err)
 				}
 			}
 
@@ -95,7 +99,8 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			if model.Async {
 				operationState = "Triggered deletion of"
 			}
-			params.Printer.Info("%s stackit git instance %s \n", operationState, model.InstanceId)
+
+			params.Printer.Info("%s STACKIT Git instance %s \n", operationState, model.InstanceId)
 
 			return nil
 		},
@@ -116,6 +121,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, cliArgs []string) (*inputM
 	}
 
 	p.DebugInputModel(model)
+
 	return &model, nil
 }
 

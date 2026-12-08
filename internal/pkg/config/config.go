@@ -59,7 +59,9 @@ const (
 	CDNCustomEndpointKey               = "cdn_custom_endpoint"
 	IntakeCustomEndpointKey            = "intake_custom_endpoint"
 	LogsCustomEndpointKey              = "logs_custom_endpoint"
+	TelemetryRouterCustomEndpointKey   = "telemetry_router_custom_endpoint"
 	ValkeyCustomEndpointKey            = "valkey_custom_endpoint"
+	ContainerRegistryCustomEndpointKey = "container_registry_custom_endpoint"
 	VPNCustomEndpointKey               = "vpn_custom_endpoint"
 	TelemetryLinkCustomEndpointKey     = "telemetrylink_custom_endpoint"
 
@@ -132,8 +134,10 @@ var ConfigKeys = []string{
 	ServiceAccountCustomEndpointKey,
 	ServiceEnablementCustomEndpointKey,
 	SfsCustomEndpointKey,
+	TelemetryRouterCustomEndpointKey,
 	TokenCustomEndpointKey,
 	ValkeyCustomEndpointKey,
+	ContainerRegistryCustomEndpointKey,
 	VPNCustomEndpointKey,
 	TelemetryLinkCustomEndpointKey,
 }
@@ -143,7 +147,12 @@ var configFolderPath string
 var profileFilePath string
 
 func InitConfig() {
-	initConfig(getInitialConfigDir())
+	dir := defaultConfigFolderPath
+	if dir == "" {
+		dir = getInitialConfigDir()
+	}
+
+	initConfig(dir)
 }
 
 func initConfig(configPath string) {
@@ -168,6 +177,7 @@ func initConfig(configPath string) {
 			cobra.CheckErr(err)
 		}
 	}
+
 	defer func() {
 		if f != nil {
 			if err := f.Close(); err != nil {
@@ -188,6 +198,7 @@ func Write() error {
 	if err != nil {
 		return fmt.Errorf("create config directory: %w", err)
 	}
+
 	return viper.WriteConfig()
 }
 
@@ -230,8 +241,10 @@ func setConfigDefaults() {
 	viper.SetDefault(AlbCustomEndpoint, "")
 	viper.SetDefault(AlbWafCustomEndpointKey, "")
 	viper.SetDefault(LogsCustomEndpointKey, "")
+	viper.SetDefault(TelemetryRouterCustomEndpointKey, "")
 	viper.SetDefault(CDNCustomEndpointKey, "")
 	viper.SetDefault(ValkeyCustomEndpointKey, "")
+	viper.SetDefault(ContainerRegistryCustomEndpointKey, "")
 	viper.SetDefault(VPNCustomEndpointKey, "")
 	viper.SetDefault(TelemetryLinkCustomEndpointKey, "")
 }
@@ -252,5 +265,11 @@ func getInitialProfileFilePath() string {
 	if configFolderPath == "" {
 		configFolderPath = getInitialConfigDir()
 	}
+
 	return filepath.Join(configFolderPath, fmt.Sprintf("%s.%s", profileFileName, profileFileExtension))
+}
+
+// SetDefaultConfigFolderPath overrides the default config folder path. Intended for testing.
+func SetDefaultConfigFolderPath(path string) {
+	defaultConfigFolderPath = path
 }

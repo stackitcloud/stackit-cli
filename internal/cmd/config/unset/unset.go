@@ -59,9 +59,11 @@ const (
 	tokenCustomEndpointFlag             = "token-custom-endpoint"
 	intakeCustomEndpointFlag            = "intake-custom-endpoint"
 	logsCustomEndpointFlag              = "logs-custom-endpoint"
+	telemetryRouterCustomEndpointFlag   = "telemetry-router-custom-endpoint"
 	cdnCustomEndpointFlag               = "cdn-custom-endpoint"
 	vpnCustomEndpointFlag               = "vpn-custom-endpoint"
-	telemetryLinkCustomEndpointFlag     = "telemetrylink-custom-endpoint"
+	containerRegistryCustomEndpointFlag = "container-registry-custom-endpoint"
+  telemetryLinkCustomEndpointFlag     = "telemetrylink-custom-endpoint"
 )
 
 var (
@@ -114,9 +116,11 @@ type inputModel struct {
 	TokenCustomEndpoint             bool
 	IntakeCustomEndpoint            bool
 	LogsCustomEndpoint              bool
+	TelemetryRouterCustomEndpoint   bool
 	CDNCustomEndpoint               bool
 	VpnCustomEndpoint               bool
-	TelemetryLinkCustomEndpoint     bool
+	ContainerRegistryCustomEndpoint bool
+  TelemetryLinkCustomEndpoint     bool
 }
 
 func NewCmd(params *types.CmdParams) *cobra.Command {
@@ -142,18 +146,23 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			if model.Async {
 				viper.Set(config.AsyncKey, config.AsyncDefault)
 			}
+
 			if model.OutputFormat {
 				viper.Set(config.OutputFormatKey, "")
 			}
+
 			if model.ProjectId {
 				viper.Set(config.ProjectIdKey, "")
 			}
+
 			if model.Region {
 				viper.Set(config.RegionKey, config.RegionDefault)
 			}
+
 			if model.Verbosity {
 				viper.Set(config.VerbosityKey, globalflags.VerbosityDefault)
 			}
+
 			if model.AssumeYes {
 				viper.Set(config.AssumeYesKey, config.AssumeYesDefault)
 			}
@@ -161,12 +170,15 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			if model.SessionTimeLimit {
 				viper.Set(config.SessionTimeLimitKey, config.SessionTimeLimitDefault)
 			}
+
 			if model.IdentityProviderCustomEndpoint {
 				viper.Set(config.IdentityProviderCustomWellKnownConfigurationKey, "")
 			}
+
 			if model.IdentityProviderCustomClientID {
 				viper.Set(config.IdentityProviderCustomClientIdKey, "")
 			}
+
 			if model.AllowedUrlDomain {
 				viper.Set(config.AllowedUrlDomainKey, config.AllowedUrlDomainDefault)
 			}
@@ -174,102 +186,139 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			if model.ObservabilityCustomEndpoint {
 				viper.Set(config.ObservabilityCustomEndpointKey, "")
 			}
+
 			if model.AuthorizationCustomEndpoint {
 				viper.Set(config.AuthorizationCustomEndpointKey, "")
 			}
+
 			if model.AutomationCustomEndpoint {
 				viper.Set(config.AutomationCustomEndpointKey, "")
 			}
+
 			if model.AlbWafCustomEndpoint {
 				viper.Set(config.AlbWafCustomEndpointKey, "")
 			}
+
 			if model.DNSCustomEndpoint {
 				viper.Set(config.DNSCustomEndpointKey, "")
 			}
+
 			if model.EdgeCustomEndpoint {
 				viper.Set(config.EdgeCustomEndpointKey, "")
 			}
+
 			if model.LoadBalancerCustomEndpoint {
 				viper.Set(config.LoadBalancerCustomEndpointKey, "")
 			}
+
 			if model.LogMeCustomEndpoint {
 				viper.Set(config.LogMeCustomEndpointKey, "")
 			}
+
 			if model.MariaDBCustomEndpoint {
 				viper.Set(config.MariaDBCustomEndpointKey, "")
 			}
+
 			if model.MongoDBFlexCustomEndpoint {
 				viper.Set(config.MongoDBFlexCustomEndpointKey, "")
 			}
+
 			if model.ObjectStorageCustomEndpoint {
 				viper.Set(config.ObjectStorageCustomEndpointKey, "")
 			}
+
 			if model.OpenSearchCustomEndpoint {
 				viper.Set(config.OpenSearchCustomEndpointKey, "")
 			}
+
 			if model.PostgresFlexCustomEndpoint {
 				viper.Set(config.PostgresFlexCustomEndpointKey, "")
 			}
+
 			if model.RabbitMQCustomEndpoint {
 				viper.Set(config.RabbitMQCustomEndpointKey, "")
 			}
+
 			if model.RedisCustomEndpoint {
 				viper.Set(config.RedisCustomEndpointKey, "") //nolint:staticcheck // deprecated but still supported until 2027-08-31
 			}
+
 			if model.ResourceManagerCustomEndpoint {
 				viper.Set(config.ResourceManagerEndpointKey, "")
 			}
+
 			if model.SecretsManagerCustomEndpoint {
 				viper.Set(config.SecretsManagerCustomEndpointKey, "")
 			}
+
 			if model.KMSCustomEndpoint {
 				viper.Set(config.KMSCustomEndpointKey, "")
 			}
+
 			if model.ServiceAccountCustomEndpoint {
 				viper.Set(config.ServiceAccountCustomEndpointKey, "")
 			}
+
 			if model.ServiceEnablementCustomEndpoint {
 				viper.Set(config.ServiceEnablementCustomEndpointKey, "")
 			}
+
 			if model.ServerBackupCustomEndpoint {
 				viper.Set(config.ServerBackupCustomEndpointKey, "")
 			}
+
 			if model.ServerOsUpdateCustomEndpoint {
 				viper.Set(config.ServerOsUpdateCustomEndpointKey, "")
 			}
+
 			if model.RunCommandCustomEndpoint {
 				viper.Set(config.RunCommandCustomEndpointKey, "")
 			}
+
 			if model.SKECustomEndpoint {
 				viper.Set(config.SKECustomEndpointKey, "")
 			}
+
 			if model.SQLServerFlexCustomEndpoint {
 				viper.Set(config.SQLServerFlexCustomEndpointKey, "")
 			}
+
 			if model.IaaSAlphaCustomEndpoint {
 				viper.Set(config.IaaSAlphaCustomEndpointKey, "")
 			}
+
 			if model.IaaSCustomEndpoint {
 				viper.Set(config.IaaSCustomEndpointKey, "")
 			}
+
 			if model.TokenCustomEndpoint {
 				viper.Set(config.TokenCustomEndpointKey, "")
 			}
+
 			if model.IntakeCustomEndpoint {
 				viper.Set(config.IntakeCustomEndpointKey, "")
 			}
+
 			if model.LogsCustomEndpoint {
 				viper.Set(config.LogsCustomEndpointKey, "")
 			}
+
 			if model.ScfCustomEndpoint {
 				viper.Set(config.ScfCustomEndpointKey, "")
 			}
+
+			if model.TelemetryRouterCustomEndpoint {
+				viper.Set(config.TelemetryRouterCustomEndpointKey, "")
+			}
+
 			if model.SfsCustomEndpoint {
 				viper.Set(config.SfsCustomEndpointKey, "")
 			}
+
 			if model.CDNCustomEndpoint {
 				viper.Set(config.CDNCustomEndpointKey, "")
 			}
+
 			if model.VpnCustomEndpoint {
 				viper.Set(config.VPNCustomEndpointKey, "")
 			}
@@ -277,14 +326,20 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 				viper.Set(config.TelemetryLinkCustomEndpointKey, "")
 			}
 
+			if model.ContainerRegistryCustomEndpoint {
+				viper.Set(config.ContainerRegistryCustomEndpointKey, "")
+			}
+
 			err := config.Write()
 			if err != nil {
 				return fmt.Errorf("write config to file: %w", err)
 			}
+
 			return nil
 		},
 	}
 	configureFlags(cmd)
+
 	return cmd
 }
 
@@ -332,10 +387,12 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().Bool(intakeCustomEndpointFlag, false, "Intake API base URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(logsCustomEndpointFlag, false, "Logs API base URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(scfCustomEndpointFlag, false, "STACKIT Cloud Foundry API base URL. If unset, uses the default base URL")
+	cmd.Flags().Bool(telemetryRouterCustomEndpointFlag, false, "Telemetry Router API base URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(sfsCustomEndpointFlag, false, "SFS API base URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(cdnCustomEndpointFlag, false, "Custom CDN endpoint URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(vpnCustomEndpointFlag, false, "VPN API base URL. If unset, uses the default base URL")
-	cmd.Flags().Bool(telemetryLinkCustomEndpointFlag, false, "TelemetryLink API base URL. If unset, uses the default base URL")
+	cmd.Flags().Bool(containerRegistryCustomEndpointFlag, false, "Container Registry API base URL. If unset, uses the default base URL")
+  cmd.Flags().Bool(telemetryLinkCustomEndpointFlag, false, "TelemetryLink API base URL. If unset, uses the default base URL")
 }
 
 func parseInput(p *print.Printer, cmd *cobra.Command) *inputModel {
@@ -384,11 +441,14 @@ func parseInput(p *print.Printer, cmd *cobra.Command) *inputModel {
 		TokenCustomEndpoint:             flags.FlagToBoolValue(p, cmd, tokenCustomEndpointFlag),
 		IntakeCustomEndpoint:            flags.FlagToBoolValue(p, cmd, intakeCustomEndpointFlag),
 		LogsCustomEndpoint:              flags.FlagToBoolValue(p, cmd, logsCustomEndpointFlag),
+		TelemetryRouterCustomEndpoint:   flags.FlagToBoolValue(p, cmd, telemetryRouterCustomEndpointFlag),
 		CDNCustomEndpoint:               flags.FlagToBoolValue(p, cmd, cdnCustomEndpointFlag),
 		VpnCustomEndpoint:               flags.FlagToBoolValue(p, cmd, vpnCustomEndpointFlag),
-		TelemetryLinkCustomEndpoint:     flags.FlagToBoolValue(p, cmd, telemetryLinkCustomEndpointFlag),
+		ContainerRegistryCustomEndpoint: flags.FlagToBoolValue(p, cmd, containerRegistryCustomEndpointFlag),
+    TelemetryLinkCustomEndpoint:     flags.FlagToBoolValue(p, cmd, telemetryLinkCustomEndpointFlag),
 	}
 
 	p.DebugInputModel(model)
+
 	return &model
 }
