@@ -3,6 +3,8 @@ package testparams
 import (
 	"bytes"
 
+	"github.com/spf13/viper"
+
 	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/types"
 )
@@ -22,6 +24,7 @@ func NewTestParams() *TestParams {
 			Printer: print.NewPrinter(
 				in, out, err,
 			),
+			Viper: viper.GetViper(),
 		},
 		in,
 		out,
