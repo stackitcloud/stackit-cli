@@ -13,7 +13,6 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
 
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 )
 
 const (
@@ -142,187 +141,187 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			model := parseInput(params.Printer, cmd)
 
 			if model.Async {
-				viper.Set(config.AsyncKey, config.AsyncDefault)
+				params.Viper.Set(config.AsyncKey, config.AsyncDefault)
 			}
 
 			if model.OutputFormat {
-				viper.Set(config.OutputFormatKey, "")
+				params.Viper.Set(config.OutputFormatKey, "")
 			}
 
 			if model.ProjectId {
-				viper.Set(config.ProjectIdKey, "")
+				params.Viper.Set(config.ProjectIdKey, "")
 			}
 
 			if model.Region {
-				viper.Set(config.RegionKey, config.RegionDefault)
+				params.Viper.Set(config.RegionKey, config.RegionDefault)
 			}
 
 			if model.Verbosity {
-				viper.Set(config.VerbosityKey, globalflags.VerbosityDefault)
+				params.Viper.Set(config.VerbosityKey, globalflags.VerbosityDefault)
 			}
 
 			if model.AssumeYes {
-				viper.Set(config.AssumeYesKey, config.AssumeYesDefault)
+				params.Viper.Set(config.AssumeYesKey, config.AssumeYesDefault)
 			}
 
 			if model.SessionTimeLimit {
-				viper.Set(config.SessionTimeLimitKey, config.SessionTimeLimitDefault)
+				params.Viper.Set(config.SessionTimeLimitKey, config.SessionTimeLimitDefault)
 			}
 
 			if model.IdentityProviderCustomEndpoint {
-				viper.Set(config.IdentityProviderCustomWellKnownConfigurationKey, "")
+				params.Viper.Set(config.IdentityProviderCustomWellKnownConfigurationKey, "")
 			}
 
 			if model.IdentityProviderCustomClientID {
-				viper.Set(config.IdentityProviderCustomClientIdKey, "")
+				params.Viper.Set(config.IdentityProviderCustomClientIdKey, "")
 			}
 
 			if model.AllowedUrlDomain {
-				viper.Set(config.AllowedUrlDomainKey, config.AllowedUrlDomainDefault)
+				params.Viper.Set(config.AllowedUrlDomainKey, config.AllowedUrlDomainDefault)
 			}
 
 			if model.ObservabilityCustomEndpoint {
-				viper.Set(config.ObservabilityCustomEndpointKey, "")
+				params.Viper.Set(config.ObservabilityCustomEndpointKey, "")
 			}
 
 			if model.AuthorizationCustomEndpoint {
-				viper.Set(config.AuthorizationCustomEndpointKey, "")
+				params.Viper.Set(config.AuthorizationCustomEndpointKey, "")
 			}
 
 			if model.AutomationCustomEndpoint {
-				viper.Set(config.AutomationCustomEndpointKey, "")
+				params.Viper.Set(config.AutomationCustomEndpointKey, "")
 			}
 
 			if model.AlbWafCustomEndpoint {
-				viper.Set(config.AlbWafCustomEndpointKey, "")
+				params.Viper.Set(config.AlbWafCustomEndpointKey, "")
 			}
 
 			if model.DNSCustomEndpoint {
-				viper.Set(config.DNSCustomEndpointKey, "")
+				params.Viper.Set(config.DNSCustomEndpointKey, "")
 			}
 
 			if model.EdgeCustomEndpoint {
-				viper.Set(config.EdgeCustomEndpointKey, "")
+				params.Viper.Set(config.EdgeCustomEndpointKey, "")
 			}
 
 			if model.LoadBalancerCustomEndpoint {
-				viper.Set(config.LoadBalancerCustomEndpointKey, "")
+				params.Viper.Set(config.LoadBalancerCustomEndpointKey, "")
 			}
 
 			if model.LogMeCustomEndpoint {
-				viper.Set(config.LogMeCustomEndpointKey, "")
+				params.Viper.Set(config.LogMeCustomEndpointKey, "")
 			}
 
 			if model.MariaDBCustomEndpoint {
-				viper.Set(config.MariaDBCustomEndpointKey, "")
+				params.Viper.Set(config.MariaDBCustomEndpointKey, "")
 			}
 
 			if model.MongoDBFlexCustomEndpoint {
-				viper.Set(config.MongoDBFlexCustomEndpointKey, "")
+				params.Viper.Set(config.MongoDBFlexCustomEndpointKey, "")
 			}
 
 			if model.ObjectStorageCustomEndpoint {
-				viper.Set(config.ObjectStorageCustomEndpointKey, "")
+				params.Viper.Set(config.ObjectStorageCustomEndpointKey, "")
 			}
 
 			if model.OpenSearchCustomEndpoint {
-				viper.Set(config.OpenSearchCustomEndpointKey, "")
+				params.Viper.Set(config.OpenSearchCustomEndpointKey, "")
 			}
 
 			if model.PostgresFlexCustomEndpoint {
-				viper.Set(config.PostgresFlexCustomEndpointKey, "")
+				params.Viper.Set(config.PostgresFlexCustomEndpointKey, "")
 			}
 
 			if model.RabbitMQCustomEndpoint {
-				viper.Set(config.RabbitMQCustomEndpointKey, "")
+				params.Viper.Set(config.RabbitMQCustomEndpointKey, "")
 			}
 
 			if model.RedisCustomEndpoint {
-				viper.Set(config.RedisCustomEndpointKey, "") //nolint:staticcheck // deprecated but still supported until 2027-08-31
+				params.Viper.Set(config.RedisCustomEndpointKey, "") //nolint:staticcheck // deprecated but still supported until 2027-08-31
 			}
 
 			if model.ResourceManagerCustomEndpoint {
-				viper.Set(config.ResourceManagerEndpointKey, "")
+				params.Viper.Set(config.ResourceManagerEndpointKey, "")
 			}
 
 			if model.SecretsManagerCustomEndpoint {
-				viper.Set(config.SecretsManagerCustomEndpointKey, "")
+				params.Viper.Set(config.SecretsManagerCustomEndpointKey, "")
 			}
 
 			if model.KMSCustomEndpoint {
-				viper.Set(config.KMSCustomEndpointKey, "")
+				params.Viper.Set(config.KMSCustomEndpointKey, "")
 			}
 
 			if model.ServiceAccountCustomEndpoint {
-				viper.Set(config.ServiceAccountCustomEndpointKey, "")
+				params.Viper.Set(config.ServiceAccountCustomEndpointKey, "")
 			}
 
 			if model.ServiceEnablementCustomEndpoint {
-				viper.Set(config.ServiceEnablementCustomEndpointKey, "")
+				params.Viper.Set(config.ServiceEnablementCustomEndpointKey, "")
 			}
 
 			if model.ServerBackupCustomEndpoint {
-				viper.Set(config.ServerBackupCustomEndpointKey, "")
+				params.Viper.Set(config.ServerBackupCustomEndpointKey, "")
 			}
 
 			if model.ServerOsUpdateCustomEndpoint {
-				viper.Set(config.ServerOsUpdateCustomEndpointKey, "")
+				params.Viper.Set(config.ServerOsUpdateCustomEndpointKey, "")
 			}
 
 			if model.RunCommandCustomEndpoint {
-				viper.Set(config.RunCommandCustomEndpointKey, "")
+				params.Viper.Set(config.RunCommandCustomEndpointKey, "")
 			}
 
 			if model.SKECustomEndpoint {
-				viper.Set(config.SKECustomEndpointKey, "")
+				params.Viper.Set(config.SKECustomEndpointKey, "")
 			}
 
 			if model.SQLServerFlexCustomEndpoint {
-				viper.Set(config.SQLServerFlexCustomEndpointKey, "")
+				params.Viper.Set(config.SQLServerFlexCustomEndpointKey, "")
 			}
 
 			if model.IaaSAlphaCustomEndpoint {
-				viper.Set(config.IaaSAlphaCustomEndpointKey, "")
+				params.Viper.Set(config.IaaSAlphaCustomEndpointKey, "")
 			}
 
 			if model.IaaSCustomEndpoint {
-				viper.Set(config.IaaSCustomEndpointKey, "")
+				params.Viper.Set(config.IaaSCustomEndpointKey, "")
 			}
 
 			if model.TokenCustomEndpoint {
-				viper.Set(config.TokenCustomEndpointKey, "")
+				params.Viper.Set(config.TokenCustomEndpointKey, "")
 			}
 
 			if model.IntakeCustomEndpoint {
-				viper.Set(config.IntakeCustomEndpointKey, "")
+				params.Viper.Set(config.IntakeCustomEndpointKey, "")
 			}
 
 			if model.LogsCustomEndpoint {
-				viper.Set(config.LogsCustomEndpointKey, "")
+				params.Viper.Set(config.LogsCustomEndpointKey, "")
 			}
 
 			if model.ScfCustomEndpoint {
-				viper.Set(config.ScfCustomEndpointKey, "")
+				params.Viper.Set(config.ScfCustomEndpointKey, "")
 			}
 
 			if model.TelemetryRouterCustomEndpoint {
-				viper.Set(config.TelemetryRouterCustomEndpointKey, "")
+				params.Viper.Set(config.TelemetryRouterCustomEndpointKey, "")
 			}
 
 			if model.SfsCustomEndpoint {
-				viper.Set(config.SfsCustomEndpointKey, "")
+				params.Viper.Set(config.SfsCustomEndpointKey, "")
 			}
 
 			if model.CDNCustomEndpoint {
-				viper.Set(config.CDNCustomEndpointKey, "")
+				params.Viper.Set(config.CDNCustomEndpointKey, "")
 			}
 
 			if model.VpnCustomEndpoint {
-				viper.Set(config.VPNCustomEndpointKey, "")
+				params.Viper.Set(config.VPNCustomEndpointKey, "")
 			}
 
 			if model.ContainerRegistryCustomEndpoint {
-				viper.Set(config.ContainerRegistryCustomEndpointKey, "")
+				params.Viper.Set(config.ContainerRegistryCustomEndpointKey, "")
 			}
 
 			err := config.Write()
