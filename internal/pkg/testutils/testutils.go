@@ -3,22 +3,32 @@ package testutils
 import (
 	"testing"
 
-	"github.com/spf13/pflag"
-
-	"github.com/stackitcloud/stackit-cli/internal/pkg/testparams"
-	"github.com/stackitcloud/stackit-cli/internal/pkg/types"
-
 	"github.com/google/go-cmp/cmp"
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
+	"github.com/spf13/viper"
 
 	"github.com/stackitcloud/stackit-cli/internal/pkg/globalflags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
+	"github.com/stackitcloud/stackit-cli/internal/pkg/testparams"
+	"github.com/stackitcloud/stackit-cli/internal/pkg/types"
 )
 
-// TestParseInput centralizes the logic to test a combination of inputs (arguments, flags) for a cobra command
+// TestParseInput centralizes the logic to test a combination of inputs (arguments, flags) for a cobra command.
+// Temporary wrapper during STACKITCLI-568 viper isolation; migrate callers to
+// TestParseInputWithViper and remove once all callers are migrated.
 func TestParseInput[T any](t *testing.T, cmdFactory func(*types.CmdParams) *cobra.Command, parseInputFunc func(*print.Printer, *cobra.Command, []string) (T, error), expectedModel T, argValues []string, flagValues map[string]string, isValid bool) {
 	t.Helper()
 	TestParseInputWithAdditionalFlags(t, cmdFactory, parseInputFunc, expectedModel, argValues, flagValues, map[string][]string{}, isValid)
+}
+
+// TestParseInputWithViper centralizes the logic to test a combination of inputs (arguments, flags)
+// for a cobra command using an isolated Viper instance on CmdParams.
+// Temporary helper during STACKITCLI-568 viper isolation; once all commands accept *types.CmdParams
+// in parseInput, this will replace TestParseInput.
+func TestParseInputWithViper[T any](t *testing.T, cmdFactory func(*types.CmdParams) *cobra.Command, parseInputFunc func(*types.CmdParams, *cobra.Command, []string) (T, error), expectedModel T, argValues []string, flagValues map[string]string, isValid bool) {
+	t.Helper()
+	testParseInputWithOptions(t, cmdFactory, parseInputFunc, expectedModel, argValues, flagValues, map[string][]string{}, isValid, nil, viper.New())
 }
 
 // TestParseInputWithAdditionalFlags centralizes the logic to test a combination of inputs (arguments, flags) for a cobra command.
@@ -32,6 +42,26 @@ type Resettable interface {
 }
 
 func TestParseInputWithOptions[T any](t *testing.T, cmdFactory func(*types.CmdParams) *cobra.Command, parseInputFunc func(*print.Printer, *cobra.Command, []string) (T, error), expectedModel T, argValues []string, flagValues map[string]string, additionalFlagValues map[string][]string, isValid bool, testingOptions []TestingOption) {
+	t.Helper()
+	testParseInputWithOptions(
+		t,
+		cmdFactory,
+		func(params *types.CmdParams, cmd *cobra.Command, args []string) (T, error) {
+			return parseInputFunc(params.Printer, cmd, args)
+		},
+		expectedModel,
+		argValues,
+		flagValues,
+		additionalFlagValues,
+		isValid,
+		testingOptions,
+		viper.GetViper(),
+	)
+}
+
+func testParseInputWithOptions[T any](t *testing.T, cmdFactory func(*types.CmdParams) *cobra.Command, parseInputFunc func(*types.CmdParams, *cobra.Command, []string) (T, error), expectedModel T, argValues []string, flagValues map[string]string, additionalFlagValues map[string][]string, isValid bool, testingOptions []TestingOption, v *viper.Viper) {
+	t.Helper()
+
 	opts := Option{}
 	for _, option := range testingOptions {
 		err := option(&opts)
@@ -42,9 +72,10 @@ func TestParseInputWithOptions[T any](t *testing.T, cmdFactory func(*types.CmdPa
 	}
 
 	params := testparams.NewTestParams()
+	params.Viper = v
 	cmd := cmdFactory(params.CmdParams)
 
-	err := globalflags.Configure(cmd.Flags())
+	err := globalflags.ConfigureWithViper(cmd.Flags(), params.Viper)
 	if err != nil {
 		t.Fatalf("configure global flags: %v", err)
 	}
@@ -128,7 +159,7 @@ func TestParseInputWithOptions[T any](t *testing.T, cmdFactory func(*types.CmdPa
 		t.Fatalf("error validating flags: %v", err)
 	}
 
-	model, err := parseInputFunc(params.Printer, cmd, argValues)
+	model, err := parseInputFunc(params.CmdParams, cmd, argValues)
 	if err != nil {
 		if !isValid {
 			return

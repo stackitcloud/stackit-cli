@@ -46,12 +46,12 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := context.Background()
 
-			model, err := parseInput(params.Printer, cmd, args)
+			model, err := parseInput(params, cmd, args)
 			if err != nil {
 				return err
 			}
 
-			apiClient, err := client.ConfigureClient(params.Printer, params.CliVersion)
+			apiClient, err := client.ConfigureClient(params)
 			if err != nil {
 				return err
 			}
@@ -77,8 +77,10 @@ func configureFlags(cmd *cobra.Command) {
 	cobra.CheckErr(err)
 }
 
-func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inputModel, error) {
-	globalFlags := globalflags.Parse(p, cmd)
+func parseInput(params *types.CmdParams, cmd *cobra.Command, inputArgs []string) (*inputModel, error) {
+	p := params.Printer
+
+	globalFlags := globalflags.ParseWithViper(p, cmd, params.Viper)
 	if globalFlags.ProjectId == "" {
 		return nil, &errors.ProjectIdError{}
 	}
