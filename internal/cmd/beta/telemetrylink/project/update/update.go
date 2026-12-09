@@ -74,13 +74,12 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.CliVersion, cmd)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get project name: %v", err)
-			}
 
-			if projectLabel == "" {
 				projectLabel = model.ProjectId
 			}
 
 			prompt := fmt.Sprintf("Are you sure you want to update the Telemetry Link for project %q?", projectLabel)
+
 			err = params.Printer.PromptForConfirmation(prompt)
 			if err != nil {
 				return err
@@ -113,6 +112,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		},
 	}
 	configureFlags(cmd, params)
+
 	return cmd
 }
 
@@ -150,6 +150,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command) (*inputModel, error) {
 	}
 
 	p.DebugInputModel(model)
+
 	return &model, nil
 }
 
@@ -178,7 +179,9 @@ func outputResult(p *print.Printer, model *inputModel, async bool, resourceLabel
 		if async {
 			operationState = "Triggered update of"
 		}
+
 		p.Outputf("%s telemetry link for project %q. Link ID: %s\n", operationState, resourceLabel, resp.Id)
+
 		return nil
 	})
 }

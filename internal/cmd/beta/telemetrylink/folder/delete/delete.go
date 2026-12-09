@@ -45,6 +45,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		),
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			ctx := context.Background()
+
 			model, err := parseInput(params.Printer, cmd)
 			if err != nil {
 				return err
@@ -57,22 +58,21 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			}
 
 			var folderLabel string
+
 			rmApiClient, err := rmClient.ConfigureClient(params.Printer, params.CliVersion)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get folder name: %v", err)
-				folderLabel = model.FolderId
 			}
 
 			folderLabel, err = rmUtils.GetFolderName(ctx, rmApiClient.DefaultAPI, model.FolderId)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get folder name: %v", err)
-			}
 
-			if folderLabel == "" {
 				folderLabel = model.FolderId
 			}
 
 			prompt := fmt.Sprintf("Are you sure you want to delete the Telemetry Link for folder %q?", folderLabel)
+
 			err = params.Printer.PromptForConfirmation(prompt)
 			if err != nil {
 				return err
@@ -101,12 +101,14 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			if model.Async {
 				operationState = "Triggered deletion of"
 			}
+
 			params.Printer.Outputf("%s telemetry link for folder %q. \n", operationState, folderLabel)
 
 			return nil
 		},
 	}
 	configureFlags(cmd)
+
 	return cmd
 }
 
@@ -129,6 +131,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command) (*inputModel, error) {
 	}
 
 	p.DebugInputModel(model)
+
 	return &model, nil
 }
 

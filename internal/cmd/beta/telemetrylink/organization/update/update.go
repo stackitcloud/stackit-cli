@@ -75,22 +75,21 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			}
 
 			var organizationLabel string
+
 			rmApiClient, err := rmClient.ConfigureClient(params.Printer, params.CliVersion)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get organization name: %v", err)
-				organizationLabel = model.OrganizationId
 			}
 
 			organizationLabel, err = rmUtils.GetOrganizationName(ctx, rmApiClient.DefaultAPI, model.OrganizationId)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get organization name: %v", err)
-			}
 
-			if organizationLabel == "" {
 				organizationLabel = model.OrganizationId
 			}
 
 			prompt := fmt.Sprintf("Are you sure you want to update the Telemetry Link for organization %q?", organizationLabel)
+
 			err = params.Printer.PromptForConfirmation(prompt)
 			if err != nil {
 				return err
@@ -123,6 +122,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		},
 	}
 	configureFlags(cmd, params)
+
 	return cmd
 }
 
@@ -162,6 +162,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command) (*inputModel, error) {
 	}
 
 	p.DebugInputModel(model)
+
 	return &model, nil
 }
 
@@ -190,7 +191,9 @@ func outputResult(p *print.Printer, model *inputModel, async bool, resourceLabel
 		if async {
 			operationState = "Triggered update of"
 		}
+
 		p.Outputf("%s telemetry link for organization %q. Link ID: %s\n", operationState, resourceLabel, resp.Id)
+
 		return nil
 	})
 }

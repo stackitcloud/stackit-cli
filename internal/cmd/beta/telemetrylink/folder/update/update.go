@@ -75,22 +75,21 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			}
 
 			var folderLabel string
+
 			rmApiClient, err := rmClient.ConfigureClient(params.Printer, params.CliVersion)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get folder name: %v", err)
-				folderLabel = model.FolderId
 			}
 
 			folderLabel, err = rmUtils.GetFolderName(ctx, rmApiClient.DefaultAPI, model.FolderId)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get folder name: %v", err)
-			}
 
-			if folderLabel == "" {
 				folderLabel = model.FolderId
 			}
 
 			prompt := fmt.Sprintf("Are you sure you want to update the Telemetry Link for folder %q?", folderLabel)
+
 			err = params.Printer.PromptForConfirmation(prompt)
 			if err != nil {
 				return err
@@ -123,6 +122,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		},
 	}
 	configureFlags(cmd, params)
+
 	return cmd
 }
 
@@ -162,6 +162,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command) (*inputModel, error) {
 	}
 
 	p.DebugInputModel(model)
+
 	return &model, nil
 }
 
@@ -190,7 +191,9 @@ func outputResult(p *print.Printer, model *inputModel, async bool, resourceLabel
 		if async {
 			operationState = "Triggered update of"
 		}
+
 		p.Outputf("%s telemetry link for folder %q. Link ID: %s\n", operationState, resourceLabel, resp.Id)
+
 		return nil
 	})
 }

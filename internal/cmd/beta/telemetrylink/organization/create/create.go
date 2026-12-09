@@ -61,6 +61,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		),
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			ctx := context.Background()
+
 			model, err := parseInput(params.Printer, cmd)
 			if err != nil {
 				return err
@@ -73,18 +74,16 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			}
 
 			var organizationLabel string
+
 			rmApiClient, err := rmClient.ConfigureClient(params.Printer, params.CliVersion)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get organization name: %v", err)
-				organizationLabel = model.OrganizationId
 			}
 
 			organizationLabel, err = rmUtils.GetOrganizationName(ctx, rmApiClient.DefaultAPI, model.OrganizationId)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get organization name: %v", err)
-			}
 
-			if organizationLabel == "" {
 				organizationLabel = model.OrganizationId
 			}
 
@@ -122,6 +121,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		},
 	}
 	configureFlags(cmd, params)
+
 	return cmd
 }
 
@@ -164,6 +164,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command) (*inputModel, error) {
 	}
 
 	p.DebugInputModel(model)
+
 	return &model, nil
 }
 
@@ -192,7 +193,9 @@ func outputResult(p *print.Printer, model *inputModel, organizationLabel string,
 		if model.Async {
 			operationState = "Triggered creation of"
 		}
+
 		p.Outputf("%s telemetry link for organization %q. Link ID: %s\n", operationState, organizationLabel, resp.Id)
+
 		return nil
 	})
 }
