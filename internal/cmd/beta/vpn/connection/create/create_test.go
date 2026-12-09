@@ -3,7 +3,9 @@ package create
 import (
 	"context"
 	"fmt"
+	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
@@ -17,16 +19,21 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/testparams"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/testutils"
+	"github.com/stackitcloud/stackit-cli/internal/pkg/types"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/utils"
 )
 
 type testCtxKey struct{}
 
 var (
-	testCtx       = context.WithValue(context.Background(), testCtxKey{}, "test")
-	testProjectId = uuid.NewString()
-	testGatewayID = uuid.NewString()
-	testClient, _ = vpn.NewAPIClient(
+	testCtx            = context.WithValue(context.Background(), testCtxKey{}, "test")
+	testProjectId      = uuid.NewString()
+	testGatewayID      = uuid.NewString()
+	testTunnel1Psk     = "test-psk-1"
+	testTunnel2Psk     = "test-psk-2"
+	testTunnel1PskFile = "tunnel-1-psk.txt"
+	testTunnel2PskFile = "tunnel-2-psk.txt"
+	testClient, _      = vpn.NewAPIClient(
 		sdkConfig.WithoutAuthentication(),
 	)
 )
@@ -37,13 +44,13 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 		gatewayIdFlag:                                testGatewayID,
 		displayNameFlag:                              "test-connection",
 		tunnel1RemoteAddressFlag:                     "1.2.3.4",
-		tunnel1PreSharedKeyFlag:                      "test-psk-1",
+		tunnel1PreSharedKeyFlag:                      "@" + testTunnel1PskFile,
 		tunnel1Phase1EncryptionAlgorithmsFlag.Name(): "aes256",
 		tunnel1Phase1IntegrityAlgorithmsFlag.Name():  "sha2_256",
 		tunnel1Phase2EncryptionAlgorithmsFlag.Name(): "aes256",
 		tunnel1Phase2IntegrityAlgorithmsFlag.Name():  "sha2_256",
 		tunnel2RemoteAddressFlag:                     "5.6.7.8",
-		tunnel2PreSharedKeyFlag:                      "test-psk-2",
+		tunnel2PreSharedKeyFlag:                      "@" + testTunnel2PskFile,
 		tunnel2Phase1EncryptionAlgorithmsFlag.Name(): "aes256",
 		tunnel2Phase1IntegrityAlgorithmsFlag.Name():  "sha2_256",
 		tunnel2Phase2EncryptionAlgorithmsFlag.Name(): "aes256",
@@ -67,7 +74,7 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 		Enabled:     nil,
 		Tunnel1: tunnelInputModel{
 			RemoteAddress:              "1.2.3.4",
-			PreSharedKey:               "test-psk-1",
+			PreSharedKey:               testTunnel1Psk,
 			Phase1EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
 			Phase1IntegrityAlgorithms:  []vpn.PhaseIntegrityAlgorithmsInner{"sha2_256"},
 			Phase2EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
@@ -75,7 +82,7 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 		},
 		Tunnel2: tunnelInputModel{
 			RemoteAddress:              "5.6.7.8",
-			PreSharedKey:               "test-psk-2",
+			PreSharedKey:               testTunnel2Psk,
 			Phase1EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
 			Phase1IntegrityAlgorithms:  []vpn.PhaseIntegrityAlgorithmsInner{"sha2_256"},
 			Phase2EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
@@ -96,7 +103,7 @@ func fixtureRequest(mods ...func(request *vpn.ApiCreateGatewayConnectionRequest)
 		Enabled:     nil,
 		Tunnel1: vpn.TunnelConfiguration{
 			RemoteAddress: "1.2.3.4",
-			PreSharedKey:  utils.Ptr("test-psk-1"),
+			PreSharedKey:  utils.Ptr(testTunnel1Psk),
 			Phase1: vpn.TunnelConfigurationPhase1{
 				EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
 				IntegrityAlgorithms:  []vpn.PhaseIntegrityAlgorithmsInner{"sha2_256"},
@@ -108,7 +115,7 @@ func fixtureRequest(mods ...func(request *vpn.ApiCreateGatewayConnectionRequest)
 		},
 		Tunnel2: vpn.TunnelConfiguration{
 			RemoteAddress: "5.6.7.8",
-			PreSharedKey:  utils.Ptr("test-psk-2"),
+			PreSharedKey:  utils.Ptr(testTunnel2Psk),
 			Phase1: vpn.TunnelConfigurationPhase1{
 				EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
 				IntegrityAlgorithms:  []vpn.PhaseIntegrityAlgorithmsInner{"sha2_256"},
@@ -130,6 +137,7 @@ func fixtureRequest(mods ...func(request *vpn.ApiCreateGatewayConnectionRequest)
 
 func TestParseInput(t *testing.T) {
 	tests := []struct {
+		stdin         string
 		description   string
 		argValues     []string
 		flagValues    map[string]string
@@ -142,6 +150,76 @@ func TestParseInput(t *testing.T) {
 			flagValues:    fixtureFlagValues(),
 			isValid:       true,
 			expectedModel: fixtureInputModel(),
+		},
+		{
+			description: "both PSKs from stdin",
+			stdin:       testTunnel1Psk + "\n" + testTunnel2Psk + "\n",
+			argValues:   []string{},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[tunnel1PreSharedKeyFlag] = "-"
+				flagValues[tunnel2PreSharedKeyFlag] = "-"
+			}),
+			isValid:       true,
+			expectedModel: fixtureInputModel(),
+		},
+		{
+			description: "mixed file and stdin PSKs",
+			stdin:       testTunnel2Psk + "\n",
+			argValues:   []string{},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[tunnel1PreSharedKeyFlag] = "@" + testTunnel1PskFile
+				flagValues[tunnel2PreSharedKeyFlag] = "-"
+			}),
+			isValid:       true,
+			expectedModel: fixtureInputModel(),
+		},
+		{
+			description: "literal tunnel 1 PSK rejected",
+			argValues:   []string{},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[tunnel1PreSharedKeyFlag] = "literal-psk-1"
+			}),
+			isValid: false,
+		},
+		{
+			description: "literal tunnel 2 PSK rejected",
+			argValues:   []string{},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[tunnel2PreSharedKeyFlag] = "literal-psk-2"
+			}),
+			isValid: false,
+		},
+		{
+			description: "missing tunnel 1 PSK",
+			argValues:   []string{},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				delete(flagValues, tunnel1PreSharedKeyFlag)
+			}),
+			isValid: false,
+		},
+		{
+			description: "missing tunnel 2 PSK",
+			argValues:   []string{},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				delete(flagValues, tunnel2PreSharedKeyFlag)
+			}),
+			isValid: false,
+		},
+		{
+			description: "missing tunnel 1 PSK file",
+			argValues:   []string{},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[tunnel1PreSharedKeyFlag] = "@missing.txt"
+			}),
+			isValid: false,
+		},
+		{
+			description: "missing tunnel 2 PSK file",
+			argValues:   []string{},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[tunnel2PreSharedKeyFlag] = "@missing.txt"
+			}),
+			isValid: false,
 		},
 		{
 			description: "no flags",
@@ -174,7 +252,7 @@ func TestParseInput(t *testing.T) {
 			isValid: false,
 		},
 		{
-			description: "missing tunnel1 remote address",
+			description: "missing tunnel 1 remote address",
 			argValues:   []string{},
 			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
 				delete(flagValues, tunnel1RemoteAddressFlag)
@@ -185,7 +263,15 @@ func TestParseInput(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
-			testutils.TestParseInput(t, NewCmd, func(printer *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, error) {
+			testutils.TestParseInput(t, func(params *types.CmdParams) *cobra.Command {
+				params.Fs = fstest.MapFS{
+					testTunnel1PskFile: {Data: []byte(testTunnel1Psk)},
+					testTunnel2PskFile: {Data: []byte(testTunnel2Psk)},
+				}
+				params.Printer.StdIn = strings.NewReader(tt.stdin)
+
+				return NewCmd(params)
+			}, func(printer *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, error) {
 				return parseInput(printer, cmd)
 			}, tt.expectedModel, tt.argValues, tt.flagValues, tt.isValid)
 		})

@@ -29,103 +29,103 @@ const (
 	remoteSubnetsFlag = "remote-subnets"
 	staticRoutesFlag  = "static-routes"
 
-	tunnel1BgpRemoteAsnFlag         = "tunnel1-bgp-remote-asn"
-	tunnel1PeeringLocalAddressFlag  = "tunnel1-peering-local-address"
-	tunnel1PeeringRemoteAddressFlag = "tunnel1-peering-remote-address"
-	tunnel1Phase1RekeyTimeFlag      = "tunnel1-phase1-rekey-time"
-	tunnel1Phase2RekeyTimeFlag      = "tunnel1-phase2-rekey-time"
-	tunnel1PreSharedKeyFlag         = "tunnel1-pre-shared-key"
-	tunnel1RemoteAddressFlag        = "tunnel1-remote-address"
+	tunnel1BgpRemoteAsnFlag         = "tunnel-1-bgp-remote-asn"
+	tunnel1PeeringLocalAddressFlag  = "tunnel-1-peering-local-address"
+	tunnel1PeeringRemoteAddressFlag = "tunnel-1-peering-remote-address"
+	tunnel1Phase1RekeyTimeFlag      = "tunnel-1-phase-1-rekey-time"
+	tunnel1Phase2RekeyTimeFlag      = "tunnel-1-phase-2-rekey-time"
+	tunnel1PreSharedKeyFlag         = "tunnel-1-pre-shared-key"
+	tunnel1RemoteAddressFlag        = "tunnel-1-remote-address"
 
-	tunnel2BgpRemoteAsnFlag         = "tunnel2-bgp-remote-asn"
-	tunnel2PeeringLocalAddressFlag  = "tunnel2-peering-local-address"
-	tunnel2PeeringRemoteAddressFlag = "tunnel2-peering-remote-address"
-	tunnel2Phase1RekeyTimeFlag      = "tunnel2-phase1-rekey-time"
-	tunnel2Phase2RekeyTimeFlag      = "tunnel2-phase2-rekey-time"
-	tunnel2PreSharedKeyFlag         = "tunnel2-pre-shared-key"
-	tunnel2RemoteAddressFlag        = "tunnel2-remote-address"
+	tunnel2BgpRemoteAsnFlag         = "tunnel-2-bgp-remote-asn"
+	tunnel2PeeringLocalAddressFlag  = "tunnel-2-peering-local-address"
+	tunnel2PeeringRemoteAddressFlag = "tunnel-2-peering-remote-address"
+	tunnel2Phase1RekeyTimeFlag      = "tunnel-2-phase-1-rekey-time"
+	tunnel2Phase2RekeyTimeFlag      = "tunnel-2-phase-2-rekey-time"
+	tunnel2PreSharedKeyFlag         = "tunnel-2-pre-shared-key"
+	tunnel2RemoteAddressFlag        = "tunnel-2-remote-address"
 )
 
 var (
 	// tunnel 1
 	tunnel1Phase1DhGroupsFlag = flags.StringEnumSliceFlag(
-		"tunnel1-phase1-dh-groups",
+		"tunnel-1-phase-1-dh-groups",
 		vpn.AllowedPhaseDhGroupsInnerEnumValues,
 		"Tunnel 1 Phase 1 DH Groups.\nThe Diffie-Hellman Group. Required, except if AEAD algorithms are selected.",
 	)
 	tunnel1Phase1EncryptionAlgorithmsFlag = flags.StringEnumSliceFlag(
-		"tunnel1-phase1-encryption-algorithms",
+		"tunnel-1-phase-1-encryption-algorithms",
 		vpn.AllowedPhaseEncryptionAlgorithmsInnerEnumValues,
 		"Required: Tunnel 1 Phase 1 Encryption Algorithms",
 	)
 	tunnel1Phase1IntegrityAlgorithmsFlag = flags.StringEnumSliceFlag(
-		"tunnel1-phase1-integrity-algorithms",
+		"tunnel-1-phase-1-integrity-algorithms",
 		vpn.AllowedPhaseIntegrityAlgorithmsInnerEnumValues,
 		"Required: Tunnel 1 Phase 1 Integrity Algorithms",
 	)
 	tunnel1Phase2DhGroupsFlag = flags.StringEnumSliceFlag(
-		"tunnel1-phase2-dh-groups",
+		"tunnel-1-phase-2-dh-groups",
 		vpn.AllowedPhaseDhGroupsInnerEnumValues,
 		"Tunnel 1 Phase 2 DH Groups",
 	)
 	tunnel1Phase2EncryptionAlgorithmsFlag = flags.StringEnumSliceFlag(
-		"tunnel1-phase2-encryption-algorithms",
+		"tunnel-1-phase-2-encryption-algorithms",
 		vpn.AllowedPhaseEncryptionAlgorithmsInnerEnumValues,
 		"Required: Tunnel 1 Phase 2 Encryption Algorithms",
 	)
 	tunnel1Phase2IntegrityAlgorithmsFlag = flags.StringEnumSliceFlag(
-		"tunnel1-phase2-integrity-algorithms",
+		"tunnel-1-phase-2-integrity-algorithms",
 		vpn.AllowedPhaseIntegrityAlgorithmsInnerEnumValues,
 		"Required: Tunnel 1 Phase 2 Integrity Algorithms",
 	)
 	tunnel1Phase2DpdActionFlag = flags.StringEnumFlag(
-		"tunnel1-phase2-dpd-action",
+		"tunnel-1-phase-2-dpd-action",
 		vpn.AllowedTunnelConfigurationPhase2AllOfDpdActionEnumValues,
 		"Tunnel 1 Phase 2 DPD Action.\nAction to perform for this CHILD_SA on DPD timeout. \"clear\": Closes the CHILD_SA and does not take further action. \"restart\": immediately tries to re-negotiate the CILD_SA under a fresh IKE_SA.",
 	)
 	tunnel1Phase2StartActionFlag = flags.StringEnumFlag(
-		"tunnel1-phase2-start-action",
+		"tunnel-1-phase-2-start-action",
 		vpn.AllowedTunnelConfigurationPhase2AllOfStartActionEnumValues,
 		"Tunnel 1 Phase 2 Start Action.\nAction to perform after loading the connection configuration. \"none\": The connection will be loaded but needs to be manually initiated. \"start\": initiates the connection actively.",
 	)
 	// tunnel 2
 	tunnel2Phase1DhGroupsFlag = flags.StringEnumSliceFlag(
-		"tunnel2-phase1-dh-groups",
+		"tunnel-2-phase-1-dh-groups",
 		vpn.AllowedPhaseDhGroupsInnerEnumValues,
 		"Tunnel 2 Phase 1 DH Groups\nThe Diffie-Hellman Group. Required, except if AEAD algorithms are selected.",
 	)
 	tunnel2Phase1EncryptionAlgorithmsFlag = flags.StringEnumSliceFlag(
-		"tunnel2-phase1-encryption-algorithms",
+		"tunnel-2-phase-1-encryption-algorithms",
 		vpn.AllowedPhaseEncryptionAlgorithmsInnerEnumValues,
 		"Required: Tunnel 2 Phase 1 Encryption Algorithms",
 	)
 	tunnel2Phase1IntegrityAlgorithmsFlag = flags.StringEnumSliceFlag(
-		"tunnel2-phase1-integrity-algorithms",
+		"tunnel-2-phase-1-integrity-algorithms",
 		vpn.AllowedPhaseIntegrityAlgorithmsInnerEnumValues,
 		"Required: Tunnel 2 Phase 1 Integrity Algorithms",
 	)
 	tunnel2Phase2DhGroupsFlag = flags.StringEnumSliceFlag(
-		"tunnel2-phase2-dh-groups",
+		"tunnel-2-phase-2-dh-groups",
 		vpn.AllowedPhaseDhGroupsInnerEnumValues,
 		"Tunnel 2 Phase 2 DH Groups",
 	)
 	tunnel2Phase2EncryptionAlgorithmsFlag = flags.StringEnumSliceFlag(
-		"tunnel2-phase2-encryption-algorithms",
+		"tunnel-2-phase-2-encryption-algorithms",
 		vpn.AllowedPhaseEncryptionAlgorithmsInnerEnumValues,
 		"Required: Tunnel 2 Phase 2 Encryption Algorithms",
 	)
 	tunnel2Phase2IntegrityAlgorithmsFlag = flags.StringEnumSliceFlag(
-		"tunnel2-phase2-integrity-algorithms",
+		"tunnel-2-phase-2-integrity-algorithms",
 		vpn.AllowedPhaseIntegrityAlgorithmsInnerEnumValues,
 		"Required: Tunnel 2 Phase 2 Integrity Algorithms",
 	)
 	tunnel2Phase2DpdActionFlag = flags.StringEnumFlag(
-		"tunnel2-phase2-dpd-action",
+		"tunnel-2-phase-2-dpd-action",
 		vpn.AllowedTunnelConfigurationPhase2AllOfDpdActionEnumValues,
 		"Tunnel 2 Phase 2 DPD Action.\nAction to perform for this CHILD_SA on DPD timeout. \"clear\": Closes the CHILD_SA and does not take further action. \"restart\": immediately tries to re-negotiate the CILD_SA under a fresh IKE_SA.",
 	)
 	tunnel2Phase2StartActionFlag = flags.StringEnumFlag(
-		"tunnel2-phase2-start-action",
+		"tunnel-2-phase-2-start-action",
 		vpn.AllowedTunnelConfigurationPhase2AllOfStartActionEnumValues,
 		"Tunnel 2 Phase 2 Start Action.\nDefault: \"start\"\nEnum: \"none\" \"start\"\nAction to perform after loading the connection configuration. \"none\": The connection will be loaded but needs to be manually initiated. \"start\": initiates the connection actively.",
 	)
@@ -145,7 +145,7 @@ type tunnelInputModel struct {
 	Phase2RekeyTime            *int32
 	Phase2DpdAction            *vpn.TunnelConfigurationPhase2AllOfDpdAction
 	Phase2StartAction          *vpn.TunnelConfigurationPhase2AllOfStartAction
-	PreSharedKey               string
+	PreSharedKey               string `json:"-"`
 	RemoteAddress              string
 }
 
@@ -173,7 +173,7 @@ func NewCmd(p *types.CmdParams) *cobra.Command {
 		Example: examples.Build(
 			examples.NewExample(
 				`Create a VPN connection`,
-				"$ stackit beta vpn connection create --gateway-id xxx --display-name my-connection --tunnel1-remote-address 1.2.3.4 --tunnel2-remote-address 5.6.7.8"),
+				"$ stackit beta vpn connection create --gateway-id xxx --display-name my-connection --tunnel-1-remote-address 1.2.3.4 --tunnel-2-remote-address 5.6.7.8"),
 		),
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			ctx := context.Background()
@@ -217,12 +217,12 @@ func NewCmd(p *types.CmdParams) *cobra.Command {
 			return outputResult(p.Printer, model, projectLabel, resp)
 		},
 	}
-	configureFlags(cmd)
+	configureFlags(cmd, p)
 
 	return cmd
 }
 
-func configureFlags(cmd *cobra.Command) {
+func configureFlags(cmd *cobra.Command, params *types.CmdParams) {
 	cmd.Flags().Var(flags.UUIDFlag(), gatewayIdFlag, "Required: Gateway ID")
 	cmd.Flags().String(displayNameFlag, "", "Required: A user friendly name for the connection.")
 	cmd.Flags().Bool(enabledFlag, true, "Enable the connection")
@@ -244,7 +244,9 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().Int64(tunnel1Phase2RekeyTimeFlag, 0, "Tunnel 1 Phase 2 Rekey Time.\nTime to schedule a Child SA re-keying (in seconds).")
 	tunnel1Phase2DpdActionFlag.Register(cmd.Flags())
 	tunnel1Phase2StartActionFlag.Register(cmd.Flags())
-	cmd.Flags().String(tunnel1PreSharedKeyFlag, "", "Required: Tunnel 1 Pre Shared Key.\nA Pre-Shared Key for authentication. Required in create-requests, optional in update-requests and omitted in every response.")
+
+	tunnel1Psk := flags.SecretFlag(tunnel1PreSharedKeyFlag, params)
+	cmd.Flags().Var(tunnel1Psk, tunnel1PreSharedKeyFlag, "Required: "+tunnel1Psk.Usage())
 	cmd.Flags().String(tunnel1RemoteAddressFlag, "", "Tunnel 1 Remote Address")
 
 	cmd.Flags().Int64(tunnel2BgpRemoteAsnFlag, 0, "Tunnel 2 BGP Remote ASN")
@@ -260,7 +262,9 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().Int64(tunnel2Phase2RekeyTimeFlag, 0, "Tunnel 2 Phase 2 Rekey Time.\nTime to schedule a Child SA re-keying (in seconds).")
 	tunnel2Phase2DpdActionFlag.Register(cmd.Flags())
 	tunnel2Phase2StartActionFlag.Register(cmd.Flags())
-	cmd.Flags().String(tunnel2PreSharedKeyFlag, "", "Required: Tunnel 2 Pre Shared Key.\nA Pre-Shared Key for authentication. Required in create-requests, optional in update-requests and omitted in every response.")
+
+	tunnel2Psk := flags.SecretFlag(tunnel2PreSharedKeyFlag, params)
+	cmd.Flags().Var(tunnel2Psk, tunnel2PreSharedKeyFlag, "Required: "+tunnel2Psk.Usage())
 	cmd.Flags().String(tunnel2RemoteAddressFlag, "", "Tunnel 2 Remote Address")
 
 	err := flags.MarkFlagsRequired(
@@ -282,6 +286,24 @@ func parseInput(p *print.Printer, cmd *cobra.Command) (*inputModel, error) {
 	globalFlags := globalflags.Parse(p, cmd)
 	if globalFlags.ProjectId == "" {
 		return nil, &cliErr.ProjectIdError{}
+	}
+
+	tunnel1Psk, err := flags.ResolveSecretFlag(p, cmd, tunnel1PreSharedKeyFlag)
+	if err != nil {
+		return nil, err
+	}
+
+	if tunnel1Psk == nil {
+		return nil, fmt.Errorf("flag --%s is required", tunnel1PreSharedKeyFlag)
+	}
+
+	tunnel2Psk, err := flags.ResolveSecretFlag(p, cmd, tunnel2PreSharedKeyFlag)
+	if err != nil {
+		return nil, err
+	}
+
+	if tunnel2Psk == nil {
+		return nil, fmt.Errorf("flag --%s is required", tunnel2PreSharedKeyFlag)
 	}
 
 	model := inputModel{
@@ -309,7 +331,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command) (*inputModel, error) {
 			Phase2RekeyTime:            flags.FlagToInt32Pointer(p, cmd, tunnel1Phase2RekeyTimeFlag),
 			Phase2DpdAction:            tunnel1Phase2DpdActionFlag.Ptr(),
 			Phase2StartAction:          tunnel1Phase2StartActionFlag.Ptr(),
-			PreSharedKey:               flags.FlagToStringValue(p, cmd, tunnel1PreSharedKeyFlag),
+			PreSharedKey:               *tunnel1Psk,
 			RemoteAddress:              flags.FlagToStringValue(p, cmd, tunnel1RemoteAddressFlag),
 		},
 
@@ -327,7 +349,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command) (*inputModel, error) {
 			Phase2RekeyTime:            flags.FlagToInt32Pointer(p, cmd, tunnel2Phase2RekeyTimeFlag),
 			Phase2DpdAction:            tunnel2Phase2DpdActionFlag.Ptr(),
 			Phase2StartAction:          tunnel2Phase2StartActionFlag.Ptr(),
-			PreSharedKey:               flags.FlagToStringValue(p, cmd, tunnel2PreSharedKeyFlag),
+			PreSharedKey:               *tunnel2Psk,
 			RemoteAddress:              flags.FlagToStringValue(p, cmd, tunnel2RemoteAddressFlag),
 		},
 	}

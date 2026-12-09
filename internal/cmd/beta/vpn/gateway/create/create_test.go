@@ -40,7 +40,7 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 		availabilityZoneTunnel2Flag:     testAvailabilityZoneTunnel2,
 		bgpLocalAsnFlag:                 strconv.Itoa(testBgpLocalAsn),
 		bgpOverrideAdvertisedRoutesFlag: testBgpOverrideAdvertisedRoutes,
-		nameFlag:                        testName,
+		displayNameFlag:                 testName,
 		labelsFlag:                      "foo=bar",
 		planIdFlag:                      testPlanId,
 		routingTypeFlag.Name():          string(testRoutingType),
@@ -59,7 +59,7 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 			Verbosity: globalflags.VerbosityDefault,
 			Region:    testRegion,
 		},
-		Name: testName,
+		DisplayName: testName,
 		AvailabilityZone: vpn.CreateGatewayPayloadAvailabilityZones{
 			Tunnel1: testAvailabilityZoneTunnel1,
 			Tunnel2: testAvailabilityZoneTunnel2,
@@ -161,9 +161,22 @@ func TestParseInput(t *testing.T) {
 			}),
 		},
 		{
-			description: "missing required name",
+			description: "multiple advertised routes comma-separated",
 			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
-				delete(flagValues, nameFlag)
+				flagValues[bgpOverrideAdvertisedRoutesFlag] = "10.10.10.10/32,10.20.20.20/32"
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.Bgp.OverrideAdvertisedRoutes = []string{
+					"10.10.10.10/32",
+					"10.20.20.20/32",
+				}
+			}),
+		},
+		{
+			description: "missing required display name",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				delete(flagValues, displayNameFlag)
 			}),
 			isValid: false,
 		},
