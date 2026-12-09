@@ -19,6 +19,9 @@ stackit beta telemetry-link project create [flags]
   Create a Telemetry Link with name "my-link" for the project with ID "xxx" and for telemetry router with ID "yyy". --project-id explicitly sets the project within Telemetry Link will be created
   $ stackit beta telemetry-link project create --display-name my-link --project-id xxx --telemetry-router-id yyy --access-token @./token.txt
 
+  Create a Telemetry Link with name "my-link" for the globally set project and for telemetry router with ID "xxx", and labels
+  $ stackit beta telemetry-link project create --display-name my-link --telemetry-router-id xxx --labels env=prod,team=sre --access-token @./token.txt
+
   Create a Telemetry Link with name "my-link" for the globally set project and for telemetry router with ID "xxx", and disable routing
   $ stackit beta telemetry-link project create --display-name my-link --telemetry-router-id xxx --enabled=false --access-token @./token.txt
 ```
@@ -31,6 +34,7 @@ stackit beta telemetry-link project create [flags]
       --display-name string          The displayed name of the Telemetry Link resource
       --enabled[=true|false]         Enable routing through the link to a telemetry router (default true)
   -h, --help[=true|false]            Help for "stackit beta telemetry-link project create"
+      --labels stringToString        Labels in key=value format, separated by commas. Example: --labels key1=value1,key2=value2. (default [])
       --telemetry-router-id string   The ID of the telemetry-router to route the telemetry data
 ```
 

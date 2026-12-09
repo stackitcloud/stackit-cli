@@ -30,6 +30,7 @@ const (
 	telemetryRouterIdFlag = "telemetry-router-id"
 	accessTokenFlag       = "access-token"
 	enabledFlag           = "enabled"
+	labelsFlag            = "labels"
 )
 
 type inputModel struct {
@@ -41,6 +42,7 @@ type inputModel struct {
 	TelemetryRouterId *string
 	AccessToken       *string
 	Enabled           *bool
+	Labels            *map[string]*string
 }
 
 func NewCmd(params *types.CmdParams) *cobra.Command {
@@ -53,6 +55,9 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			examples.NewExample(
 				`Update a Telemetry Link with name "my-new-link" for organization with ID "xxx"`,
 				"$ stackit beta telemetry-link organization update --display-name my-new-link --organization-id xxx"),
+			examples.NewExample(
+				`Update the labels of a Telemetry Link for organization with ID "xxx"`,
+				"$ stackit beta telemetry-link organization update --labels env=prod,team=sre --organization-id xxx"),
 			examples.NewExample(
 				`Update a Telemetry Link with new access token for organization with ID "xxx"`,
 				"$ stackit beta telemetry-link organization update --organization-id xxx --access-token @./token.txt"),
@@ -132,6 +137,7 @@ func configureFlags(cmd *cobra.Command, params *types.CmdParams) {
 	cmd.Flags().Var(flags.UUIDFlag(), organizationIdFlag, "STACKIT organization ID associated with the Telemetry Link resource")
 	cmd.Flags().Var(flags.UUIDFlag(), telemetryRouterIdFlag, "The ID of the telemetry-router to route the telemetry data")
 	cmd.Flags().Bool(enabledFlag, true, "Enable routing through the link to a telemetry router")
+	cmd.Flags().StringToString(labelsFlag, nil, `Labels in key=value format, separated by commas. Replaces all existing labels. Example: --labels "key1=value1,key2=value2".`)
 
 	accessToken := flags.SecretFlag(accessTokenFlag, params)
 	cmd.Flags().Var(accessToken, accessTokenFlag, "The access token of the Telemetry Router instance. "+accessToken.Usage())
@@ -150,6 +156,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command) (*inputModel, error) {
 		Enabled:           flags.FlagToBoolPointer(p, cmd, enabledFlag),
 		OrganizationId:    flags.FlagToStringValue(p, cmd, organizationIdFlag),
 		TelemetryRouterId: flags.FlagToStringPointer(p, cmd, telemetryRouterIdFlag),
+		Labels:            flags.FlagToStringToStringPointerPointer(p, cmd, labelsFlag),
 	}
 
 	accessToken, err := flags.ResolveSecretFlag(p, cmd, accessTokenFlag)
@@ -174,6 +181,7 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *telemetryli
 			DisplayName:       model.DisplayName,
 			Enabled:           model.Enabled,
 			TelemetryRouterId: model.TelemetryRouterId,
+			ResourceLabels:    model.Labels,
 		})
 }
 

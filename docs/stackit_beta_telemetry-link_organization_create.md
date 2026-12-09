@@ -16,6 +16,9 @@ stackit beta telemetry-link organization create [flags]
   Create a Telemetry Link with name "my-link" for organization with ID "xxx" and for telemetry router with ID "yyy", reading the access token from stdin
   $ stackit beta telemetry-link organization create --display-name my-link --organization-id xxx --telemetry-router-id yyy --access-token -
 
+  Create a Telemetry Link with name "my-link" for organization with ID "xxx" and for telemetry router with ID "yyy", and labels
+  $ stackit beta telemetry-link organization create --display-name my-link --organization-id xxx --telemetry-router-id yyy --labels env=prod,team=sre --access-token @./token.txt
+
   Create a Telemetry Link with name "my-link" for organization with ID "xxx" and for telemetry router with ID "yyy", and disable routing
   $ stackit beta telemetry-link organization create --display-name my-link --organization-id xxx --telemetry-router-id yyy --enabled=false --access-token @./token.txt
 ```
@@ -28,6 +31,7 @@ stackit beta telemetry-link organization create [flags]
       --display-name string          The displayed name of the Telemetry Link resource
       --enabled[=true|false]         Enable routing through the link to a telemetry router (default true)
   -h, --help[=true|false]            Help for "stackit beta telemetry-link organization create"
+      --labels stringToString        Labels in key=value format, separated by commas. Example: --labels key1=value1,key2=value2. (default [])
       --organization-id string       STACKIT organization ID associated with the Telemetry Link resource
       --telemetry-router-id string   The ID of the telemetry-router to route the telemetry data
 ```

@@ -29,6 +29,7 @@ const (
 	telemetryRouterIdFlag = "telemetry-router-id"
 	accessTokenFlag       = "access-token"
 	enabledFlag           = "enabled"
+	labelsFlag            = "labels"
 )
 
 type inputModel struct {
@@ -39,6 +40,7 @@ type inputModel struct {
 	TelemetryRouterId string
 	AccessToken       string
 	Enabled           *bool
+	Labels            *map[string]string
 }
 
 func NewCmd(params *types.CmdParams) *cobra.Command {
@@ -54,6 +56,9 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			examples.NewExample(
 				`Create a Telemetry Link with name "my-link" for the project with ID "xxx" and for telemetry router with ID "yyy". --project-id explicitly sets the project within Telemetry Link will be created`,
 				"$ stackit beta telemetry-link project create --display-name my-link --project-id xxx --telemetry-router-id yyy --access-token @./token.txt"),
+			examples.NewExample(
+				`Create a Telemetry Link with name "my-link" for the globally set project and for telemetry router with ID "xxx", and labels`,
+				"$ stackit beta telemetry-link project create --display-name my-link --telemetry-router-id xxx --labels env=prod,team=sre --access-token @./token.txt"),
 			examples.NewExample(
 				`Create a Telemetry Link with name "my-link" for the globally set project and for telemetry router with ID "xxx", and disable routing`,
 				"$ stackit beta telemetry-link project create --display-name my-link --telemetry-router-id xxx --enabled=false --access-token @./token.txt"),
@@ -122,6 +127,7 @@ func configureFlags(cmd *cobra.Command, params *types.CmdParams) {
 	cmd.Flags().String(descriptionFlag, "", "The description of the Telemetry Link resource")
 	cmd.Flags().Var(flags.UUIDFlag(), telemetryRouterIdFlag, "The ID of the telemetry-router to route the telemetry data")
 	cmd.Flags().Bool(enabledFlag, true, "Enable routing through the link to a telemetry router")
+	cmd.Flags().StringToString(labelsFlag, nil, `Labels in key=value format, separated by commas. Example: --labels key1=value1,key2=value2.`)
 
 	accessToken := flags.SecretFlag(accessTokenFlag, params)
 	cmd.Flags().Var(accessToken, accessTokenFlag, "The access token of the Telemetry Router instance. "+accessToken.Usage())
@@ -142,6 +148,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command) (*inputModel, error) {
 		Description:       flags.FlagToStringPointer(p, cmd, descriptionFlag),
 		Enabled:           flags.FlagToBoolPointer(p, cmd, enabledFlag),
 		TelemetryRouterId: flags.FlagToStringValue(p, cmd, telemetryRouterIdFlag),
+		Labels:            flags.FlagToStringToStringPointer(p, cmd, labelsFlag),
 	}
 
 	accessToken, err := flags.ResolveSecretFlag(p, cmd, accessTokenFlag)
@@ -166,6 +173,7 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *telemetryli
 			DisplayName:       model.DisplayName,
 			Enabled:           model.Enabled,
 			TelemetryRouterId: model.TelemetryRouterId,
+			ResourceLabels:    model.Labels,
 		})
 }
 

@@ -81,7 +81,7 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 	return model
 }
 
-func fixtureOrganizationRequest(mods ...func(request *telemetrylink.ApiPartialUpdateOrganizationTelemetryLinkRequest)) telemetrylink.ApiPartialUpdateOrganizationTelemetryLinkRequest {
+func fixtureRequest(mods ...func(request *telemetrylink.ApiPartialUpdateOrganizationTelemetryLinkRequest)) telemetrylink.ApiPartialUpdateOrganizationTelemetryLinkRequest {
 	request := testClient.DefaultAPI.PartialUpdateOrganizationTelemetryLink(testCtx, testOrganizationId, testRegion)
 	request = request.PartialUpdateOrganizationTelemetryLinkPayload(telemetrylink.PartialUpdateOrganizationTelemetryLinkPayload{
 		DisplayName:       new(testDisplayName),
@@ -134,6 +134,23 @@ func TestParseInput(t *testing.T) {
 			description: "no values provided",
 			flagValues:  map[string]string{},
 			isValid:     false,
+		},
+		{
+			description: "labels only",
+			flagValues: map[string]string{
+				globalflags.RegionFlag: testRegion,
+				labelsFlag:             "env=prod,team=sre",
+				organizationIdFlag:     testOrganizationId,
+			},
+			isValid: true,
+			expectedModel: &inputModel{
+				GlobalFlagModel: &globalflags.GlobalFlagModel{
+					Region:    testRegion,
+					Verbosity: globalflags.VerbosityDefault,
+				},
+				OrganizationId: testOrganizationId,
+				Labels:         &map[string]*string{"env": new("prod"), "team": new("sre")},
+			},
 		},
 		{
 			description: "organization id missing (required)",
@@ -211,7 +228,7 @@ func TestBuildRequest(t *testing.T) {
 		{
 			description:     "base case",
 			model:           fixtureInputModel(),
-			expectedRequest: fixtureOrganizationRequest(),
+			expectedRequest: fixtureRequest(),
 		},
 		{
 			description: "no optional values",
@@ -222,12 +239,26 @@ func TestBuildRequest(t *testing.T) {
 				model.TelemetryRouterId = nil
 				model.AccessToken = nil
 			}),
-			expectedRequest: fixtureOrganizationRequest().PartialUpdateOrganizationTelemetryLinkPayload(telemetrylink.PartialUpdateOrganizationTelemetryLinkPayload{
+			expectedRequest: fixtureRequest().PartialUpdateOrganizationTelemetryLinkPayload(telemetrylink.PartialUpdateOrganizationTelemetryLinkPayload{
 				DisplayName:       nil,
 				Description:       nil,
 				Enabled:           nil,
 				TelemetryRouterId: nil,
 				AccessToken:       nil,
+			}),
+		},
+		{
+			description: "with labels",
+			model: fixtureInputModel(func(model *inputModel) {
+				model.Labels = &map[string]*string{"env": new("prod")}
+			}),
+			expectedRequest: fixtureRequest().PartialUpdateOrganizationTelemetryLinkPayload(telemetrylink.PartialUpdateOrganizationTelemetryLinkPayload{
+				DisplayName:       new(testDisplayName),
+				Description:       new(testDescription),
+				ResourceLabels:    &map[string]*string{"env": new("prod")},
+				AccessToken:       new(testAccessToken),
+				Enabled:           new(true),
+				TelemetryRouterId: new(testTelemetryRouterId),
 			}),
 		},
 	}

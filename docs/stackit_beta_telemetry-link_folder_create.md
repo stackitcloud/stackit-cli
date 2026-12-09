@@ -16,6 +16,9 @@ stackit beta telemetry-link folder create [flags]
   Create a Telemetry Link with name "my-link" for folder with ID "xxx" and for telemetry router with ID "yyy", reading the access token from stdin
   $ stackit beta telemetry-link folder create --display-name my-link --folder-id xxx --telemetry-router-id yyy --access-token -
 
+  Create a Telemetry Link with name "my-link" for folder with ID "xxx" and for telemetry router with ID "yyy", and labels
+  $ stackit beta telemetry-link folder create --display-name my-link --folder-id xxx --telemetry-router-id yyy --labels env=prod,team=sre --access-token @./token.txt
+
   Create a Telemetry Link with name "my-link" for folder with ID "xxx" and for telemetry router with ID "yyy", and disable routing
   $ stackit beta telemetry-link folder create --display-name my-link --folder-id xxx --telemetry-router-id yyy --enabled=false --access-token @./token.txt
 ```
@@ -29,6 +32,7 @@ stackit beta telemetry-link folder create [flags]
       --enabled[=true|false]         Enable routing through the link to a telemetry router (default true)
       --folder-id string             STACKIT folder ID associated with the Telemetry Link resource
   -h, --help[=true|false]            Help for "stackit beta telemetry-link folder create"
+      --labels stringToString        Labels in key=value format, separated by commas. Example: --labels key1=value1,key2=value2. (default [])
       --telemetry-router-id string   The ID of the telemetry-router to route the telemetry data
 ```
 

@@ -177,6 +177,14 @@ func TestOutputResult(t *testing.T) {
 			wantErr:     false,
 		},
 		{
+			description: "default output with labels",
+			response: &telemetrylink.TelemetryLinkResponse{
+				ResourceLabels: &map[string]string{"env": "prod", "team": "sre"},
+			},
+			model:   &inputModel{GlobalFlagModel: &globalflags.GlobalFlagModel{}},
+			wantErr: false,
+		},
+		{
 			description: "json output",
 			response:    &telemetrylink.TelemetryLinkResponse{},
 			model:       &inputModel{GlobalFlagModel: &globalflags.GlobalFlagModel{OutputFormat: print.JSONOutputFormat}},

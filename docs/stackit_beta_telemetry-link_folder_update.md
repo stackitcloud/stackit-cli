@@ -16,6 +16,9 @@ stackit beta telemetry-link folder update [flags]
   Update a Telemetry Link with name "my-new-link" for folder with ID "xxx"
   $ stackit beta telemetry-link folder update --display-name my-new-link --folder-id xxx
 
+  Update the labels of a Telemetry Link for folder with ID "xxx"
+  $ stackit beta telemetry-link folder update --labels env=prod,team=sre --folder-id xxx
+
   Update a Telemetry Link with new access token for folder with ID "xxx"
   $ stackit beta telemetry-link folder update --folder-id xxx --access-token @./newtoken.txt
 
@@ -32,6 +35,7 @@ stackit beta telemetry-link folder update [flags]
       --enabled[=true|false]         Enable routing through the link to a telemetry router (default true)
       --folder-id string             STACKIT folder ID associated with the Telemetry Link resource
   -h, --help[=true|false]            Help for "stackit beta telemetry-link folder update"
+      --labels stringToString        Labels in key=value format, separated by commas. Replaces all existing labels. Example: --labels "key1=value1,key2=value2". (default [])
       --telemetry-router-id string   The ID of the telemetry-router to route the telemetry data
 ```
 

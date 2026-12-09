@@ -120,6 +120,12 @@ func outputResult(p *print.Printer, model *inputModel, resp *telemetrylink.Telem
 		table.AddRow("STATUS", resp.Status)
 		table.AddSeparator()
 		table.AddRow("ENABLED", resp.Enabled)
+
+		if len(resp.GetResourceLabels()) > 0 {
+			table.AddSeparator()
+			table.AddRow("LABELS", utils.JoinStringMap(resp.GetResourceLabels(), ": ", "\n"))
+		}
+
 		table.AddSeparator()
 
 		err := table.Display(p)

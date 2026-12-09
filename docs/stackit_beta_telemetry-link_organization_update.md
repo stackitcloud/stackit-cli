@@ -16,6 +16,9 @@ stackit beta telemetry-link organization update [flags]
   Update a Telemetry Link with name "my-new-link" for organization with ID "xxx"
   $ stackit beta telemetry-link organization update --display-name my-new-link --organization-id xxx
 
+  Update the labels of a Telemetry Link for organization with ID "xxx"
+  $ stackit beta telemetry-link organization update --labels env=prod,team=sre --organization-id xxx
+
   Update a Telemetry Link with new access token for organization with ID "xxx"
   $ stackit beta telemetry-link organization update --organization-id xxx --access-token @./token.txt
 
@@ -31,6 +34,7 @@ stackit beta telemetry-link organization update [flags]
       --display-name string          The displayed name of the Telemetry Link resource
       --enabled[=true|false]         Enable routing through the link to a telemetry router (default true)
   -h, --help[=true|false]            Help for "stackit beta telemetry-link organization update"
+      --labels stringToString        Labels in key=value format, separated by commas. Replaces all existing labels. Example: --labels "key1=value1,key2=value2". (default [])
       --organization-id string       STACKIT organization ID associated with the Telemetry Link resource
       --telemetry-router-id string   The ID of the telemetry-router to route the telemetry data
 ```
