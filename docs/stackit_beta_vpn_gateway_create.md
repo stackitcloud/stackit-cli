@@ -17,10 +17,10 @@ stackit beta vpn gateway create [flags]
   $ stackit beta vpn gateway create --display-name xxx --plan-id p500 --routing-type POLICY_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1
 
   Create a vpn gateway with the labels foo=bar and x=y
-  $ stackit beta vpn gateway create --display-name xxx --plan-id p500 --routing-type POLICY_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1 --label foo=bar,x=y
+  $ stackit beta vpn gateway create --display-name xxx --plan-id p500 --routing-type POLICY_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1 --labels foo=bar,x=y
 
-  Create a vpn gateway with bgp enabled, yyy as local asn and [aaa, bbb] as override advertised routes
-  $ stackit beta vpn gateway create --display-name xxx --plan-id p500 --routing-type POLICY_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1 --bgp-local-asn yyy --bgp-override-advertised-routes aaa,bbb
+  Create a vpn gateway with BGP enabled and two override advertised routes
+  $ stackit beta vpn gateway create --display-name xxx --plan-id p500 --routing-type POLICY_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1 --bgp-local-asn 64512 --bgp-override-advertised-routes 10.10.10.0/24,10.20.20.0/24
 ```
 
 ### Options

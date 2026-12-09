@@ -49,12 +49,16 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 		tunnel1Phase1IntegrityAlgorithmsFlag.Name():  "sha2_256",
 		tunnel1Phase2EncryptionAlgorithmsFlag.Name(): "aes256",
 		tunnel1Phase2IntegrityAlgorithmsFlag.Name():  "sha2_256",
+		tunnel1Phase1RekeyTimeFlag:                   "100",
+		tunnel1Phase2RekeyTimeFlag:                   "200",
 		tunnel2RemoteAddressFlag:                     "5.6.7.8",
 		tunnel2PreSharedKeyFlag:                      "@" + testTunnel2PskFile,
 		tunnel2Phase1EncryptionAlgorithmsFlag.Name(): "aes256",
 		tunnel2Phase1IntegrityAlgorithmsFlag.Name():  "sha2_256",
 		tunnel2Phase2EncryptionAlgorithmsFlag.Name(): "aes256",
 		tunnel2Phase2IntegrityAlgorithmsFlag.Name():  "sha2_256",
+		tunnel2Phase1RekeyTimeFlag:                   "300",
+		tunnel2Phase2RekeyTimeFlag:                   "400",
 	}
 	for _, m := range mods {
 		m(flagValues)
@@ -77,16 +81,20 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 			PreSharedKey:               testTunnel1Psk,
 			Phase1EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
 			Phase1IntegrityAlgorithms:  []vpn.PhaseIntegrityAlgorithmsInner{"sha2_256"},
+			Phase1RekeyTime:            new(int32(100)),
 			Phase2EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
 			Phase2IntegrityAlgorithms:  []vpn.PhaseIntegrityAlgorithmsInner{"sha2_256"},
+			Phase2RekeyTime:            new(int32(200)),
 		},
 		Tunnel2: tunnelInputModel{
 			RemoteAddress:              "5.6.7.8",
 			PreSharedKey:               testTunnel2Psk,
 			Phase1EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
 			Phase1IntegrityAlgorithms:  []vpn.PhaseIntegrityAlgorithmsInner{"sha2_256"},
+			Phase1RekeyTime:            new(int32(300)),
 			Phase2EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
 			Phase2IntegrityAlgorithms:  []vpn.PhaseIntegrityAlgorithmsInner{"sha2_256"},
+			Phase2RekeyTime:            new(int32(400)),
 		},
 	}
 	for _, mod := range mods {
@@ -107,10 +115,12 @@ func fixtureRequest(mods ...func(request *vpn.ApiCreateGatewayConnectionRequest)
 			Phase1: vpn.TunnelConfigurationPhase1{
 				EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
 				IntegrityAlgorithms:  []vpn.PhaseIntegrityAlgorithmsInner{"sha2_256"},
+				RekeyTime:            new(int32(100)),
 			},
 			Phase2: vpn.TunnelConfigurationPhase2{
 				EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
 				IntegrityAlgorithms:  []vpn.PhaseIntegrityAlgorithmsInner{"sha2_256"},
+				RekeyTime:            new(int32(200)),
 			},
 		},
 		Tunnel2: vpn.TunnelConfiguration{
@@ -119,10 +129,12 @@ func fixtureRequest(mods ...func(request *vpn.ApiCreateGatewayConnectionRequest)
 			Phase1: vpn.TunnelConfigurationPhase1{
 				EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
 				IntegrityAlgorithms:  []vpn.PhaseIntegrityAlgorithmsInner{"sha2_256"},
+				RekeyTime:            new(int32(300)),
 			},
 			Phase2: vpn.TunnelConfigurationPhase2{
 				EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
 				IntegrityAlgorithms:  []vpn.PhaseIntegrityAlgorithmsInner{"sha2_256"},
+				RekeyTime:            new(int32(400)),
 			},
 		},
 	}
@@ -150,6 +162,23 @@ func TestParseInput(t *testing.T) {
 			flagValues:    fixtureFlagValues(),
 			isValid:       true,
 			expectedModel: fixtureInputModel(),
+		},
+		{
+			description: "without optional rekey times",
+			argValues:   []string{},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				delete(flagValues, tunnel1Phase1RekeyTimeFlag)
+				delete(flagValues, tunnel1Phase2RekeyTimeFlag)
+				delete(flagValues, tunnel2Phase1RekeyTimeFlag)
+				delete(flagValues, tunnel2Phase2RekeyTimeFlag)
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.Tunnel1.Phase1RekeyTime = nil
+				model.Tunnel1.Phase2RekeyTime = nil
+				model.Tunnel2.Phase1RekeyTime = nil
+				model.Tunnel2.Phase2RekeyTime = nil
+			}),
 		},
 		{
 			description: "both PSKs from stdin",
@@ -345,10 +374,12 @@ func TestBuildRequest(t *testing.T) {
 						Phase1: vpn.TunnelConfigurationPhase1{
 							EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
 							IntegrityAlgorithms:  []vpn.PhaseIntegrityAlgorithmsInner{"sha2_256"},
+							RekeyTime:            new(int32(300)),
 						},
 						Phase2: vpn.TunnelConfigurationPhase2{
 							EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
 							IntegrityAlgorithms:  []vpn.PhaseIntegrityAlgorithmsInner{"sha2_256"},
+							RekeyTime:            new(int32(400)),
 						},
 					},
 				}

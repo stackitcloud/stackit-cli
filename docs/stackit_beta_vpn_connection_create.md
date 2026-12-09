@@ -14,7 +14,7 @@ stackit beta vpn connection create [flags]
 
 ```
   Create a VPN connection
-  $ stackit beta vpn connection create --gateway-id xxx --display-name my-connection --tunnel-1-remote-address 1.2.3.4 --tunnel-2-remote-address 5.6.7.8
+  $ stackit beta vpn connection create --gateway-id yyy --display-name my-connection --tunnel-1-remote-address 1.2.3.4 --tunnel-1-pre-shared-key @./tunnel-1-psk.txt --tunnel-1-phase-1-dh-groups modp2048 --tunnel-1-phase-1-encryption-algorithms aes256 --tunnel-1-phase-1-integrity-algorithms sha2_256 --tunnel-1-phase-2-encryption-algorithms aes256 --tunnel-1-phase-2-integrity-algorithms sha2_256 --tunnel-2-remote-address 5.6.7.8 --tunnel-2-pre-shared-key @./tunnel-2-psk.txt --tunnel-2-phase-1-dh-groups modp2048 --tunnel-2-phase-1-encryption-algorithms aes256 --tunnel-2-phase-1-integrity-algorithms sha2_256 --tunnel-2-phase-2-encryption-algorithms aes256 --tunnel-2-phase-2-integrity-algorithms sha2_256
 ```
 
 ### Options
@@ -28,7 +28,7 @@ stackit beta vpn connection create [flags]
       --local-subnets strings                            Defaults to 0.0.0.0/0 for Route-based VPN configurations. Mandatory for Policy-based.
       --remote-subnets strings                           Defaults to 0.0.0.0/0 for Route-based VPN configurations. Mandatory for Policy-based.
       --static-routes strings                            Use this for route-based VPN.
-      --tunnel-1-bgp-remote-asn int                      Required: Tunnel 1 BGP Remote ASN.
+      --tunnel-1-bgp-remote-asn int                      Tunnel 1 BGP Remote ASN.
                                                          ASN for private use (reserved by IANA), both 16Bit and 32Bit ranges are valid (RFC 6996).
       --tunnel-1-peering-local-address string            Tunnel 1 Peering Local Address.
                                                          The peering object defines the point-to-point IP configuration for the Tunnel Interface. These addresses serve as next-hop identifiers and are used for BGP peering sessions and can be used in Static Route-Based connectivity.
@@ -37,14 +37,14 @@ stackit beta vpn connection create [flags]
                                                          The Diffie-Hellman Group. Required, except if AEAD algorithms are selected. (multiple of: [modp1024, modp2048, ecp256, ecp384, modp2048s256]) (default [])
       --tunnel-1-phase-1-encryption-algorithms strings   Required: Tunnel 1 Phase 1 Encryption Algorithms (multiple of: [aes256, aes128gcm16, aes256gcm16]) (default [])
       --tunnel-1-phase-1-integrity-algorithms strings    Required: Tunnel 1 Phase 1 Integrity Algorithms (multiple of: [sha1, sha2_256, sha2_384, sha2_512]) (default [])
-      --tunnel-1-phase-1-rekey-time int                  Tunnel 1 Phase 1 Rekey Time.
+      --tunnel-1-phase-1-rekey-time int32                Tunnel 1 Phase 1 Rekey Time.
                                                          Time to schedule a IKE re-keying (in seconds).
       --tunnel-1-phase-2-dh-groups strings               Tunnel 1 Phase 2 DH Groups (multiple of: [modp1024, modp2048, ecp256, ecp384, modp2048s256]) (default [])
       --tunnel-1-phase-2-dpd-action string               Tunnel 1 Phase 2 DPD Action.
                                                          Action to perform for this CHILD_SA on DPD timeout. "clear": Closes the CHILD_SA and does not take further action. "restart": immediately tries to re-negotiate the CILD_SA under a fresh IKE_SA. (one of: [clear, restart])
       --tunnel-1-phase-2-encryption-algorithms strings   Required: Tunnel 1 Phase 2 Encryption Algorithms (multiple of: [aes256, aes128gcm16, aes256gcm16]) (default [])
       --tunnel-1-phase-2-integrity-algorithms strings    Required: Tunnel 1 Phase 2 Integrity Algorithms (multiple of: [sha1, sha2_256, sha2_384, sha2_512]) (default [])
-      --tunnel-1-phase-2-rekey-time int                  Tunnel 1 Phase 2 Rekey Time.
+      --tunnel-1-phase-2-rekey-time int32                Tunnel 1 Phase 2 Rekey Time.
                                                          Time to schedule a Child SA re-keying (in seconds).
       --tunnel-1-phase-2-start-action string             Tunnel 1 Phase 2 Start Action.
                                                          Action to perform after loading the connection configuration. "none": The connection will be loaded but needs to be manually initiated. "start": initiates the connection actively. (one of: [none, start])
@@ -58,14 +58,14 @@ stackit beta vpn connection create [flags]
                                                          The Diffie-Hellman Group. Required, except if AEAD algorithms are selected. (multiple of: [modp1024, modp2048, ecp256, ecp384, modp2048s256]) (default [])
       --tunnel-2-phase-1-encryption-algorithms strings   Required: Tunnel 2 Phase 1 Encryption Algorithms (multiple of: [aes256, aes128gcm16, aes256gcm16]) (default [])
       --tunnel-2-phase-1-integrity-algorithms strings    Required: Tunnel 2 Phase 1 Integrity Algorithms (multiple of: [sha1, sha2_256, sha2_384, sha2_512]) (default [])
-      --tunnel-2-phase-1-rekey-time int                  Tunnel 2 Phase 1 Rekey Time.
+      --tunnel-2-phase-1-rekey-time int32                Tunnel 2 Phase 1 Rekey Time.
                                                          Time to schedule a IKE re-keying (in seconds).
       --tunnel-2-phase-2-dh-groups strings               Tunnel 2 Phase 2 DH Groups (multiple of: [modp1024, modp2048, ecp256, ecp384, modp2048s256]) (default [])
       --tunnel-2-phase-2-dpd-action string               Tunnel 2 Phase 2 DPD Action.
                                                          Action to perform for this CHILD_SA on DPD timeout. "clear": Closes the CHILD_SA and does not take further action. "restart": immediately tries to re-negotiate the CILD_SA under a fresh IKE_SA. (one of: [clear, restart])
       --tunnel-2-phase-2-encryption-algorithms strings   Required: Tunnel 2 Phase 2 Encryption Algorithms (multiple of: [aes256, aes128gcm16, aes256gcm16]) (default [])
       --tunnel-2-phase-2-integrity-algorithms strings    Required: Tunnel 2 Phase 2 Integrity Algorithms (multiple of: [sha1, sha2_256, sha2_384, sha2_512]) (default [])
-      --tunnel-2-phase-2-rekey-time int                  Tunnel 2 Phase 2 Rekey Time.
+      --tunnel-2-phase-2-rekey-time int32                Tunnel 2 Phase 2 Rekey Time.
                                                          Time to schedule a Child SA re-keying (in seconds).
       --tunnel-2-phase-2-start-action string             Tunnel 2 Phase 2 Start Action.
                                                          Default: "start"

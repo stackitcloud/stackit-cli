@@ -16,6 +16,7 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/pkg/projectname"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/services/vpn/client"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/types"
+	"github.com/stackitcloud/stackit-cli/internal/pkg/utils"
 )
 
 const (
@@ -35,7 +36,7 @@ func NewCmd(p *types.CmdParams) *cobra.Command {
 		Use:   fmt.Sprintf("delete %s", connectionIdArg),
 		Short: "Deletes a VPN connection",
 		Long:  "Deletes a VPN connection.",
-		Args:  args.SingleArg(connectionIdArg, nil),
+		Args:  args.SingleArg(connectionIdArg, utils.ValidateUUID),
 		Example: examples.Build(
 			examples.NewExample(
 				`Delete a VPN connection`,
@@ -62,7 +63,7 @@ func NewCmd(p *types.CmdParams) *cobra.Command {
 				projectLabel = model.ProjectId
 			}
 
-			prompt := fmt.Sprintf("Are you sure you want to delete VPN connection %q from gateway %q?", model.ConnectionId, *model.GatewayId)
+			prompt := fmt.Sprintf("Are you sure you want to delete VPN connection %q from gateway %q? (This cannot be undone)", model.ConnectionId, *model.GatewayId)
 
 			err = p.Printer.PromptForConfirmation(prompt)
 			if err != nil {
@@ -120,6 +121,12 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *vpn.APIClie
 }
 
 func outputResult(p *print.Printer, model *inputModel, projectLabel string) error {
-	p.Outputf("deleted VPN connection %q for gateway %q in project %q.\n", model.ConnectionId, *model.GatewayId, projectLabel)
+	operation := "Deleted"
+	if model.Async {
+		operation = "Triggered deletion of"
+	}
+
+	p.Outputf("%s VPN connection %q for gateway %q in project %q.\n", operation, model.ConnectionId, *model.GatewayId, projectLabel)
+
 	return nil
 }

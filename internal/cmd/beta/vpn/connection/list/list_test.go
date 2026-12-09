@@ -2,6 +2,7 @@ package list
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -172,7 +173,6 @@ func TestOutputResult(t *testing.T) {
 			resp: &vpn.ConnectionList{
 				Connections: nil,
 			},
-			wantErr: true,
 		},
 		{
 			description: "with entries",
@@ -205,6 +205,14 @@ func TestOutputResult(t *testing.T) {
 			err := outputResult(params.Printer, tt.model, tt.resp)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("outputResult() error = %v, wantErr %v", err, tt.wantErr)
+			}
+
+			if (tt.description == "empty list" || tt.description == "nil connections") && !strings.Contains(params.Err.String(), "No VPN connections found") {
+				t.Errorf("expected no-connections message, got stderr %q", params.Err.String())
+			}
+
+			if (tt.description == "empty list" || tt.description == "nil connections") && params.Out.Len() != 0 {
+				t.Errorf("expected no table output, got %q", params.Out.String())
 			}
 		})
 	}

@@ -173,7 +173,7 @@ func NewCmd(p *types.CmdParams) *cobra.Command {
 		Example: examples.Build(
 			examples.NewExample(
 				`Create a VPN connection`,
-				"$ stackit beta vpn connection create --gateway-id xxx --display-name my-connection --tunnel-1-remote-address 1.2.3.4 --tunnel-2-remote-address 5.6.7.8"),
+				"$ stackit beta vpn connection create --gateway-id yyy --display-name my-connection --tunnel-1-remote-address 1.2.3.4 --tunnel-1-pre-shared-key @./tunnel-1-psk.txt --tunnel-1-phase-1-dh-groups modp2048 --tunnel-1-phase-1-encryption-algorithms aes256 --tunnel-1-phase-1-integrity-algorithms sha2_256 --tunnel-1-phase-2-encryption-algorithms aes256 --tunnel-1-phase-2-integrity-algorithms sha2_256 --tunnel-2-remote-address 5.6.7.8 --tunnel-2-pre-shared-key @./tunnel-2-psk.txt --tunnel-2-phase-1-dh-groups modp2048 --tunnel-2-phase-1-encryption-algorithms aes256 --tunnel-2-phase-1-integrity-algorithms sha2_256 --tunnel-2-phase-2-encryption-algorithms aes256 --tunnel-2-phase-2-integrity-algorithms sha2_256"),
 		),
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			ctx := context.Background()
@@ -231,17 +231,17 @@ func configureFlags(cmd *cobra.Command, params *types.CmdParams) {
 	cmd.Flags().StringSlice(remoteSubnetsFlag, nil, "Defaults to 0.0.0.0/0 for Route-based VPN configurations. Mandatory for Policy-based.")
 	cmd.Flags().StringSlice(staticRoutesFlag, nil, "Use this for route-based VPN.")
 
-	cmd.Flags().Int64(tunnel1BgpRemoteAsnFlag, 0, "Required: Tunnel 1 BGP Remote ASN.\nASN for private use (reserved by IANA), both 16Bit and 32Bit ranges are valid (RFC 6996).")
+	cmd.Flags().Int64(tunnel1BgpRemoteAsnFlag, 0, "Tunnel 1 BGP Remote ASN.\nASN for private use (reserved by IANA), both 16Bit and 32Bit ranges are valid (RFC 6996).")
 	cmd.Flags().String(tunnel1PeeringLocalAddressFlag, "", "Tunnel 1 Peering Local Address.\nThe peering object defines the point-to-point IP configuration for the Tunnel Interface. These addresses serve as next-hop identifiers and are used for BGP peering sessions and can be used in Static Route-Based connectivity.")
 	cmd.Flags().String(tunnel1PeeringRemoteAddressFlag, "", "Tunnel 1 Peering Remote Address")
 	tunnel1Phase1DhGroupsFlag.Register(cmd)
 	tunnel1Phase1EncryptionAlgorithmsFlag.Register(cmd)
 	tunnel1Phase1IntegrityAlgorithmsFlag.Register(cmd)
-	cmd.Flags().Int64(tunnel1Phase1RekeyTimeFlag, 0, "Tunnel 1 Phase 1 Rekey Time.\nTime to schedule a IKE re-keying (in seconds).")
+	cmd.Flags().Int32(tunnel1Phase1RekeyTimeFlag, 0, "Tunnel 1 Phase 1 Rekey Time.\nTime to schedule a IKE re-keying (in seconds).")
 	tunnel1Phase2DhGroupsFlag.Register(cmd)
 	tunnel1Phase2EncryptionAlgorithmsFlag.Register(cmd)
 	tunnel1Phase2IntegrityAlgorithmsFlag.Register(cmd)
-	cmd.Flags().Int64(tunnel1Phase2RekeyTimeFlag, 0, "Tunnel 1 Phase 2 Rekey Time.\nTime to schedule a Child SA re-keying (in seconds).")
+	cmd.Flags().Int32(tunnel1Phase2RekeyTimeFlag, 0, "Tunnel 1 Phase 2 Rekey Time.\nTime to schedule a Child SA re-keying (in seconds).")
 	tunnel1Phase2DpdActionFlag.Register(cmd.Flags())
 	tunnel1Phase2StartActionFlag.Register(cmd.Flags())
 
@@ -255,11 +255,11 @@ func configureFlags(cmd *cobra.Command, params *types.CmdParams) {
 	tunnel2Phase1DhGroupsFlag.Register(cmd)
 	tunnel2Phase1EncryptionAlgorithmsFlag.Register(cmd)
 	tunnel2Phase1IntegrityAlgorithmsFlag.Register(cmd)
-	cmd.Flags().Int64(tunnel2Phase1RekeyTimeFlag, 0, "Tunnel 2 Phase 1 Rekey Time.\nTime to schedule a IKE re-keying (in seconds).")
+	cmd.Flags().Int32(tunnel2Phase1RekeyTimeFlag, 0, "Tunnel 2 Phase 1 Rekey Time.\nTime to schedule a IKE re-keying (in seconds).")
 	tunnel2Phase2DhGroupsFlag.Register(cmd)
 	tunnel2Phase2EncryptionAlgorithmsFlag.Register(cmd)
 	tunnel2Phase2IntegrityAlgorithmsFlag.Register(cmd)
-	cmd.Flags().Int64(tunnel2Phase2RekeyTimeFlag, 0, "Tunnel 2 Phase 2 Rekey Time.\nTime to schedule a Child SA re-keying (in seconds).")
+	cmd.Flags().Int32(tunnel2Phase2RekeyTimeFlag, 0, "Tunnel 2 Phase 2 Rekey Time.\nTime to schedule a Child SA re-keying (in seconds).")
 	tunnel2Phase2DpdActionFlag.Register(cmd.Flags())
 	tunnel2Phase2StartActionFlag.Register(cmd.Flags())
 
