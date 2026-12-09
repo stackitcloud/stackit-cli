@@ -680,6 +680,8 @@ github.com/stackitcloud/stackit-sdk-go/services/sqlserverflex v1.20.0 h1:dHsxhHt
 github.com/stackitcloud/stackit-sdk-go/services/sqlserverflex v1.20.0/go.mod h1:chULz8M6OKvzWEMVH/3DWKDb1UQab87O1KLJfWV0Vp4=
 github.com/stackitcloud/stackit-sdk-go/services/telemetrylink v0.6.0 h1:glsamuWGVTwzBk3yoWYmq8gDcDkJncepHRn/tDwSwjA=
 github.com/stackitcloud/stackit-sdk-go/services/telemetrylink v0.6.0/go.mod h1:JyuStufMDibWblEo4wPOrh3B02aMgIUEhDF7YK5WGas=
+github.com/stackitcloud/stackit-sdk-go/services/telemetrylink v0.7.3 h1:Q+WKHPlVGmwhpmjJVIBXty7nJhlblkigZBTFEUpaIE8=
+github.com/stackitcloud/stackit-sdk-go/services/telemetrylink v0.7.3/go.mod h1:Oefq7JagysQ8CS8tgUg9rCd/dU4m69sGgVVbX7nUGG0=
 github.com/stackitcloud/stackit-sdk-go/services/telemetryrouter v0.7.0 h1:dky5GDANFoZXiGQeeFxoQwMOkxkgWtx+TGyyXCr2bHM=
 github.com/stackitcloud/stackit-sdk-go/services/telemetryrouter v0.7.0/go.mod h1:e457u40HTJAVzw9YFP7Ri90otkJlgDqIphiDD5AZISI=
 github.com/stackitcloud/stackit-sdk-go/services/valkey v0.4.0 h1:75iJs+mZPnrGSlSoTZtKYYCyNqtqgx6JVChwJokcKVg=

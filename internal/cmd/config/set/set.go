@@ -60,7 +60,7 @@ const (
 	cdnCustomEndpointFlag               = "cdn-custom-endpoint"
 	vpnCustomEndpointFlag               = "vpn-custom-endpoint"
 	containerRegistryCustomEndpointFlag = "container-registry-custom-endpoint"
-  telemetryLinkCustomEndpointFlag     = "telemetrylink-custom-endpoint"
+	telemetryLinkCustomEndpointFlag     = "telemetrylink-custom-endpoint"
 )
 
 type inputModel struct {
@@ -189,7 +189,7 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().String(cdnCustomEndpointFlag, "", "CDN API base URL, used in calls to this API")
 	cmd.Flags().String(vpnCustomEndpointFlag, "", "VPN API base URL, used in calls to this API")
 	cmd.Flags().String(containerRegistryCustomEndpointFlag, "", "Container Registry API base URL, used in calls to this API")
-  cmd.Flags().String(telemetryLinkCustomEndpointFlag, "", "TelemetryLink API base URL, used in calls to this API")
+	cmd.Flags().String(telemetryLinkCustomEndpointFlag, "", "TelemetryLink API base URL, used in calls to this API")
 
 	err := viper.BindPFlag(config.SessionTimeLimitKey, cmd.Flags().Lookup(sessionTimeLimitFlag))
 	cobra.CheckErr(err)
@@ -272,8 +272,8 @@ func configureFlags(cmd *cobra.Command) {
 	cobra.CheckErr(err)
 	err = viper.BindPFlag(config.ContainerRegistryCustomEndpointKey, cmd.Flags().Lookup(containerRegistryCustomEndpointFlag))
 	cobra.CheckErr(err)
-  err = viper.BindPFlag(config.TelemetryLinkCustomEndpointKey, cmd.Flags().Lookup(telemetryLinkCustomEndpointFlag))
-  cobra.CheckErr(err)
+	err = viper.BindPFlag(config.TelemetryLinkCustomEndpointKey, cmd.Flags().Lookup(telemetryLinkCustomEndpointFlag))
+	cobra.CheckErr(err)
 }
 
 func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, error) {

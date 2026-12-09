@@ -11,7 +11,7 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/cmd/beta/edge"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/beta/intake"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/beta/scf"
-  "github.com/stackitcloud/stackit-cli/internal/cmd/beta/telemetrylink"
+	"github.com/stackitcloud/stackit-cli/internal/cmd/beta/telemetrylink"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/beta/telemetryrouter"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/beta/volume"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/beta/vpn"

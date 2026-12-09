@@ -55,7 +55,7 @@ func fixtureFlagValues(mods ...func(flagValues map[string]bool)) map[string]bool
 		cdnCustomEndpointFlag:               true,
 		vpnCustomEndpointFlag:               true,
 		containerRegistryCustomEndpointFlag: true,
-    telemetryLinkCustomEndpointFlag:     true,
+		telemetryLinkCustomEndpointFlag:     true,
 	}
 	for _, mod := range mods {
 		mod(flagValues)
@@ -110,7 +110,7 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 		CDNCustomEndpoint:               true,
 		VpnCustomEndpoint:               true,
 		ContainerRegistryCustomEndpoint: true,
-    TelemetryLinkCustomEndpoint:     true,
+		TelemetryLinkCustomEndpoint:     true,
 	}
 	for _, mod := range mods {
 		mod(model)
@@ -181,7 +181,7 @@ func TestParseInput(t *testing.T) {
 				model.CDNCustomEndpoint = false
 				model.VpnCustomEndpoint = false
 				model.ContainerRegistryCustomEndpoint = false
-        model.TelemetryLinkCustomEndpoint = false
+				model.TelemetryLinkCustomEndpoint = false
 			}),
 		},
 		{
