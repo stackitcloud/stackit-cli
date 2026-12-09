@@ -3,14 +3,11 @@ package activateserviceaccount
 import (
 	"testing"
 
-	"github.com/stackitcloud/stackit-cli/internal/pkg/testutils"
-	"github.com/stackitcloud/stackit-cli/internal/pkg/utils"
-
-	"github.com/spf13/viper"
 	"github.com/zalando/go-keyring"
 
 	"github.com/stackitcloud/stackit-cli/internal/pkg/auth"
-	"github.com/stackitcloud/stackit-cli/internal/pkg/config"
+	"github.com/stackitcloud/stackit-cli/internal/pkg/testutils"
+	"github.com/stackitcloud/stackit-cli/internal/pkg/utils"
 )
 
 var testTokenCustomEndpoint = "token_url"
@@ -178,9 +175,6 @@ func TestStoreCustomEndpointFlags(t *testing.T) {
 		t.Run(tt.description, func(t *testing.T) {
 			// Initialize an empty keyring
 			keyring.MockInit()
-
-			viper.Reset()
-			viper.Set(config.TokenCustomEndpointKey, tt.tokenCustomEndpoint)
 
 			err := storeCustomEndpoint(tt.tokenCustomEndpoint)
 			if !tt.isValid {
