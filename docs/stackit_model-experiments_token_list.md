@@ -13,7 +13,7 @@ stackit model-experiments token list [flags]
 ### Examples
 
 ```
-  List all tokens for an instance
+  Lists all tokens of the instance "xxx"
   $ stackit model-experiments token list --instance-id xxx
 
   List tokens in region eu02

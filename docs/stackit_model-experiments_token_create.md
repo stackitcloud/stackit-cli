@@ -13,7 +13,7 @@ stackit model-experiments token create [flags]
 ### Examples
 
 ```
-  Create an auth token
+  Create an auth token with the name "my-token" for the instance "xxx"
   $ stackit model-experiments token create --instance-id xxx --name my-token
 
   Create an auth token with a description, labels, and time to live
