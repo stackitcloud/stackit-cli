@@ -74,6 +74,10 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 				return fmt.Errorf("list vpn gateways: %w", err)
 			}
 
+			if resp == nil {
+				return fmt.Errorf("list vpn gateways response is empty")
+			}
+
 			// Truncate output
 			if model.Limit != nil && len(resp.Gateways) > int(*model.Limit) {
 				resp.Gateways = resp.Gateways[:*model.Limit]

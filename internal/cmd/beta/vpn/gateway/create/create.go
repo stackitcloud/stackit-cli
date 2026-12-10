@@ -70,7 +70,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			),
 			examples.NewExample(
 				`Create a vpn gateway with BGP enabled and two override advertised routes`,
-				"$ stackit beta vpn gateway create --display-name xxx --plan-id p500 --routing-type POLICY_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1 --bgp-local-asn 64512 --bgp-override-advertised-routes 10.10.10.0/24,10.20.20.0/24",
+				"$ stackit beta vpn gateway create --display-name xxx --plan-id p500 --routing-type BGP_ROUTE_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1 --bgp-local-asn 64512 --bgp-override-advertised-routes 10.10.10.0/24,10.20.20.0/24",
 			),
 			examples.NewExample(
 				`Create a vpn gateway with custom network configuration`,

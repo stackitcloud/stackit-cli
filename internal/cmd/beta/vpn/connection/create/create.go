@@ -81,7 +81,7 @@ var (
 	tunnel1Phase2DpdActionFlag = flags.StringEnumFlag(
 		"tunnel-1-phase-2-dpd-action",
 		vpn.AllowedTunnelConfigurationPhase2AllOfDpdActionEnumValues,
-		"Tunnel 1 Phase 2 DPD Action.\nAction to perform for this CHILD_SA on DPD timeout. \"clear\": Closes the CHILD_SA and does not take further action. \"restart\": immediately tries to re-negotiate the CILD_SA under a fresh IKE_SA.",
+		"Tunnel 1 Phase 2 DPD Action.\nAction to perform for this CHILD_SA on DPD timeout. \"clear\": Closes the CHILD_SA and does not take further action. \"restart\": immediately tries to re-negotiate the CHILD_SA under a fresh IKE_SA.",
 	)
 	tunnel1Phase2StartActionFlag = flags.StringEnumFlag(
 		"tunnel-1-phase-2-start-action",
@@ -122,12 +122,12 @@ var (
 	tunnel2Phase2DpdActionFlag = flags.StringEnumFlag(
 		"tunnel-2-phase-2-dpd-action",
 		vpn.AllowedTunnelConfigurationPhase2AllOfDpdActionEnumValues,
-		"Tunnel 2 Phase 2 DPD Action.\nAction to perform for this CHILD_SA on DPD timeout. \"clear\": Closes the CHILD_SA and does not take further action. \"restart\": immediately tries to re-negotiate the CILD_SA under a fresh IKE_SA.",
+		"Tunnel 2 Phase 2 DPD Action.\nAction to perform for this CHILD_SA on DPD timeout. \"clear\": Closes the CHILD_SA and does not take further action. \"restart\": immediately tries to re-negotiate the CHILD_SA under a fresh IKE_SA.",
 	)
 	tunnel2Phase2StartActionFlag = flags.StringEnumFlag(
 		"tunnel-2-phase-2-start-action",
 		vpn.AllowedTunnelConfigurationPhase2AllOfStartActionEnumValues,
-		"Tunnel 2 Phase 2 Start Action.\nDefault: \"start\"\nEnum: \"none\" \"start\"\nAction to perform after loading the connection configuration. \"none\": The connection will be loaded but needs to be manually initiated. \"start\": initiates the connection actively.",
+		"Tunnel 2 Phase 2 Start Action.\nAction to perform after loading the connection configuration. \"none\": The connection will be loaded but needs to be manually initiated. \"start\": initiates the connection actively.",
 	)
 )
 

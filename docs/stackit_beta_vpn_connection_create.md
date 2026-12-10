@@ -41,7 +41,7 @@ stackit beta vpn connection create [flags]
                                                          Time to schedule a IKE re-keying (in seconds).
       --tunnel-1-phase-2-dh-groups strings               Tunnel 1 Phase 2 DH Groups (multiple of: [modp1024, modp2048, ecp256, ecp384, modp2048s256]) (default [])
       --tunnel-1-phase-2-dpd-action string               Tunnel 1 Phase 2 DPD Action.
-                                                         Action to perform for this CHILD_SA on DPD timeout. "clear": Closes the CHILD_SA and does not take further action. "restart": immediately tries to re-negotiate the CILD_SA under a fresh IKE_SA. (one of: [clear, restart])
+                                                         Action to perform for this CHILD_SA on DPD timeout. "clear": Closes the CHILD_SA and does not take further action. "restart": immediately tries to re-negotiate the CHILD_SA under a fresh IKE_SA. (one of: [clear, restart])
       --tunnel-1-phase-2-encryption-algorithms strings   Required: Tunnel 1 Phase 2 Encryption Algorithms (multiple of: [aes256, aes128gcm16, aes256gcm16]) (default [])
       --tunnel-1-phase-2-integrity-algorithms strings    Required: Tunnel 1 Phase 2 Integrity Algorithms (multiple of: [sha1, sha2_256, sha2_384, sha2_512]) (default [])
       --tunnel-1-phase-2-rekey-time int32                Tunnel 1 Phase 2 Rekey Time.
@@ -62,14 +62,12 @@ stackit beta vpn connection create [flags]
                                                          Time to schedule a IKE re-keying (in seconds).
       --tunnel-2-phase-2-dh-groups strings               Tunnel 2 Phase 2 DH Groups (multiple of: [modp1024, modp2048, ecp256, ecp384, modp2048s256]) (default [])
       --tunnel-2-phase-2-dpd-action string               Tunnel 2 Phase 2 DPD Action.
-                                                         Action to perform for this CHILD_SA on DPD timeout. "clear": Closes the CHILD_SA and does not take further action. "restart": immediately tries to re-negotiate the CILD_SA under a fresh IKE_SA. (one of: [clear, restart])
+                                                         Action to perform for this CHILD_SA on DPD timeout. "clear": Closes the CHILD_SA and does not take further action. "restart": immediately tries to re-negotiate the CHILD_SA under a fresh IKE_SA. (one of: [clear, restart])
       --tunnel-2-phase-2-encryption-algorithms strings   Required: Tunnel 2 Phase 2 Encryption Algorithms (multiple of: [aes256, aes128gcm16, aes256gcm16]) (default [])
       --tunnel-2-phase-2-integrity-algorithms strings    Required: Tunnel 2 Phase 2 Integrity Algorithms (multiple of: [sha1, sha2_256, sha2_384, sha2_512]) (default [])
       --tunnel-2-phase-2-rekey-time int32                Tunnel 2 Phase 2 Rekey Time.
                                                          Time to schedule a Child SA re-keying (in seconds).
       --tunnel-2-phase-2-start-action string             Tunnel 2 Phase 2 Start Action.
-                                                         Default: "start"
-                                                         Enum: "none" "start"
                                                          Action to perform after loading the connection configuration. "none": The connection will be loaded but needs to be manually initiated. "start": initiates the connection actively. (one of: [none, start])
       --tunnel-2-pre-shared-key secret                   Required: Tunnel-2-Pre-Shared-Key. Use @<file> to read from a file (example: @./secret.txt), or - to read from stdin (hidden input on a terminal). Literal values are not supported.
       --tunnel-2-remote-address string                   Tunnel 2 Remote Address

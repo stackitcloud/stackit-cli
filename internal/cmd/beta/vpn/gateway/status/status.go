@@ -139,7 +139,6 @@ func tunnelTable(tunnel vpn.VPNTunnels) []tables.Table {
 	table := tables.NewTable()
 	table.SetTitle(title)
 
-	table.AddSeparator()
 	table.AddRow("PUBLIC IP", tunnel.GetPublicIP())
 	table.AddSeparator()
 	table.AddRow("INTERNAL NEXT HOP IP", tunnel.GetInternalNextHopIP())
@@ -153,7 +152,11 @@ func tunnelTable(tunnel vpn.VPNTunnels) []tables.Table {
 		bgpRoutesTable.SetTitle(title + " - BGP Routes")
 		bgpRoutesTable.SetHeader("Network", "Origin", "Path", "Peer ID", "Weight")
 
-		for _, route := range bgpStatus.Routes {
+		for i, route := range bgpStatus.Routes {
+			if i > 0 {
+				bgpRoutesTable.AddSeparator()
+			}
+
 			bgpRoutesTable.AddRow(
 				route.Network,
 				route.Origin,
@@ -161,7 +164,6 @@ func tunnelTable(tunnel vpn.VPNTunnels) []tables.Table {
 				route.PeerId,
 				route.Weight,
 			)
-			bgpRoutesTable.AddSeparator()
 		}
 
 		tunnelTables = append(tunnelTables, bgpRoutesTable)
@@ -170,7 +172,11 @@ func tunnelTable(tunnel vpn.VPNTunnels) []tables.Table {
 		bgpPeersTable.SetTitle(title + " - BGP Peers")
 		bgpPeersTable.SetHeader("Peer Uptime", "Remote IP", "STATE", "Local ASN", "PfxRcd", "PfxSnt", "RemoteAs")
 
-		for _, peer := range bgpStatus.Peers {
+		for i, peer := range bgpStatus.Peers {
+			if i > 0 {
+				bgpPeersTable.AddSeparator()
+			}
+
 			bgpPeersTable.AddRow(
 				peer.PeerUptime,
 				peer.RemoteIP,
@@ -180,7 +186,6 @@ func tunnelTable(tunnel vpn.VPNTunnels) []tables.Table {
 				peer.PfxSnt,
 				peer.RemoteAs,
 			)
-			bgpPeersTable.AddSeparator()
 		}
 
 		tunnelTables = append(tunnelTables, bgpPeersTable)

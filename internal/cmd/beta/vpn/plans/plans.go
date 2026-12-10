@@ -63,6 +63,10 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 				return fmt.Errorf("list vpn plans: %w", err)
 			}
 
+			if resp == nil {
+				return fmt.Errorf("list vpn plans response is empty")
+			}
+
 			// Truncate output
 			if model.Limit != nil && len(resp.Plans) > int(*model.Limit) {
 				resp.Plans = resp.Plans[:*model.Limit]
