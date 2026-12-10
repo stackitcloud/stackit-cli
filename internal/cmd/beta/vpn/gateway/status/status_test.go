@@ -2,6 +2,7 @@ package status
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -34,6 +35,7 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 	for _, mod := range mods {
 		mod(flagValues)
 	}
+
 	return flagValues
 }
 
@@ -44,6 +46,7 @@ func fixtureArgValues(mods ...func(argValues []string)) []string {
 	for _, mod := range mods {
 		mod(argValues)
 	}
+
 	return argValues
 }
 
@@ -59,6 +62,7 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 	for _, mod := range mods {
 		mod(model)
 	}
+
 	return model
 }
 
@@ -67,6 +71,7 @@ func fixtureRequest(mods ...func(request *vpn.ApiGetGatewayStatusRequest)) vpn.A
 	for _, mod := range mods {
 		mod(&request)
 	}
+
 	return request
 }
 
@@ -181,6 +186,7 @@ func TestOutputResult(t *testing.T) {
 		projectLabel string
 		gateway      *vpn.GatewayStatusResponse
 	}
+
 	tests := []struct {
 		name    string
 		args    args
@@ -301,12 +307,39 @@ func TestOutputResult(t *testing.T) {
 			},
 		},
 	}
-	params := testparams.NewTestParams()
-
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if err := outputResult(params.Printer, tt.args.outputFormat, tt.args.projectLabel, tt.args.gatewayId, tt.args.gateway); (err != nil) != tt.wantErr {
+			params := testparams.NewTestParams()
+			if err := outputResult(params.Printer, tt.args.outputFormat, tt.args.gatewayId, tt.args.projectLabel, tt.args.gateway); (err != nil) != tt.wantErr {
 				t.Errorf("outputResult() error = %v, wantErr %v", err, tt.wantErr)
+			}
+		})
+	}
+
+	for _, tc := range []struct {
+		name      string
+		bgpStatus vpn.NullableBGPStatus
+	}{
+		{
+			name: "absent",
+		},
+		{
+			name:      "explicitly null",
+			bgpStatus: *vpn.NewNullableBGPStatus(nil),
+		},
+	} {
+		t.Run("BGP status "+tc.name, func(t *testing.T) {
+			params := testparams.NewTestParams()
+
+			gateway := &vpn.GatewayStatusResponse{
+				Tunnels: []vpn.VPNTunnels{{BgpStatus: tc.bgpStatus}},
+			}
+			if err := outputResult(params.Printer, "", testGatewayId, "", gateway); err != nil {
+				t.Fatalf("outputResult() error = %v", err)
+			}
+
+			if output := params.Out.String(); strings.Contains(output, "BGP Routes") || strings.Contains(output, "BGP Peers") {
+				t.Errorf("BGP tables rendered without status: %s", output)
 			}
 		})
 	}

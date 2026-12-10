@@ -2,7 +2,6 @@ package quotas
 
 import (
 	"context"
-	"strconv"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -13,7 +12,6 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/pkg/globalflags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/testparams"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/testutils"
-	"github.com/stackitcloud/stackit-cli/internal/pkg/utils"
 )
 
 type testCtxKey struct{}
@@ -24,17 +22,15 @@ var testClient = &vpn.APIClient{DefaultAPI: &vpn.DefaultAPIService{}}
 var testProjectId = uuid.NewString()
 var testRegion = "eu01"
 
-var testLimit int64 = 10
-
 func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]string {
 	flagValues := map[string]string{
 		globalflags.ProjectIdFlag: testProjectId,
 		globalflags.RegionFlag:    testRegion,
-		limitFlag:                 strconv.FormatInt(testLimit, 10),
 	}
 	for _, mod := range mods {
 		mod(flagValues)
 	}
+
 	return flagValues
 }
 
@@ -45,11 +41,11 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 			Verbosity: globalflags.VerbosityDefault,
 			Region:    testRegion,
 		},
-		Limit: utils.Ptr(testLimit),
 	}
 	for _, mod := range mods {
 		mod(model)
 	}
+
 	return model
 }
 
@@ -58,6 +54,7 @@ func fixtureRequest(mods ...func(request *vpn.ApiListQuotasRequest)) vpn.ApiList
 	for _, mod := range mods {
 		mod(&request)
 	}
+
 	return request
 }
 
@@ -98,20 +95,6 @@ func TestParseInput(t *testing.T) {
 			description: "project id invalid 2",
 			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
 				flagValues[globalflags.ProjectIdFlag] = "invalid-uuid"
-			}),
-			isValid: false,
-		},
-		{
-			description: "invalid limit 1",
-			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
-				flagValues[limitFlag] = "0"
-			}),
-			isValid: false,
-		},
-		{
-			description: "invalid limit 2",
-			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
-				flagValues[limitFlag] = "-1"
 			}),
 			isValid: false,
 		},
@@ -156,6 +139,7 @@ func TestOutputResult(t *testing.T) {
 		projectLabel string
 		quota        *vpn.QuotaListResponse
 	}
+
 	tests := []struct {
 		name    string
 		args    args

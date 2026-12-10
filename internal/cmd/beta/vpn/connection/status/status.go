@@ -36,7 +36,7 @@ func NewCmd(p *types.CmdParams) *cobra.Command {
 		Use:   fmt.Sprintf("status %s", connectionIdArg),
 		Short: "Shows the status of a VPN connection",
 		Long:  "Shows the status of a VPN connection.",
-		Args:  args.SingleArg(connectionIdArg, nil),
+		Args:  args.SingleArg(connectionIdArg, utils.ValidateUUID),
 		Example: examples.Build(
 			examples.NewExample(
 				`Show status of a VPN connection`,
@@ -44,6 +44,7 @@ func NewCmd(p *types.CmdParams) *cobra.Command {
 		),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := context.Background()
+
 			model, err := parseInput(p.Printer, cmd, args)
 			if err != nil {
 				return err
@@ -60,6 +61,7 @@ func NewCmd(p *types.CmdParams) *cobra.Command {
 			if err != nil {
 				return err
 			}
+
 			resp, err := req.Execute()
 			if err != nil {
 				return fmt.Errorf("get VPN connection status: %w", err)
@@ -69,6 +71,7 @@ func NewCmd(p *types.CmdParams) *cobra.Command {
 		},
 	}
 	configureFlags(cmd)
+
 	return cmd
 }
 
@@ -94,6 +97,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 	}
 
 	p.DebugInputModel(model)
+
 	return &model, nil
 }
 

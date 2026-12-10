@@ -54,9 +54,12 @@ const (
 	tokenCustomEndpointFlag             = "token-custom-endpoint"
 	intakeCustomEndpointFlag            = "intake-custom-endpoint"
 	logsCustomEndpointFlag              = "logs-custom-endpoint"
+	telemetryRouterCustomEndpointFlag   = "telemetry-router-custom-endpoint"
 	sfsCustomEndpointFlag               = "sfs-custom-endpoint"
+	scfCustomEndpointFlag               = "scf-custom-endpoint"
 	cdnCustomEndpointFlag               = "cdn-custom-endpoint"
 	vpnCustomEndpointFlag               = "vpn-custom-endpoint"
+	containerRegistryCustomEndpointFlag = "container-registry-custom-endpoint"
 )
 
 type inputModel struct {
@@ -107,6 +110,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			if err != nil {
 				return fmt.Errorf("write config to file: %w", err)
 			}
+
 			return nil
 		},
 	}
@@ -139,6 +143,7 @@ Additional help topics:{{range .Commands}}{{if .IsAdditionalHelpTopicCommand}}
 
 Use "{{.CommandPath}} [command] --help" for more information about a command.{{end}}
 `)
+
 	return cmd
 }
 
@@ -177,9 +182,12 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().String(tokenCustomEndpointFlag, "", "Custom token endpoint of the Service Account API, which is used to request access tokens when the service account authentication is activated. Not relevant for user authentication.")
 	cmd.Flags().String(intakeCustomEndpointFlag, "", "Intake API base URL, used in calls to this API")
 	cmd.Flags().String(logsCustomEndpointFlag, "", "Logs API base URL, used in calls to this API")
+	cmd.Flags().String(telemetryRouterCustomEndpointFlag, "", "Telemetry Router API base URL, used in calls to this API")
 	cmd.Flags().String(sfsCustomEndpointFlag, "", "SFS API base URL, used in calls to this API")
+	cmd.Flags().String(scfCustomEndpointFlag, "", "STACKIT Cloud Foundry API base URL, used in calls to this API")
 	cmd.Flags().String(cdnCustomEndpointFlag, "", "CDN API base URL, used in calls to this API")
 	cmd.Flags().String(vpnCustomEndpointFlag, "", "VPN API base URL, used in calls to this API")
+	cmd.Flags().String(containerRegistryCustomEndpointFlag, "", "Container Registry API base URL, used in calls to this API")
 
 	err := viper.BindPFlag(config.SessionTimeLimitKey, cmd.Flags().Lookup(sessionTimeLimitFlag))
 	cobra.CheckErr(err)
@@ -250,11 +258,17 @@ func configureFlags(cmd *cobra.Command) {
 	cobra.CheckErr(err)
 	err = viper.BindPFlag(config.LogsCustomEndpointKey, cmd.Flags().Lookup(logsCustomEndpointFlag))
 	cobra.CheckErr(err)
+	err = viper.BindPFlag(config.TelemetryRouterCustomEndpointKey, cmd.Flags().Lookup(telemetryRouterCustomEndpointFlag))
+	cobra.CheckErr(err)
 	err = viper.BindPFlag(config.SfsCustomEndpointKey, cmd.Flags().Lookup(sfsCustomEndpointFlag))
+	cobra.CheckErr(err)
+	err = viper.BindPFlag(config.ScfCustomEndpointKey, cmd.Flags().Lookup(scfCustomEndpointFlag))
 	cobra.CheckErr(err)
 	err = viper.BindPFlag(config.CDNCustomEndpointKey, cmd.Flags().Lookup(cdnCustomEndpointFlag))
 	cobra.CheckErr(err)
 	err = viper.BindPFlag(config.VPNCustomEndpointKey, cmd.Flags().Lookup(vpnCustomEndpointFlag))
+	cobra.CheckErr(err)
+	err = viper.BindPFlag(config.ContainerRegistryCustomEndpointKey, cmd.Flags().Lookup(containerRegistryCustomEndpointFlag))
 	cobra.CheckErr(err)
 }
 
@@ -274,6 +288,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 	projectIdSet := projectIdFromFlag != nil
 
 	allowedUrlDomainFromFlag := flags.FlagToStringPointer(p, cmd, allowedUrlDomainFlag)
+
 	allowedUrlDomainFlagValue := flags.FlagToStringValue(p, cmd, allowedUrlDomainFlag)
 	if allowedUrlDomainFromFlag != nil && allowedUrlDomainFlagValue == "" {
 		p.Warn("The allowed URL domain is set to empty. All URLs will be accepted regardless of their domain.\n")
@@ -285,6 +300,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 	}
 
 	p.DebugInputModel(model)
+
 	return &model, nil
 }
 
@@ -303,9 +319,11 @@ func parseSessionTimeLimit(p *print.Printer, cmd *cobra.Command) (*string, error
 	if err != nil {
 		return nil, fmt.Errorf("parse value \"%s\": %w", *sessionTimeLimit, err)
 	}
+
 	if duration <= 0 {
 		return nil, fmt.Errorf("value must be positive")
 	}
+
 	if duration > time.Duration(24)*time.Hour {
 		return nil, fmt.Errorf("value can't be larger than 24h")
 	}

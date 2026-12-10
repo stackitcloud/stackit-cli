@@ -5,10 +5,12 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/google/uuid"
+	"github.com/spf13/cobra"
 	sdkUtils "github.com/stackitcloud/stackit-sdk-go/core/utils"
 	cdn "github.com/stackitcloud/stackit-sdk-go/services/cdn/v1api"
 	"k8s.io/utils/ptr"
@@ -17,6 +19,7 @@ import (
 
 	"github.com/stackitcloud/stackit-cli/internal/pkg/globalflags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/testutils"
+	"github.com/stackitcloud/stackit-cli/internal/pkg/types"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/utils"
 )
 
@@ -26,7 +29,11 @@ var testCtx = context.WithValue(context.Background(), testCtxKey{}, "foo")
 var testClient = &cdn.APIClient{DefaultAPI: &cdn.DefaultAPIService{}}
 var testProjectId = uuid.NewString()
 
-const testRegions = cdn.REGION_EU
+const (
+	testRegions = cdn.REGION_EU
+	testPwFile  = "pw.txt"
+	testPw      = "file-pw"
+)
 
 func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]string {
 	flagValues := map[string]string{
@@ -34,15 +41,21 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 		flagRegion.Name():         string(testRegions),
 	}
 	flagsHTTPBackend()(flagValues)
+
 	for _, mod := range mods {
 		mod(flagValues)
 	}
+
 	return flagValues
 }
 
 func flagsHTTPBackend() func(flagValues map[string]string) {
 	return func(flagValues map[string]string) {
 		delete(flagValues, flagBucket)
+		delete(flagValues, flagBucketURL)
+		delete(flagValues, flagBucketCredentialsAccessKeyID)
+		delete(flagValues, flagBucketRegion)
+		delete(flagValues, flagBucketPassword)
 		flagValues[flagHTTP] = "true"
 		flagValues[flagHTTPOriginURL] = "https://http-backend.example.com"
 	}
@@ -51,10 +64,14 @@ func flagsHTTPBackend() func(flagValues map[string]string) {
 func flagsBucketBackend() func(flagValues map[string]string) {
 	return func(flagValues map[string]string) {
 		delete(flagValues, flagHTTP)
+		delete(flagValues, flagHTTPOriginURL)
+		delete(flagValues, flagHTTPOriginRequestHeaders)
+		delete(flagValues, flagHTTPGeofencing)
 		flagValues[flagBucket] = "true"
 		flagValues[flagBucketURL] = "https://bucket-backend.example.com"
 		flagValues[flagBucketCredentialsAccessKeyID] = "access-key-id"
 		flagValues[flagBucketRegion] = "eu"
+		flagValues[flagBucketPassword] = "@" + testPwFile
 	}
 }
 
@@ -63,6 +80,7 @@ func flagsLoki() func(flagValues map[string]string) {
 		flagValues[flagLoki] = "true"
 		flagValues[flagLokiPushURL] = "https://loki.example.com"
 		flagValues[flagLokiUsername] = "loki-user"
+		flagValues[flagLokiPassword] = "@" + testPwFile
 	}
 }
 
@@ -72,6 +90,7 @@ func flagRegions(regions ...cdn.Region) func(flagValues map[string]string) {
 			delete(flagValues, flagRegion.Name())
 			return
 		}
+
 		stringRegions := sdkUtils.EnumSliceToStringSlice(regions)
 		flagValues[flagRegion.Name()] = strings.Join(stringRegions, ",")
 	}
@@ -86,9 +105,11 @@ func fixtureModel(mods ...func(model *inputModel)) *inputModel {
 		Regions: []cdn.Region{testRegions},
 	}
 	modelHTTPBackend()(model)
+
 	for _, mod := range mods {
 		mod(model)
 	}
+
 	return model
 }
 
@@ -114,6 +135,7 @@ func modelBucketBackend() func(model *inputModel) {
 			URL:         "https://bucket-backend.example.com",
 			AccessKeyID: "access-key-id",
 			Region:      "eu",
+			Password:    testPw,
 		}
 	}
 }
@@ -123,6 +145,7 @@ func modelLoki() func(model *inputModel) {
 		model.Loki = &lokiInputModel{
 			PushURL:  "https://loki.example.com",
 			Username: "loki-user",
+			Password: testPw,
 		}
 	}
 }
@@ -140,6 +163,7 @@ func fixturePayload(mods ...func(payload *cdn.CreateDistributionPayload)) cdn.Cr
 	for _, mod := range mods {
 		mod(&payload)
 	}
+
 	return payload
 }
 
@@ -158,7 +182,7 @@ func payloadBucketBackend() func(payload *cdn.CreateDistributionPayload) {
 				Region:    "eu",
 				Credentials: *cdn.NewBucketCredentials(
 					"access-key-id",
-					"",
+					testPw,
 				),
 			},
 		}
@@ -171,7 +195,7 @@ func payloadLoki() func(payload *cdn.CreateDistributionPayload) {
 			LokiLogSinkCreate: &cdn.LokiLogSinkCreate{
 				Type:        "loki",
 				PushUrl:     "https://loki.example.com",
-				Credentials: *cdn.NewLokiLogSinkCredentials("", "loki-user"),
+				Credentials: *cdn.NewLokiLogSinkCredentials(testPw, "loki-user"),
 			},
 		}
 	}
@@ -184,13 +208,16 @@ func fixtureRequest(mods ...func(payload *cdn.CreateDistributionPayload)) cdn.Ap
 }
 
 func TestParseInput(t *testing.T) {
-	tests := []struct {
+	type testCase struct {
 		description string
 		argValues   []string
 		flagValues  map[string]string
+		stdin       string
 		isValid     bool
 		expected    *inputModel
-	}{
+	}
+
+	tests := []testCase{
 		{
 			description: "base",
 			flagValues:  fixtureFlagValues(),
@@ -261,6 +288,51 @@ func TestParseInput(t *testing.T) {
 				flagsBucketBackend(),
 				func(flagValues map[string]string) {
 					delete(flagValues, flagBucketRegion)
+				},
+			),
+			isValid: false,
+		},
+		{
+			description: "bucket backend password explicit stdin",
+			flagValues: fixtureFlagValues(
+				flagsBucketBackend(),
+				func(flagValues map[string]string) {
+					flagValues[flagBucketPassword] = "-"
+				},
+			),
+			isValid: true,
+			stdin:   "stdin-pw\n",
+			expected: fixtureModel(
+				modelBucketBackend(),
+				func(model *inputModel) {
+					model.Bucket.Password = "stdin-pw"
+				},
+			),
+		},
+		{
+			// Deprecated compatibility behavior; remove this case when automatic prompting is removed in 2027-04 (STACKITCLI-549).
+			description: "bucket backend password implicit stdin",
+			flagValues: fixtureFlagValues(
+				flagsBucketBackend(),
+				func(flagValues map[string]string) {
+					delete(flagValues, flagBucketPassword)
+				},
+			),
+			isValid: true,
+			stdin:   "stdin-pw\n",
+			expected: fixtureModel(
+				modelBucketBackend(),
+				func(model *inputModel) {
+					model.Bucket.Password = "stdin-pw"
+				},
+			),
+		},
+		{
+			description: "bucket backend password literal rejected",
+			flagValues: fixtureFlagValues(
+				flagsBucketBackend(),
+				func(flagValues map[string]string) {
+					flagValues[flagBucketPassword] = "top-secret"
 				},
 			),
 			isValid: false,
@@ -387,6 +459,50 @@ func TestParseInput(t *testing.T) {
 			isValid: false,
 		},
 		{
+			description: "loki password explicit stdin",
+			flagValues: fixtureFlagValues(
+				flagsLoki(),
+				func(flagValues map[string]string) {
+					flagValues[flagLokiPassword] = "-"
+				},
+			),
+			isValid: true,
+			stdin:   "stdin-pw\n",
+			expected: fixtureModel(
+				modelLoki(),
+				func(model *inputModel) {
+					model.Loki.Password = "stdin-pw"
+				},
+			),
+		},
+		{
+			// Deprecated compatibility behavior; remove this case when automatic prompting is removed in 2027-04 (STACKITCLI-549).
+			description: "loki password implicit stdin",
+			flagValues: fixtureFlagValues(
+				flagsLoki(),
+				func(flagValues map[string]string) {
+					delete(flagValues, flagLokiPassword)
+				},
+			),
+			isValid: true,
+			stdin:   "stdin-pw\n",
+			expected: fixtureModel(
+				modelLoki(),
+				func(model *inputModel) {
+					model.Loki.Password = "stdin-pw"
+				},
+			),
+		},
+		{description: "loki password literal rejected",
+			flagValues: fixtureFlagValues(
+				flagsLoki(),
+				func(flagValues map[string]string) {
+					flagValues[flagLokiPassword] = "top-secret"
+				},
+			),
+			isValid: false,
+		},
+		{
 			description: "with monthly limit bytes",
 			flagValues: fixtureFlagValues(
 				func(flagValues map[string]string) {
@@ -395,13 +511,160 @@ func TestParseInput(t *testing.T) {
 			isValid: true,
 			expected: fixtureModel(
 				func(model *inputModel) {
-					model.MonthlyLimitBytes = ptr.To[int64](1073741824)
+					model.MonthlyLimitBytes = new(int64(1073741824))
 				}),
+		},
+		{
+			description: "both backends rejected",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagBucket] = "true"
+			}),
+			isValid: false,
+		},
+		{
+			description: "http backend with bucket url rejected",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagBucketURL] = "https://bucket-backend.example.com"
+			}),
+			isValid: false,
+		},
+		{
+			description: "http backend with bucket password rejected",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagBucketPassword] = "@" + testPwFile
+			}),
+			isValid: false,
+		},
+		{
+			description: "bucket backend with http origin url rejected",
+			flagValues: fixtureFlagValues(
+				flagsBucketBackend(),
+				func(flagValues map[string]string) {
+					flagValues[flagHTTPOriginURL] = "https://http-backend.example.com"
+				},
+			),
+			isValid: false,
+		},
+		{
+			description: "bucket backend with http geofencing rejected",
+			flagValues: fixtureFlagValues(
+				flagsBucketBackend(),
+				func(flagValues map[string]string) {
+					flagValues[flagHTTPGeofencing] = "https://dach.example.com DE"
+				},
+			),
+			isValid: false,
+		},
+		{
+			description: "http set to false rejected",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagHTTP] = "false"
+				delete(flagValues, flagHTTPOriginURL)
+			}),
+			isValid: false,
+		},
+		{
+			description: "bucket set to false rejected",
+			flagValues: fixtureFlagValues(
+				flagsBucketBackend(),
+				func(flagValues map[string]string) {
+					flagValues[flagBucket] = "false"
+					delete(flagValues, flagBucketURL)
+					delete(flagValues, flagBucketCredentialsAccessKeyID)
+					delete(flagValues, flagBucketRegion)
+					delete(flagValues, flagBucketPassword)
+				},
+			),
+			isValid: false,
+		},
+		{
+			description: "loki child flag without loki rejected",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagLokiPushURL] = "https://loki.example.com"
+			}),
+			isValid: false,
+		},
+		{
+			description: "loki set to false with loki child flag rejected",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[flagLoki] = "false"
+				flagValues[flagLokiUsername] = "loki-user"
+			}),
+			isValid: false,
+		},
+		{
+			description: "with cache, headers, labels, redirects, tls, and waf",
+			flagValues: fixtureFlagValues(
+				func(flagValues map[string]string) {
+					flagValues[flagCacheKeyHeaders] = "Accept-Encoding,X-Custom"
+					flagValues[flagCacheQueryStringVary] = "true"
+					flagValues[flagCacheQueryStringVaryParameters] = "page,sort"
+					flagValues[flagForwardHostHeader] = "true"
+					flagValues[flagLabels] = "env=prod,team=cdn"
+					flagValues[flagRedirects] = `{"rules":[{"matchers":[{"values":["/old/*"]}],"statusCode":301,"targetUrl":"https://example.com/new"}]}`
+					flagValues[flagStripResponseCookies] = "true"
+					flagValues[flagTLSEnable10] = "true"
+					flagValues[flagTLSEnable11] = "false"
+					flagValues[flagWAF] = `{"mode":"ENABLED","type":"FREE","enabledRuleIds":["rule-1"]}`
+				}),
+			isValid: true,
+			expected: fixtureModel(
+				func(model *inputModel) {
+					model.CacheConfig = &cdn.CacheConfigCreate{
+						CacheKeyHeaders:           []string{"Accept-Encoding", "X-Custom"},
+						QueryStringVaryEnabled:    new(true),
+						QueryStringVaryParameters: []string{"page", "sort"},
+					}
+					model.ForwardHostHeader = new(true)
+					model.Labels = &map[string]string{"env": "prod", "team": "cdn"}
+					model.Redirects = &cdn.RedirectConfig{
+						Rules: []cdn.RedirectRule{
+							{
+								Matchers:             []cdn.Matcher{{Values: []string{"/old/*"}, AdditionalProperties: map[string]any{}}},
+								StatusCode:           cdn.REDIRECTRULESTATUSCODE__301,
+								TargetUrl:            "https://example.com/new",
+								AdditionalProperties: map[string]any{},
+							},
+						},
+						AdditionalProperties: map[string]any{},
+					}
+					model.StripResponseCookies = new(true)
+					model.TLS = &cdn.TlsConfig{EnableTls10: true, EnableTls11: false}
+					model.WAF = &cdn.WafConfig{
+						Mode:                 cdn.WAFMODE_ENABLED,
+						Type:                 cdn.WAFTYPE_FREE,
+						EnabledRuleIds:       []string{"rule-1"},
+						AdditionalProperties: map[string]any{},
+					}
+				}),
+		},
+		{
+			description: "invalid redirects json",
+			flagValues: fixtureFlagValues(
+				func(flagValues map[string]string) {
+					flagValues[flagRedirects] = `{invalid`
+				}),
+			isValid: false,
+		},
+		{
+			description: "invalid waf json",
+			flagValues: fixtureFlagValues(
+				func(flagValues map[string]string) {
+					flagValues[flagWAF] = `{"mode":"ENABLED"}`
+				}),
+			isValid: false,
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
-			testutils.TestParseInput(t, NewCmd, parseInput, tt.expected, tt.argValues, tt.flagValues, tt.isValid)
+			testutils.TestParseInput(t, func(params *types.CmdParams) *cobra.Command {
+				params.Fs = fstest.MapFS{
+					testPwFile: {Data: []byte(testPw)},
+				}
+				params.Printer.StdIn = strings.NewReader(tt.stdin)
+
+				return NewCmd(params)
+			}, parseInput, tt.expected, tt.argValues, tt.flagValues, tt.isValid)
 		})
 	}
 }
@@ -461,6 +724,29 @@ func TestBuildRequest(t *testing.T) {
 					model.BlockedCountries = []string{"DE", "AT"}
 					model.BlockedIPs = []string{"127.0.0.1"}
 					model.DefaultCacheDuration = "PT2H"
+					model.CacheConfig = &cdn.CacheConfigCreate{
+						CacheKeyHeaders:           []string{"Accept-Encoding"},
+						QueryStringVaryEnabled:    new(true),
+						QueryStringVaryParameters: []string{"page"},
+					}
+					model.ForwardHostHeader = new(true)
+					model.Labels = &map[string]string{"env": "prod"}
+					model.Redirects = &cdn.RedirectConfig{
+						Rules: []cdn.RedirectRule{
+							{
+								Matchers:   []cdn.Matcher{{Values: []string{"/old/*"}}},
+								StatusCode: cdn.REDIRECTRULESTATUSCODE__301,
+								TargetUrl:  "https://example.com/new",
+							},
+						},
+					}
+					model.StripResponseCookies = new(true)
+					model.TLS = &cdn.TlsConfig{EnableTls10: true, EnableTls11: false}
+					model.WAF = &cdn.WafConfig{
+						Mode:           cdn.WAFMODE_ENABLED,
+						Type:           cdn.WAFTYPE_FREE,
+						EnabledRuleIds: []string{"rule-1"},
+					}
 				},
 			),
 			expected: fixtureRequest(
@@ -472,6 +758,29 @@ func TestBuildRequest(t *testing.T) {
 					payload.BlockedCountries = []string{"DE", "AT"}
 					payload.BlockedIps = []string{"127.0.0.1"}
 					payload.DefaultCacheDuration = utils.Ptr("PT2H")
+					payload.CacheConfig = &cdn.CacheConfigCreate{
+						CacheKeyHeaders:           []string{"Accept-Encoding"},
+						QueryStringVaryEnabled:    new(true),
+						QueryStringVaryParameters: []string{"page"},
+					}
+					payload.ForwardHostHeader = new(true)
+					payload.Labels = &map[string]string{"env": "prod"}
+					payload.Redirects = &cdn.RedirectConfig{
+						Rules: []cdn.RedirectRule{
+							{
+								Matchers:   []cdn.Matcher{{Values: []string{"/old/*"}}},
+								StatusCode: cdn.REDIRECTRULESTATUSCODE__301,
+								TargetUrl:  "https://example.com/new",
+							},
+						},
+					}
+					payload.StripResponseCookies = new(true)
+					payload.Tls = &cdn.TlsConfig{EnableTls10: true, EnableTls11: false}
+					payload.Waf = &cdn.WafConfig{
+						Mode:           cdn.WAFMODE_ENABLED,
+						Type:           cdn.WAFTYPE_FREE,
+						EnabledRuleIds: []string{"rule-1"},
+					}
 				},
 			),
 		},
@@ -530,6 +839,7 @@ func TestOutputResult(t *testing.T) {
 			if err := outputResult(params.Printer, tt.outputFormat, testProjectId, tt.response); (err != nil) != tt.wantErr {
 				t.Fatalf("outputResult: %v", err)
 			}
+
 			if params.Out.String() != tt.expected {
 				t.Errorf("want:\n%s\ngot:\n%s", tt.expected, params.Out.String())
 			}

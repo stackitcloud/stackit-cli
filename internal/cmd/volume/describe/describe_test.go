@@ -21,7 +21,7 @@ const (
 type testCtxKey struct{}
 
 var testCtx = context.WithValue(context.Background(), testCtxKey{}, "foo")
-var testClient = &iaas.APIClient{DefaultAPI: &iaas.DefaultAPIService{}}
+var testClient = &iaas.DefaultAPIServiceMock{}
 var testProjectId = uuid.NewString()
 var testVolumeId = uuid.NewString()
 
@@ -32,6 +32,7 @@ func fixtureArgValues(mods ...func(argValues []string)) []string {
 	for _, mod := range mods {
 		mod(argValues)
 	}
+
 	return argValues
 }
 
@@ -43,6 +44,7 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 	for _, mod := range mods {
 		mod(flagValues)
 	}
+
 	return flagValues
 }
 
@@ -58,14 +60,16 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 	for _, mod := range mods {
 		mod(model)
 	}
+
 	return model
 }
 
 func fixtureRequest(mods ...func(request *iaas.ApiGetVolumeRequest)) iaas.ApiGetVolumeRequest {
-	request := testClient.DefaultAPI.GetVolume(testCtx, testProjectId, testRegion, testVolumeId)
+	request := testClient.GetVolume(testCtx, testProjectId, testRegion, testVolumeId)
 	for _, mod := range mods {
 		mod(&request)
 	}
+
 	return request
 }
 
@@ -166,7 +170,7 @@ func TestBuildRequest(t *testing.T) {
 
 			diff := cmp.Diff(request, tt.expectedRequest,
 				cmp.AllowUnexported(tt.expectedRequest),
-				cmpopts.EquateComparable(testCtx, iaas.DefaultAPIService{}),
+				cmpopts.EquateComparable(testCtx, testClient),
 			)
 			if diff != "" {
 				t.Fatalf("Data does not match: %s", diff)
@@ -180,6 +184,7 @@ func TestOutputResult(t *testing.T) {
 		outputFormat string
 		volume       *iaas.Volume
 	}
+
 	tests := []struct {
 		name    string
 		args    args
@@ -198,6 +203,7 @@ func TestOutputResult(t *testing.T) {
 			wantErr: false,
 		},
 	}
+
 	params := testparams.NewTestParams()
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

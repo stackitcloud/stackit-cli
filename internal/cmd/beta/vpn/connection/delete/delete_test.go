@@ -34,6 +34,7 @@ func fixtureArgValues(mods ...func(argValues []string)) []string {
 	for _, m := range mods {
 		m(argValues)
 	}
+
 	return argValues
 }
 
@@ -45,6 +46,7 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 	for _, m := range mods {
 		m(flagValues)
 	}
+
 	return flagValues
 }
 
@@ -60,6 +62,7 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 	for _, mod := range mods {
 		mod(model)
 	}
+
 	return model
 }
 
@@ -68,6 +71,7 @@ func fixtureRequest(mods ...func(request *vpn.ApiDeleteGatewayConnectionRequest)
 	for _, mod := range mods {
 		mod(&request)
 	}
+
 	return request
 }
 
@@ -95,6 +99,18 @@ func TestParseInput(t *testing.T) {
 		{
 			description: "no arg values",
 			argValues:   []string{},
+			flagValues:  fixtureFlagValues(),
+			isValid:     false,
+		},
+		{
+			description: "empty connection id",
+			argValues:   []string{""},
+			flagValues:  fixtureFlagValues(),
+			isValid:     false,
+		},
+		{
+			description: "invalid connection id",
+			argValues:   []string{"invalid-uuid"},
 			flagValues:  fixtureFlagValues(),
 			isValid:     false,
 		},

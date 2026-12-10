@@ -15,7 +15,6 @@ import (
 
 	"github.com/stackitcloud/stackit-cli/internal/pkg/globalflags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/testutils"
-	"github.com/stackitcloud/stackit-cli/internal/pkg/utils"
 )
 
 type testCtxKey struct{}
@@ -35,6 +34,7 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 	for _, mod := range mods {
 		mod(flagValues)
 	}
+
 	return flagValues
 }
 
@@ -50,6 +50,7 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 	for _, mod := range mods {
 		mod(model)
 	}
+
 	return model
 }
 
@@ -86,6 +87,7 @@ func fixtureResponse(mods ...func(resp *cdn.GetDistributionResponse)) *cdn.GetDi
 	for _, mod := range mods {
 		mod(response)
 	}
+
 	return response
 }
 
@@ -171,6 +173,7 @@ func TestBuildRequest(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
 			got := buildRequest(testCtx, tt.model, testClient)
+
 			diff := cmp.Diff(got, tt.expected,
 				cmp.AllowUnexported(tt.expected, cdn.DefaultAPIService{}),
 				cmpopts.EquateComparable(testCtx),
@@ -201,36 +204,46 @@ func TestOutputResult(t *testing.T) {
 			distribution: fixtureResponse(),
 			//nolint:staticcheck //you can't use escape sequences in ``-string-literals
 			expected: fmt.Sprintf(`
-[106;30;1m                          Distribution                         [0m
- ID                     │ %-37s
-────────────────────────┼──────────────────────────────────────
- STATUS                 │ ACTIVE                               
-────────────────────────┼──────────────────────────────────────
- REGIONS                │ EU                                   
-────────────────────────┼──────────────────────────────────────
- CREATED AT             │ %-37s
-────────────────────────┼──────────────────────────────────────
- UPDATED AT             │ %-37s
-────────────────────────┼──────────────────────────────────────
- PROJECT ID             │ %-37s
-────────────────────────┼──────────────────────────────────────
- BACKEND TYPE           │ BUCKET                               
-────────────────────────┼──────────────────────────────────────
- BUCKET URL             │ https://example.com                  
-────────────────────────┼──────────────────────────────────────
- BUCKET REGION          │ eu                                   
-────────────────────────┼──────────────────────────────────────
- BLOCKED COUNTRIES      │                                      
-────────────────────────┼──────────────────────────────────────
- BLOCKED IPS            │                                      
-────────────────────────┼──────────────────────────────────────
- DEFAULT CACHE DURATION │                                      
-────────────────────────┼──────────────────────────────────────
- LOG SINK PUSH URL      │                                      
-────────────────────────┼──────────────────────────────────────
- MONTHLY LIMIT (BYTES)  │                                      
-────────────────────────┼──────────────────────────────────────
- OPTIMIZER ENABLED      │                                      
+[106;30;1m                           Distribution                           [0m
+ ID                        │ %-37s
+───────────────────────────┼──────────────────────────────────────
+ STATUS                    │ ACTIVE                               
+───────────────────────────┼──────────────────────────────────────
+ REGIONS                   │ EU                                   
+───────────────────────────┼──────────────────────────────────────
+ CREATED AT                │ %-37s
+───────────────────────────┼──────────────────────────────────────
+ UPDATED AT                │ %-37s
+───────────────────────────┼──────────────────────────────────────
+ PROJECT ID                │ %-37s
+───────────────────────────┼──────────────────────────────────────
+ BACKEND TYPE              │ BUCKET                               
+───────────────────────────┼──────────────────────────────────────
+ BUCKET URL                │ https://example.com                  
+───────────────────────────┼──────────────────────────────────────
+ BUCKET REGION             │ eu                                   
+───────────────────────────┼──────────────────────────────────────
+ BLOCKED COUNTRIES         │                                      
+───────────────────────────┼──────────────────────────────────────
+ BLOCKED IPS               │                                      
+───────────────────────────┼──────────────────────────────────────
+ QUERY STRING VARY ENABLED │ false                                
+───────────────────────────┼──────────────────────────────────────
+ DEFAULT CACHE DURATION    │                                      
+───────────────────────────┼──────────────────────────────────────
+ FORWARD HOST HEADER       │ false                                
+───────────────────────────┼──────────────────────────────────────
+ LOG SINK PUSH URL         │                                      
+───────────────────────────┼──────────────────────────────────────
+ MONTHLY LIMIT (BYTES)     │                                      
+───────────────────────────┼──────────────────────────────────────
+ OPTIMIZER ENABLED         │                                      
+───────────────────────────┼──────────────────────────────────────
+ STRIP RESPONSE COOKIES    │ false                                
+───────────────────────────┼──────────────────────────────────────
+ TLS 1.0 ENABLED           │ false                                
+───────────────────────────┼──────────────────────────────────────
+ TLS 1.1 ENABLED           │ false                                
 
 `,
 				testDistributionID,
@@ -255,39 +268,49 @@ func TestOutputResult(t *testing.T) {
 			),
 			//nolint:staticcheck //you can't use escape sequences in ``-string-literals
 			expected: fmt.Sprintf(`
-[106;30;1m                          Distribution                         [0m
- ID                     │ %-37s
-────────────────────────┼──────────────────────────────────────
- STATUS                 │ ACTIVE                               
-────────────────────────┼──────────────────────────────────────
- REGIONS                │ EU                                   
-────────────────────────┼──────────────────────────────────────
- CREATED AT             │ %-37s
-────────────────────────┼──────────────────────────────────────
- UPDATED AT             │ %-37s
-────────────────────────┼──────────────────────────────────────
- PROJECT ID             │ %-37s
-────────────────────────┼──────────────────────────────────────
- ERRORS                 │ First error message                  
-                        │ Second error message                 
-────────────────────────┼──────────────────────────────────────
- BACKEND TYPE           │ BUCKET                               
-────────────────────────┼──────────────────────────────────────
- BUCKET URL             │ https://example.com                  
-────────────────────────┼──────────────────────────────────────
- BUCKET REGION          │ eu                                   
-────────────────────────┼──────────────────────────────────────
- BLOCKED COUNTRIES      │                                      
-────────────────────────┼──────────────────────────────────────
- BLOCKED IPS            │                                      
-────────────────────────┼──────────────────────────────────────
- DEFAULT CACHE DURATION │                                      
-────────────────────────┼──────────────────────────────────────
- LOG SINK PUSH URL      │                                      
-────────────────────────┼──────────────────────────────────────
- MONTHLY LIMIT (BYTES)  │                                      
-────────────────────────┼──────────────────────────────────────
- OPTIMIZER ENABLED      │                                      
+[106;30;1m                           Distribution                           [0m
+ ID                        │ %-37s
+───────────────────────────┼──────────────────────────────────────
+ STATUS                    │ ACTIVE                               
+───────────────────────────┼──────────────────────────────────────
+ REGIONS                   │ EU                                   
+───────────────────────────┼──────────────────────────────────────
+ CREATED AT                │ %-37s
+───────────────────────────┼──────────────────────────────────────
+ UPDATED AT                │ %-37s
+───────────────────────────┼──────────────────────────────────────
+ PROJECT ID                │ %-37s
+───────────────────────────┼──────────────────────────────────────
+ ERRORS                    │ First error message                  
+                           │ Second error message                 
+───────────────────────────┼──────────────────────────────────────
+ BACKEND TYPE              │ BUCKET                               
+───────────────────────────┼──────────────────────────────────────
+ BUCKET URL                │ https://example.com                  
+───────────────────────────┼──────────────────────────────────────
+ BUCKET REGION             │ eu                                   
+───────────────────────────┼──────────────────────────────────────
+ BLOCKED COUNTRIES         │                                      
+───────────────────────────┼──────────────────────────────────────
+ BLOCKED IPS               │                                      
+───────────────────────────┼──────────────────────────────────────
+ QUERY STRING VARY ENABLED │ false                                
+───────────────────────────┼──────────────────────────────────────
+ DEFAULT CACHE DURATION    │                                      
+───────────────────────────┼──────────────────────────────────────
+ FORWARD HOST HEADER       │ false                                
+───────────────────────────┼──────────────────────────────────────
+ LOG SINK PUSH URL         │                                      
+───────────────────────────┼──────────────────────────────────────
+ MONTHLY LIMIT (BYTES)     │                                      
+───────────────────────────┼──────────────────────────────────────
+ OPTIMIZER ENABLED         │                                      
+───────────────────────────┼──────────────────────────────────────
+ STRIP RESPONSE COOKIES    │ false                                
+───────────────────────────┼──────────────────────────────────────
+ TLS 1.0 ENABLED           │ false                                
+───────────────────────────┼──────────────────────────────────────
+ TLS 1.1 ENABLED           │ false                                
 
 `, testDistributionID,
 				testTime,
@@ -327,7 +350,14 @@ func TestOutputResult(t *testing.T) {
 					}
 					r.Distribution.Config.BlockedCountries = []string{"US", "CN"}
 					r.Distribution.Config.BlockedIps = []string{"127.0.0.1"}
-					r.Distribution.Config.DefaultCacheDuration = *cdn.NewNullableString(utils.Ptr("P1DT2H30M"))
+					r.Distribution.Config.CacheConfig = cdn.CacheConfig{
+						CacheKeyHeaders:           []string{"Accept-Encoding"},
+						QueryStringVaryEnabled:    true,
+						QueryStringVaryParameters: []string{"page", "sort"},
+					}
+					r.Distribution.Config.DefaultCacheDuration = *cdn.NewNullableString(new("P1DT2H30M"))
+					r.Distribution.Config.ForwardHostHeader = true
+					r.Distribution.Config.Labels = &map[string]string{"env": "prod", "team": "cdn"}
 					r.Distribution.Config.LogSink = &cdn.ConfigLogSink{
 						LokiLogSink: &cdn.LokiLogSink{
 							PushUrl: "https://logs.example.com",
@@ -338,56 +368,175 @@ func TestOutputResult(t *testing.T) {
 					r.Distribution.Config.Optimizer = &cdn.Optimizer{
 						Enabled: true,
 					}
+					r.Distribution.Config.Redirects = &cdn.RedirectConfig{
+						Rules: []cdn.RedirectRule{
+							{
+								Description:        new("Old shop redirect"),
+								Enabled:            new(true),
+								Matchers:           []cdn.Matcher{{Values: []string{"/old/*"}}},
+								RuleMatchCondition: new(cdn.MATCHCONDITION_ALL),
+								StatusCode:         cdn.REDIRECTRULESTATUSCODE__301,
+								TargetUrl:          "https://example.com/new",
+							},
+							{
+								Matchers:   []cdn.Matcher{{Values: []string{"/legacy/*"}}},
+								StatusCode: cdn.REDIRECTRULESTATUSCODE__302,
+								TargetUrl:  "https://example.com/v2",
+							},
+						},
+					}
+					r.Distribution.Config.StripResponseCookies = true
+					r.Distribution.Config.Tls = cdn.TlsConfig{
+						EnableTls10: true,
+						EnableTls11: false,
+					}
+					r.Distribution.Config.Waf = cdn.WafConfig{
+						Mode:               cdn.WAFMODE_ENABLED,
+						Type:               cdn.WAFTYPE_FREE,
+						ParanoiaLevel:      new(cdn.WAFPARANOIALEVEL_L2),
+						AllowedHttpMethods: []string{"GET", "POST"},
+						EnabledRuleIds:     []string{"rule-id-1"},
+					}
 				}),
 			//nolint:staticcheck //you can't use escape sequences in ``-string-literals
 			expected: fmt.Sprintf(`
-[106;30;1m                            Distribution                            [0m
- ID                          │ %-37s
-─────────────────────────────┼──────────────────────────────────────
- STATUS                      │ ACTIVE                               
-─────────────────────────────┼──────────────────────────────────────
- REGIONS                     │ EU                                   
-─────────────────────────────┼──────────────────────────────────────
- CREATED AT                  │ %-37s
-─────────────────────────────┼──────────────────────────────────────
- UPDATED AT                  │ %-37s
-─────────────────────────────┼──────────────────────────────────────
- PROJECT ID                  │ %-37s
-─────────────────────────────┼──────────────────────────────────────
- BACKEND TYPE                │ HTTP                                 
-─────────────────────────────┼──────────────────────────────────────
- HTTP ORIGIN URL             │ https://origin.example.com           
-─────────────────────────────┼──────────────────────────────────────
- HTTP ORIGIN REQUEST HEADERS │ X-Custom-Header: CustomValue         
-─────────────────────────────┼──────────────────────────────────────
- HTTP GEOFENCING PROPERTIES  │ origin1.example.com: US, CA          
-                             │ origin2.example.com: FR, DE          
-─────────────────────────────┼──────────────────────────────────────
- BLOCKED COUNTRIES           │ US, CN                               
-─────────────────────────────┼──────────────────────────────────────
- BLOCKED IPS                 │ 127.0.0.1                            
-─────────────────────────────┼──────────────────────────────────────
- DEFAULT CACHE DURATION      │ P1DT2H30M                            
-─────────────────────────────┼──────────────────────────────────────
- LOG SINK PUSH URL           │ https://logs.example.com             
-─────────────────────────────┼──────────────────────────────────────
- MONTHLY LIMIT (BYTES)       │ 104857600                            
-─────────────────────────────┼──────────────────────────────────────
- OPTIMIZER ENABLED           │ true                                 
+[106;30;1m                             Distribution                            [0m
+ ID                           │ %-37s
+──────────────────────────────┼──────────────────────────────────────
+ STATUS                       │ ACTIVE                               
+──────────────────────────────┼──────────────────────────────────────
+ REGIONS                      │ EU                                   
+──────────────────────────────┼──────────────────────────────────────
+ CREATED AT                   │ %-37s
+──────────────────────────────┼──────────────────────────────────────
+ UPDATED AT                   │ %-37s
+──────────────────────────────┼──────────────────────────────────────
+ PROJECT ID                   │ %-37s
+──────────────────────────────┼──────────────────────────────────────
+ BACKEND TYPE                 │ HTTP                                 
+──────────────────────────────┼──────────────────────────────────────
+ HTTP ORIGIN URL              │ https://origin.example.com           
+──────────────────────────────┼──────────────────────────────────────
+ HTTP ORIGIN REQUEST HEADERS  │ X-Custom-Header: CustomValue         
+──────────────────────────────┼──────────────────────────────────────
+ HTTP GEOFENCING PROPERTIES   │ origin1.example.com: US, CA          
+                              │ origin2.example.com: FR, DE          
+──────────────────────────────┼──────────────────────────────────────
+ BLOCKED COUNTRIES            │ US, CN                               
+──────────────────────────────┼──────────────────────────────────────
+ BLOCKED IPS                  │ 127.0.0.1                            
+──────────────────────────────┼──────────────────────────────────────
+ CACHE KEY HEADERS            │ Accept-Encoding                      
+──────────────────────────────┼──────────────────────────────────────
+ QUERY STRING VARY ENABLED    │ true                                 
+──────────────────────────────┼──────────────────────────────────────
+ QUERY STRING VARY PARAMETERS │ page, sort                           
+──────────────────────────────┼──────────────────────────────────────
+ DEFAULT CACHE DURATION       │ P1DT2H30M                            
+──────────────────────────────┼──────────────────────────────────────
+ FORWARD HOST HEADER          │ true                                 
+──────────────────────────────┼──────────────────────────────────────
+ LABELS                       │ env=prod, team=cdn                   
+──────────────────────────────┼──────────────────────────────────────
+ LOG SINK PUSH URL            │ https://logs.example.com             
+──────────────────────────────┼──────────────────────────────────────
+ MONTHLY LIMIT (BYTES)        │ 104857600                            
+──────────────────────────────┼──────────────────────────────────────
+ OPTIMIZER ENABLED            │ true                                 
+──────────────────────────────┼──────────────────────────────────────
+ STRIP RESPONSE COOKIES       │ true                                 
+──────────────────────────────┼──────────────────────────────────────
+ TLS 1.0 ENABLED              │ true                                 
+──────────────────────────────┼──────────────────────────────────────
+ TLS 1.1 ENABLED              │ false                                
+──────────────────────────────┼──────────────────────────────────────
+ WAF MODE                     │ ENABLED                              
+──────────────────────────────┼──────────────────────────────────────
+ WAF TYPE                     │ FREE                                 
+──────────────────────────────┼──────────────────────────────────────
+ WAF PARANOIA LEVEL           │ L2                                   
 
 
-[106;30;1m              WAF             [0m
- DISABLED RULE ID │ rule-id-3 
-──────────────────┼───────────
- DISABLED RULE ID │ rule-id-4 
-──────────────────┼───────────
- ENABLED RULE ID  │ rule-id-1 
-──────────────────┼───────────
- ENABLED RULE ID  │ rule-id-2 
-──────────────────┼───────────
- LOG-ONLY RULE ID │ rule-id-5 
-──────────────────┼───────────
- LOG-ONLY RULE ID │ rule-id-6 
+[106;30;1m                                             Redirects                                             [0m
+ TARGET URL              │ STATUS CODE │ ENABLED │ DESCRIPTION       │ MATCH CONDITION │ MATCHERS  
+─────────────────────────┼─────────────┼─────────┼───────────────────┼─────────────────┼───────────
+ https://example.com/new │         301 │ true    │ Old shop redirect │ ALL             │ /old/*    
+ https://example.com/v2  │         302 │ true    │                   │ ANY             │ /legacy/* 
+
+
+[106;30;1m                       WAF                       [0m
+ ALLOWED HTTP METHODS     │ GET, POST            
+──────────────────────────┼──────────────────────
+ CONFIGURED ENABLED RULES │ rule-id-1            
+──────────────────────────┼──────────────────────
+ DISABLED RULE IDS        │ rule-id-3, rule-id-4 
+──────────────────────────┼──────────────────────
+ ENABLED RULE IDS         │ rule-id-1, rule-id-2 
+──────────────────────────┼──────────────────────
+ LOG-ONLY RULE IDS        │ rule-id-5, rule-id-6 
+
+`, testDistributionID, testTime, testTime, testProjectID),
+		},
+		{
+			description: "waf config without resolved waf status",
+			format:      "table",
+			distribution: fixtureResponse(func(r *cdn.GetDistributionResponse) {
+				r.Distribution.Config.Waf = cdn.WafConfig{
+					Mode:               cdn.WAFMODE_LOG_ONLY,
+					Type:               cdn.WAFTYPE_FREE,
+					AllowedHttpMethods: []string{"GET"},
+				}
+			}),
+			//nolint:staticcheck //you can't use escape sequences in ``-string-literals
+			expected: fmt.Sprintf(`
+[106;30;1m                           Distribution                           [0m
+ ID                        │ %-37s
+───────────────────────────┼──────────────────────────────────────
+ STATUS                    │ ACTIVE                               
+───────────────────────────┼──────────────────────────────────────
+ REGIONS                   │ EU                                   
+───────────────────────────┼──────────────────────────────────────
+ CREATED AT                │ %-37s
+───────────────────────────┼──────────────────────────────────────
+ UPDATED AT                │ %-37s
+───────────────────────────┼──────────────────────────────────────
+ PROJECT ID                │ %-37s
+───────────────────────────┼──────────────────────────────────────
+ BACKEND TYPE              │ BUCKET                               
+───────────────────────────┼──────────────────────────────────────
+ BUCKET URL                │ https://example.com                  
+───────────────────────────┼──────────────────────────────────────
+ BUCKET REGION             │ eu                                   
+───────────────────────────┼──────────────────────────────────────
+ BLOCKED COUNTRIES         │                                      
+───────────────────────────┼──────────────────────────────────────
+ BLOCKED IPS               │                                      
+───────────────────────────┼──────────────────────────────────────
+ QUERY STRING VARY ENABLED │ false                                
+───────────────────────────┼──────────────────────────────────────
+ DEFAULT CACHE DURATION    │                                      
+───────────────────────────┼──────────────────────────────────────
+ FORWARD HOST HEADER       │ false                                
+───────────────────────────┼──────────────────────────────────────
+ LOG SINK PUSH URL         │                                      
+───────────────────────────┼──────────────────────────────────────
+ MONTHLY LIMIT (BYTES)     │                                      
+───────────────────────────┼──────────────────────────────────────
+ OPTIMIZER ENABLED         │                                      
+───────────────────────────┼──────────────────────────────────────
+ STRIP RESPONSE COOKIES    │ false                                
+───────────────────────────┼──────────────────────────────────────
+ TLS 1.0 ENABLED           │ false                                
+───────────────────────────┼──────────────────────────────────────
+ TLS 1.1 ENABLED           │ false                                
+───────────────────────────┼──────────────────────────────────────
+ WAF MODE                  │ LOG_ONLY                             
+───────────────────────────┼──────────────────────────────────────
+ WAF TYPE                  │ FREE                                 
+
+
+[106;30;1m             WAF            [0m
+ ALLOWED HTTP METHODS │ GET 
 
 `, testDistributionID, testTime, testTime, testProjectID),
 		},
@@ -399,6 +548,7 @@ func TestOutputResult(t *testing.T) {
 			if err := outputResult(params.Printer, tt.format, tt.distribution); (err != nil) != tt.wantErr {
 				t.Errorf("outputResult() error = %v, wantErr %v", err, tt.wantErr)
 			}
+
 			diff := cmp.Diff(params.Out.String(), tt.expected)
 			if diff != "" {
 				t.Fatalf("outputResult() output mismatch (-want +got):\n%s", diff)

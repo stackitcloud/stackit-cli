@@ -2,6 +2,7 @@ package list
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -38,6 +39,7 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 	for _, m := range mods {
 		m(flagValues)
 	}
+
 	return flagValues
 }
 
@@ -52,6 +54,7 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 	for _, mod := range mods {
 		mod(model)
 	}
+
 	return model
 }
 
@@ -60,6 +63,7 @@ func fixtureRequest(mods ...func(request *vpn.ApiListGatewayConnectionsRequest))
 	for _, mod := range mods {
 		mod(&request)
 	}
+
 	return request
 }
 
@@ -169,7 +173,6 @@ func TestOutputResult(t *testing.T) {
 			resp: &vpn.ConnectionList{
 				Connections: nil,
 			},
-			wantErr: true,
 		},
 		{
 			description: "with entries",
@@ -198,9 +201,18 @@ func TestOutputResult(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
 			params := testparams.NewTestParams()
+
 			err := outputResult(params.Printer, tt.model, tt.resp)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("outputResult() error = %v, wantErr %v", err, tt.wantErr)
+			}
+
+			if (tt.description == "empty list" || tt.description == "nil connections") && !strings.Contains(params.Err.String(), "No VPN connections found") {
+				t.Errorf("expected no-connections message, got stderr %q", params.Err.String())
+			}
+
+			if (tt.description == "empty list" || tt.description == "nil connections") && params.Out.Len() != 0 {
+				t.Errorf("expected no table output, got %q", params.Out.String())
 			}
 		})
 	}

@@ -2,6 +2,7 @@ package describe
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -36,6 +37,7 @@ func fixtureArgValues(mods ...func(argValues []string)) []string {
 	for _, m := range mods {
 		m(argValues)
 	}
+
 	return argValues
 }
 
@@ -47,6 +49,7 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 	for _, m := range mods {
 		m(flagValues)
 	}
+
 	return flagValues
 }
 
@@ -62,6 +65,7 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 	for _, mod := range mods {
 		mod(model)
 	}
+
 	return model
 }
 
@@ -70,6 +74,7 @@ func fixtureRequest(mods ...func(request *vpn.ApiGetGatewayConnectionRequest)) v
 	for _, mod := range mods {
 		mod(&request)
 	}
+
 	return request
 }
 
@@ -103,7 +108,7 @@ func fixtureResponse(mods ...func(resp *vpn.ConnectionResponse)) *vpn.Connection
 				DhGroups:             []vpn.PhaseDhGroupsInner{"14"},
 				EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
 				IntegrityAlgorithms:  []vpn.PhaseIntegrityAlgorithmsInner{"sha2_256"},
-				RekeyTime:            utils.Ptr(int32(3600)),
+				RekeyTime:            new(int32(1800)),
 				DpdAction:            utils.Ptr(vpn.TunnelConfigurationPhase2AllOfDpdAction("restart")),
 				StartAction:          utils.Ptr(vpn.TunnelConfigurationPhase2AllOfStartAction("start")),
 			},
@@ -114,13 +119,13 @@ func fixtureResponse(mods ...func(resp *vpn.ConnectionResponse)) *vpn.Connection
 				DhGroups:             []vpn.PhaseDhGroupsInner{"14"},
 				EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
 				IntegrityAlgorithms:  []vpn.PhaseIntegrityAlgorithmsInner{"sha2_256"},
-				RekeyTime:            utils.Ptr(int32(3600)),
+				RekeyTime:            new(int32(7200)),
 			},
 			Phase2: vpn.TunnelConfigurationPhase2{
 				DhGroups:             []vpn.PhaseDhGroupsInner{"14"},
 				EncryptionAlgorithms: []vpn.PhaseEncryptionAlgorithmsInner{"aes256"},
 				IntegrityAlgorithms:  []vpn.PhaseIntegrityAlgorithmsInner{"sha2_256"},
-				RekeyTime:            utils.Ptr(int32(3600)),
+				RekeyTime:            new(int32(900)),
 				DpdAction:            utils.Ptr(vpn.TunnelConfigurationPhase2AllOfDpdAction("restart")),
 				StartAction:          utils.Ptr(vpn.TunnelConfigurationPhase2AllOfStartAction("start")),
 			},
@@ -130,6 +135,7 @@ func fixtureResponse(mods ...func(resp *vpn.ConnectionResponse)) *vpn.Connection
 	for _, mod := range mods {
 		mod(resp)
 	}
+
 	return resp
 }
 
@@ -151,6 +157,18 @@ func TestParseInput(t *testing.T) {
 		{
 			description: "no args",
 			argValues:   []string{},
+			flagValues:  fixtureFlagValues(),
+			isValid:     false,
+		},
+		{
+			description: "empty connection id",
+			argValues:   []string{""},
+			flagValues:  fixtureFlagValues(),
+			isValid:     false,
+		},
+		{
+			description: "invalid connection id",
+			argValues:   []string{"invalid-uuid"},
 			flagValues:  fixtureFlagValues(),
 			isValid:     false,
 		},
@@ -234,9 +252,55 @@ func TestOutputResult(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
 			params := testparams.NewTestParams()
+
 			err := outputResult(params.Printer, tt.model, tt.resp)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("outputResult() error = %v, wantErr %v", err, tt.wantErr)
+			}
+
+			if tt.description == "full response" {
+				output := params.Out.String()
+				checks := []struct {
+					title     string
+					nextTitle string
+					rekeyTime string
+				}{
+					{
+						title:     "Tunnel 1 Phase 1",
+						nextTitle: "Tunnel 1 Phase 2",
+						rekeyTime: "3600",
+					},
+					{
+						title:     "Tunnel 1 Phase 2",
+						nextTitle: "Tunnel 2",
+						rekeyTime: "1800",
+					},
+					{
+						title:     "Tunnel 2 Phase 1",
+						nextTitle: "Tunnel 2 Phase 2",
+						rekeyTime: "7200",
+					},
+					{
+						title:     "Tunnel 2 Phase 2",
+						nextTitle: "",
+						rekeyTime: "900",
+					},
+				}
+
+				for _, c := range checks {
+					_, section, found := strings.Cut(output, c.title)
+					if !found {
+						t.Fatalf("expected table %q in output:\n%s", c.title, output)
+					}
+
+					if c.nextTitle != "" {
+						section, _, _ = strings.Cut(section, c.nextTitle)
+					}
+
+					if !strings.Contains(section, c.rekeyTime) {
+						t.Errorf("expected table %q to contain rekey time %s:\n%s", c.title, c.rekeyTime, section)
+					}
+				}
 			}
 		})
 	}

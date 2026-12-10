@@ -40,7 +40,7 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 		availabilityZoneTunnel2Flag:     testAvailabilityZoneTunnel2,
 		bgpLocalAsnFlag:                 strconv.Itoa(testBgpLocalAsn),
 		bgpOverrideAdvertisedRoutesFlag: testBgpOverrideAdvertisedRoutes,
-		nameFlag:                        testName,
+		displayNameFlag:                 testName,
 		labelsFlag:                      "foo=bar",
 		planIdFlag:                      testPlanId,
 		routingTypeFlag.Name():          string(testRoutingType),
@@ -48,6 +48,7 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 	for _, mod := range mods {
 		mod(flagValues)
 	}
+
 	return flagValues
 }
 
@@ -58,7 +59,7 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 			Verbosity: globalflags.VerbosityDefault,
 			Region:    testRegion,
 		},
-		Name: testName,
+		DisplayName: testName,
 		AvailabilityZone: vpn.CreateGatewayPayloadAvailabilityZones{
 			Tunnel1: testAvailabilityZoneTunnel1,
 			Tunnel2: testAvailabilityZoneTunnel2,
@@ -78,15 +79,18 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 	for _, mod := range mods {
 		mod(model)
 	}
+
 	return model
 }
 
 func fixtureRequest(mods ...func(request *vpn.ApiCreateGatewayRequest)) vpn.ApiCreateGatewayRequest {
 	request := testClient.DefaultAPI.CreateGateway(testCtx, testProjectId, testRegion)
+
 	request = request.CreateGatewayPayload(fixturePayload())
 	for _, mod := range mods {
 		mod(&request)
 	}
+
 	return request
 }
 
@@ -112,6 +116,7 @@ func fixturePayload(mods ...func(request *vpn.CreateGatewayPayload)) vpn.CreateG
 	for _, mod := range mods {
 		mod(&payload)
 	}
+
 	return payload
 }
 
@@ -156,9 +161,22 @@ func TestParseInput(t *testing.T) {
 			}),
 		},
 		{
-			description: "missing required name",
+			description: "multiple advertised routes comma-separated",
 			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
-				delete(flagValues, nameFlag)
+				flagValues[bgpOverrideAdvertisedRoutesFlag] = "10.10.10.10/32,10.20.20.20/32"
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.Bgp.OverrideAdvertisedRoutes = []string{
+					"10.10.10.10/32",
+					"10.20.20.20/32",
+				}
+			}),
+		},
+		{
+			description: "missing required display name",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				delete(flagValues, displayNameFlag)
 			}),
 			isValid: false,
 		},
@@ -205,6 +223,7 @@ func TestOutputResult(t *testing.T) {
 		projectLabel string
 		item         *vpn.GatewayResponse
 	}
+
 	tests := []struct {
 		name    string
 		args    args
