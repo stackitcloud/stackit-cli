@@ -11,7 +11,6 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/pkg/args"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/errors"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/examples"
-	"github.com/stackitcloud/stackit-cli/internal/pkg/flags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/globalflags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/projectname"
@@ -20,13 +19,8 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/pkg/types"
 )
 
-const (
-	limitFlag = "limit"
-)
-
 type inputModel struct {
 	*globalflags.GlobalFlagModel
-	Limit *int64
 }
 
 func NewCmd(params *types.CmdParams) *cobra.Command {
@@ -71,13 +65,8 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			return outputResult(params.Printer, model.OutputFormat, resp, projectLabel)
 		},
 	}
-	configureFlags(cmd)
 
 	return cmd
-}
-
-func configureFlags(cmd *cobra.Command) {
-	cmd.Flags().Int64(limitFlag, 0, "Maximum number of entries to list")
 }
 
 func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, error) {
@@ -86,17 +75,8 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 		return nil, &errors.ProjectIdError{}
 	}
 
-	limit := flags.FlagToInt64Pointer(p, cmd, limitFlag)
-	if limit != nil && *limit < 1 {
-		return nil, &errors.FlagValidationError{
-			Flag:    limitFlag,
-			Details: "must be greater than 0",
-		}
-	}
-
 	model := inputModel{
 		GlobalFlagModel: globalFlags,
-		Limit:           limit,
 	}
 
 	p.DebugInputModel(model)

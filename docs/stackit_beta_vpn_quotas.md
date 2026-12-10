@@ -21,7 +21,6 @@ stackit beta vpn quotas [flags]
 
 ```
   -h, --help[=true|false]   Help for "stackit beta vpn quotas"
-      --limit int           Maximum number of entries to list
 ```
 
 ### Options inherited from parent commands

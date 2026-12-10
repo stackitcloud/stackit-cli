@@ -59,7 +59,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 
 			resp, err := req.Execute()
 			if err != nil {
-				return fmt.Errorf("describe vpn gateway: %w", err)
+				return fmt.Errorf("get vpn gateway status: %w", err)
 			}
 
 			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.CliVersion, cmd)
@@ -148,12 +148,12 @@ func tunnelTable(tunnel vpn.VPNTunnels) []tables.Table {
 
 	tunnelTables = append(tunnelTables, table)
 
-	if tunnel.BgpStatus.IsSet() {
+	if bgpStatus := tunnel.BgpStatus.Get(); bgpStatus != nil {
 		bgpRoutesTable := tables.NewTable()
 		bgpRoutesTable.SetTitle(title + " - BGP Routes")
 		bgpRoutesTable.SetHeader("Network", "Origin", "Path", "Peer ID", "Weight")
 
-		for _, route := range tunnel.BgpStatus.Get().Routes {
+		for _, route := range bgpStatus.Routes {
 			bgpRoutesTable.AddRow(
 				route.Network,
 				route.Origin,
@@ -170,7 +170,7 @@ func tunnelTable(tunnel vpn.VPNTunnels) []tables.Table {
 		bgpPeersTable.SetTitle(title + " - BGP Peers")
 		bgpPeersTable.SetHeader("Peer Uptime", "Remote IP", "STATE", "Local ASN", "PfxRcd", "PfxSnt", "RemoteAs")
 
-		for _, peer := range tunnel.BgpStatus.Get().Peers {
+		for _, peer := range bgpStatus.Peers {
 			bgpPeersTable.AddRow(
 				peer.PeerUptime,
 				peer.RemoteIP,
