@@ -40,25 +40,41 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		Long:  "Lists all auth tokens for an AI Model Experiments instance.",
 		Args:  args.NoArgs,
 		Example: examples.Build(
-			examples.NewExample("List all tokens for an instance", "$ stackit model-experiments token list --instance-id xxx"),
-			examples.NewExample("List tokens in region eu02", "$ stackit model-experiments token list --instance-id xxx --region eu02"),
-			examples.NewExample("List tokens in JSON format", "$ stackit model-experiments token list --instance-id xxx --output-format json"),
-			examples.NewExample("List up to 10 tokens for an instance", "$ stackit model-experiments token list --instance-id xxx --limit 10"),
+			examples.NewExample(
+				`Lists all tokens of the instance "xxx"`,
+				"$ stackit model-experiments token list --instance-id xxx",
+			),
+			examples.NewExample(
+				"List tokens in region eu02",
+				"$ stackit model-experiments token list --instance-id xxx --region eu02",
+			),
+			examples.NewExample(
+				"List tokens in JSON format",
+				"$ stackit model-experiments token list --instance-id xxx --output-format json",
+			),
+			examples.NewExample(
+				"List up to 10 tokens for an instance",
+				"$ stackit model-experiments token list --instance-id xxx --limit 10",
+			),
 		),
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			ctx := context.Background()
+
 			model, err := parseInput(params.Printer, cmd, nil)
 			if err != nil {
 				return err
 			}
+
 			apiClient, err := client.ConfigureClient(params.Printer, params.CliVersion)
 			if err != nil {
 				return err
 			}
+
 			resp, err := buildRequest(ctx, model, apiClient).Execute()
 			if err != nil {
 				return fmt.Errorf("list instance tokens: %w", err)
 			}
+
 			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.CliVersion, cmd)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get project name: %v", err)
@@ -66,11 +82,13 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			} else if projectLabel == "" {
 				projectLabel = model.ProjectId
 			}
+
 			instanceLabel, err := meUtils.GetInstanceName(ctx, apiClient.DefaultAPI, model.ProjectId, model.Region, model.InstanceID)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get instance name: %v", err)
 				instanceLabel = model.InstanceID
 			}
+
 			applyLimit(resp, model.Limit)
 			return outputResult(params.Printer, model, projectLabel, instanceLabel, resp)
 		},

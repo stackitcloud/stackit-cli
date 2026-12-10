@@ -47,7 +47,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		Args:  args.NoArgs,
 		Example: examples.Build(
 			examples.NewExample(
-				"Create an auth token",
+				`Create an auth token with the name "my-token" for the instance "xxx"`,
 				"$ stackit model-experiments token create --instance-id xxx --name my-token",
 			),
 			examples.NewExample(
@@ -57,14 +57,17 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		),
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			ctx := context.Background()
+
 			model, err := parseInput(params.Printer, cmd, nil)
 			if err != nil {
 				return err
 			}
+
 			apiClient, err := client.ConfigureClient(params.Printer, params.CliVersion)
 			if err != nil {
 				return err
 			}
+
 			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.CliVersion, cmd)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get project name: %v", err)
@@ -72,15 +75,18 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			} else if projectLabel == "" {
 				projectLabel = model.ProjectId
 			}
+
 			instanceLabel, err := meUtils.GetInstanceName(ctx, apiClient.DefaultAPI, model.ProjectId, model.Region, model.InstanceID)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get instance name: %v", err)
 				instanceLabel = model.InstanceID
 			}
+
 			prompt := fmt.Sprintf("Are you sure you want to create token %q for instance %q in project %q?", model.Name, instanceLabel, projectLabel)
 			if err := params.Printer.PromptForConfirmation(prompt); err != nil {
 				return err
 			}
+
 			resp, err := buildRequest(ctx, model, apiClient).Execute()
 			if err != nil {
 				return fmt.Errorf("create instance token: %w", err)
@@ -88,6 +94,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			if resp == nil || resp.Token.Id == "" {
 				return fmt.Errorf("create instance token: response token is nil")
 			}
+
 			if !model.Async {
 				err := spinner.Run(params.Printer, "Creating instance token", func() error {
 					_, err = wait.CreateInstanceTokenWaitHandler(ctx, apiClient.DefaultAPI, model.Region, model.ProjectId, model.InstanceID, resp.Token.Id).WaitWithContext(ctx)
@@ -97,6 +104,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 					return fmt.Errorf("wait for instance token creation: %w", err)
 				}
 			}
+
 			return outputResult(params.Printer, model, projectLabel, instanceLabel, resp)
 		},
 	}
@@ -119,13 +127,12 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 	if globalFlags.ProjectId == "" {
 		return nil, &cliErr.ProjectIdError{}
 	}
-	labels := flags.FlagToStringToStringPointer(p, cmd, labelsFlag)
 	model := &inputModel{
 		GlobalFlagModel: globalFlags,
 		InstanceID:      flags.FlagToStringValue(p, cmd, instanceIDFlag),
 		Name:            flags.FlagToStringValue(p, cmd, nameFlag),
 		Description:     flags.FlagToStringPointer(p, cmd, descriptionFlag),
-		Labels:          labels,
+		Labels:          flags.FlagToStringToStringPointer(p, cmd, labelsFlag),
 		TTLDuration:     flags.FlagToStringPointer(p, cmd, ttlDurationFlag),
 	}
 	p.DebugInputModel(model)

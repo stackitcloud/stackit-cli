@@ -64,14 +64,17 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		),
 		RunE: func(cmd *cobra.Command, inputArgs []string) error {
 			ctx := context.Background()
+
 			model, err := parseInput(params.Printer, cmd, inputArgs)
 			if err != nil {
 				return err
 			}
+
 			apiClient, err := client.ConfigureClient(params.Printer, params.CliVersion)
 			if err != nil {
 				return err
 			}
+
 			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.CliVersion, cmd)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get project name: %v", err)
@@ -79,20 +82,24 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			} else if projectLabel == "" {
 				projectLabel = model.ProjectId
 			}
+
 			instanceLabel, err := meUtils.GetInstanceName(ctx, apiClient.DefaultAPI, model.ProjectId, model.Region, model.InstanceID)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get instance name: %v", err)
 				instanceLabel = model.InstanceID
 			}
+
 			tokenLabel, err := meUtils.GetTokenName(ctx, apiClient.DefaultAPI, model.ProjectId, model.Region, model.InstanceID, model.TokenID)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get token name: %v", err)
 				tokenLabel = model.TokenID
 			}
+
 			prompt := fmt.Sprintf("Are you sure you want to update token %q for instance %q in project %q?", tokenLabel, instanceLabel, projectLabel)
 			if err := params.Printer.PromptForConfirmation(prompt); err != nil {
 				return err
 			}
+
 			resp, err := buildRequest(ctx, model, apiClient).Execute()
 			if err != nil {
 				return fmt.Errorf("update instance token: %w", err)

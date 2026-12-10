@@ -42,7 +42,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		Args:  args.SingleArg(tokenIDArg, utils.ValidateUUID),
 		Example: examples.Build(
 			examples.NewExample(
-				`Delete an auth token with ID "xxx"`,
+				`Delete auth token with ID "xxx" in instance "yyy"`,
 				`$ stackit model-experiments token delete xxx --instance-id yyy`,
 			),
 		),

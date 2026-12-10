@@ -254,9 +254,10 @@ func TestOutputResult(t *testing.T) {
 		},
 	}
 
+	params := testparams.NewTestParams()
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			params := testparams.NewTestParams()
+			params.Out.Reset()
 			if err := outputResult(params.Printer, fixtureInputModel(), "test-project", tt.resp); (err != nil) != tt.wantErr {
 				t.Errorf("outputResult() error = %v, wantErr %v", err, tt.wantErr)
 			}

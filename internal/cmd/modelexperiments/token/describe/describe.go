@@ -52,14 +52,17 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			if err != nil {
 				return err
 			}
+
 			apiClient, err := client.ConfigureClient(params.Printer, params.CliVersion)
 			if err != nil {
 				return err
 			}
+
 			resp, err := buildRequest(context.Background(), model, apiClient).Execute()
 			if err != nil {
 				return fmt.Errorf("describe instance token: %w", err)
 			}
+
 			return outputResult(params.Printer, model, resp)
 		},
 	}
