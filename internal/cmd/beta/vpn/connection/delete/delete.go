@@ -121,12 +121,7 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *vpn.APIClie
 }
 
 func outputResult(p *print.Printer, model *inputModel, projectLabel string) error {
-	operation := "Deleted"
-	if model.Async {
-		operation = "Triggered deletion of"
-	}
-
-	p.Outputf("%s VPN connection %q for gateway %q in project %q.\n", operation, model.ConnectionId, *model.GatewayId, projectLabel)
+	p.Outputf("Deleted VPN connection %q for gateway %q in project %q.\n", model.ConnectionId, *model.GatewayId, projectLabel)
 
 	return nil
 }

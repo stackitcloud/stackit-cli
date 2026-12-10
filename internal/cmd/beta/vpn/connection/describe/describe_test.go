@@ -265,10 +265,26 @@ func TestOutputResult(t *testing.T) {
 					nextTitle string
 					rekeyTime string
 				}{
-					{title: "Tunnel 1 Phase 1", nextTitle: "Tunnel 1 Phase 2", rekeyTime: "3600"},
-					{title: "Tunnel 1 Phase 2", nextTitle: "Tunnel 2", rekeyTime: "1800"},
-					{title: "Tunnel 2 Phase 1", nextTitle: "Tunnel 2 Phase 2", rekeyTime: "7200"},
-					{title: "Tunnel 2 Phase 2", nextTitle: "", rekeyTime: "900"},
+					{
+						title:     "Tunnel 1 Phase 1",
+						nextTitle: "Tunnel 1 Phase 2",
+						rekeyTime: "3600",
+					},
+					{
+						title:     "Tunnel 1 Phase 2",
+						nextTitle: "Tunnel 2",
+						rekeyTime: "1800",
+					},
+					{
+						title:     "Tunnel 2 Phase 1",
+						nextTitle: "Tunnel 2 Phase 2",
+						rekeyTime: "7200",
+					},
+					{
+						title:     "Tunnel 2 Phase 2",
+						nextTitle: "",
+						rekeyTime: "900",
+					},
 				}
 
 				for _, c := range checks {

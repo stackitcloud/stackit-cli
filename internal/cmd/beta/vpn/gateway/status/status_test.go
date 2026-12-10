@@ -320,8 +320,13 @@ func TestOutputResult(t *testing.T) {
 		name      string
 		bgpStatus vpn.NullableBGPStatus
 	}{
-		{name: "absent"},
-		{name: "explicitly null", bgpStatus: *vpn.NewNullableBGPStatus(nil)},
+		{
+			name: "absent",
+		},
+		{
+			name:      "explicitly null",
+			bgpStatus: *vpn.NewNullableBGPStatus(nil),
+		},
 	} {
 		t.Run("BGP status "+tc.name, func(t *testing.T) {
 			params := testparams.NewTestParams()
