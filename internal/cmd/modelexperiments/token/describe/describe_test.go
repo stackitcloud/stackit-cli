@@ -36,6 +36,7 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 	for _, mod := range mods {
 		mod(flagValues)
 	}
+
 	return flagValues
 }
 
@@ -44,6 +45,7 @@ func fixtureArgValues(mods ...func(argValues []string)) []string {
 	for _, mod := range mods {
 		mod(argValues)
 	}
+
 	return argValues
 }
 
@@ -60,6 +62,7 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 	for _, mod := range mods {
 		mod(model)
 	}
+
 	return model
 }
 
@@ -172,6 +175,7 @@ func TestParseInput(t *testing.T) {
 func TestBuildRequest(t *testing.T) {
 	request := buildRequest(testContext, fixtureInputModel(), testClient)
 	expectedRequest := fixtureRequest()
+
 	diff := cmp.Diff(request, expectedRequest, cmp.AllowUnexported(expectedRequest), cmpopts.EquateComparable(testContext))
 	if diff != "" {
 		t.Fatalf("Data does not match: %s", diff)
@@ -195,6 +199,7 @@ func TestOutputResult(t *testing.T) {
 			wantErr: false,
 		},
 	}
+
 	params := testparams.NewTestParams()
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

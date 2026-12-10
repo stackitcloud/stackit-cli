@@ -78,6 +78,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.CliVersion, cmd)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get project name: %v", err)
+
 				projectLabel = model.ProjectId
 			} else if projectLabel == "" {
 				projectLabel = model.ProjectId
@@ -86,12 +87,14 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			instanceLabel, err := meUtils.GetInstanceName(ctx, apiClient.DefaultAPI, model.ProjectId, model.Region, model.InstanceID)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get instance name: %v", err)
+
 				instanceLabel = model.InstanceID
 			}
 
 			tokenLabel, err := meUtils.GetTokenName(ctx, apiClient.DefaultAPI, model.ProjectId, model.Region, model.InstanceID, model.TokenID)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get token name: %v", err)
+
 				tokenLabel = model.TokenID
 			}
 
@@ -104,10 +107,12 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			if err != nil {
 				return fmt.Errorf("update instance token: %w", err)
 			}
+
 			return outputResult(params.Printer, model, resp)
 		},
 	}
 	configureFlags(cmd)
+
 	return cmd
 }
 
@@ -126,7 +131,9 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 	if globalFlags.ProjectId == "" {
 		return nil, &cliErr.ProjectIdError{}
 	}
+
 	labels := flags.FlagToStringToAny(p, cmd, labelsFlag)
+
 	var labelsPtr *map[string]*string
 	if len(labels) > 0 {
 		convertedLabels := make(map[string]*string, len(labels))
@@ -134,8 +141,10 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 			valueCopy := fmt.Sprint(value)
 			convertedLabels[key] = &valueCopy
 		}
+
 		labelsPtr = &convertedLabels
 	}
+
 	model := &inputModel{
 		GlobalFlagModel: globalFlags,
 		TokenID:         inputArgs[0],
@@ -145,6 +154,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 		Labels:          labelsPtr,
 	}
 	p.DebugInputModel(model)
+
 	return model, nil
 }
 
@@ -154,6 +164,7 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *modelexperi
 		Description: model.Description,
 		Labels:      model.Labels,
 	}
+
 	return apiClient.DefaultAPI.PartialUpdateInstanceToken(ctx, model.ProjectId, model.Region, model.TokenID, model.InstanceID).PartialUpdateInstanceTokenPayload(payload)
 }
 
@@ -161,6 +172,7 @@ func outputResult(p *print.Printer, model *inputModel, resp *modelexperiments.Pa
 	if resp == nil {
 		return fmt.Errorf("response token is nil")
 	}
+
 	return p.OutputResult(model.OutputFormat, resp, func() error {
 		p.Outputf("Updated instance token %q (ID: %s)\n", resp.Token.Name, resp.Token.Id)
 		return nil

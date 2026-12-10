@@ -71,6 +71,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.CliVersion, cmd)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get project name: %v", err)
+
 				projectLabel = model.ProjectId
 			} else if projectLabel == "" {
 				projectLabel = model.ProjectId
@@ -79,6 +80,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			instanceLabel, err := meUtils.GetInstanceName(ctx, apiClient.DefaultAPI, model.ProjectId, model.Region, model.InstanceID)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get instance name: %v", err)
+
 				instanceLabel = model.InstanceID
 			}
 
@@ -91,6 +93,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			if err != nil {
 				return fmt.Errorf("create instance token: %w", err)
 			}
+
 			if resp == nil || resp.Token.Id == "" {
 				return fmt.Errorf("create instance token: response token is nil")
 			}
@@ -109,6 +112,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		},
 	}
 	configureFlags(cmd)
+
 	return cmd
 }
 
@@ -127,6 +131,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 	if globalFlags.ProjectId == "" {
 		return nil, &cliErr.ProjectIdError{}
 	}
+
 	model := &inputModel{
 		GlobalFlagModel: globalFlags,
 		InstanceID:      flags.FlagToStringValue(p, cmd, instanceIDFlag),
@@ -136,6 +141,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 		TTLDuration:     flags.FlagToStringPointer(p, cmd, ttlDurationFlag),
 	}
 	p.DebugInputModel(model)
+
 	return model, nil
 }
 
@@ -146,6 +152,7 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *modelexperi
 		Labels:      model.Labels,
 		TtlDuration: model.TTLDuration,
 	}
+
 	return apiClient.DefaultAPI.CreateInstanceToken(ctx, model.ProjectId, model.Region, model.InstanceID).CreateInstanceTokenPayload(payload)
 }
 
@@ -159,7 +166,9 @@ func outputResult(p *print.Printer, model *inputModel, projectLabel, instanceLab
 		if model.Async {
 			operationState = "Triggered creation of"
 		}
+
 		p.Outputf("%s token %q for instance %q in project %q. Token ID: %s\nToken: %s\n", operationState, resp.Token.Name, instanceLabel, projectLabel, resp.Token.Id, resp.Token.Content)
+
 		return nil
 	})
 }

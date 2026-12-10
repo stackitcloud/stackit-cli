@@ -48,6 +48,7 @@ func fixtureArgValues(mods ...func(argValues []string)) []string {
 	for _, mod := range mods {
 		mod(argValues)
 	}
+
 	return argValues
 }
 
@@ -259,6 +260,7 @@ func TestBuildRequest(t *testing.T) {
 					"env":  utils.Ptr("prod"),
 					"team": utils.Ptr("ml"),
 				}
+
 				return request.PartialUpdateInstancePayload(modelexperiments.PartialUpdateInstancePayload{Labels: &labels})
 			}(),
 		},

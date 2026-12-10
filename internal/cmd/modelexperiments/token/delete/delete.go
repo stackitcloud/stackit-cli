@@ -62,6 +62,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.CliVersion, cmd)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get project name: %v", err)
+
 				projectLabel = model.ProjectId
 			} else if projectLabel == "" {
 				projectLabel = model.ProjectId
@@ -70,12 +71,14 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			instanceLabel, err := meUtils.GetInstanceName(ctx, apiClient.DefaultAPI, model.ProjectId, model.Region, model.InstanceID)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get instance name: %v", err)
+
 				instanceLabel = model.InstanceID
 			}
 
 			tokenLabel, err := meUtils.GetTokenName(ctx, apiClient.DefaultAPI, model.ProjectId, model.Region, model.InstanceID, model.TokenID)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get token name: %v", err)
+
 				tokenLabel = model.TokenID
 			}
 
@@ -102,7 +105,9 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			if model.Async {
 				operationState = "Triggered deletion of"
 			}
+
 			params.Printer.Outputf("%s token %q for instance %q in project %q\n", operationState, tokenLabel, instanceLabel, projectLabel)
+
 			return nil
 		},
 	}

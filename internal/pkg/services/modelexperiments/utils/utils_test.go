@@ -86,6 +86,7 @@ func TestGetInstanceName(t *testing.T) {
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("error = %v, wantErr %v", err, tt.wantErr)
 			}
+
 			if !tt.wantErr && got != tt.want {
 				t.Fatalf("name = %q, want %q", got, tt.want)
 			}
@@ -131,6 +132,7 @@ func TestGetTokenName(t *testing.T) {
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("error = %v, wantErr %v", err, tt.wantErr)
 			}
+
 			if !tt.wantErr && got != tt.want {
 				t.Fatalf("name = %q, want %q", got, tt.want)
 			}

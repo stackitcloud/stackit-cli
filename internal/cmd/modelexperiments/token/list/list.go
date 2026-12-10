@@ -78,6 +78,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.CliVersion, cmd)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get project name: %v", err)
+
 				projectLabel = model.ProjectId
 			} else if projectLabel == "" {
 				projectLabel = model.ProjectId
@@ -86,14 +87,17 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			instanceLabel, err := meUtils.GetInstanceName(ctx, apiClient.DefaultAPI, model.ProjectId, model.Region, model.InstanceID)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get instance name: %v", err)
+
 				instanceLabel = model.InstanceID
 			}
 
 			applyLimit(resp, model.Limit)
+
 			return outputResult(params.Printer, model, projectLabel, instanceLabel, resp)
 		},
 	}
 	configureFlags(cmd)
+
 	return cmd
 }
 
@@ -109,6 +113,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 	if globalFlags.ProjectId == "" {
 		return nil, &cliErr.ProjectIdError{}
 	}
+
 	limit := flags.FlagToInt64Pointer(p, cmd, limitFlag)
 	if limit != nil && *limit < 1 {
 		return nil, &cliErr.FlagValidationError{
@@ -116,12 +121,14 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 			Details: "must be greater than 0",
 		}
 	}
+
 	model := &inputModel{
 		GlobalFlagModel: globalFlags,
 		InstanceID:      flags.FlagToStringValue(p, cmd, instanceIDFlag),
 		Limit:           limit,
 	}
 	p.DebugInputModel(model)
+
 	return model, nil
 }
 
@@ -133,6 +140,7 @@ func applyLimit(resp *modelexperiments.ListInstanceTokensResponse, limit *int64)
 	if resp == nil || limit == nil || int64(len(resp.Tokens)) <= *limit {
 		return
 	}
+
 	resp.Tokens = resp.Tokens[:int(*limit)]
 }
 
@@ -140,6 +148,7 @@ func outputResult(p *print.Printer, model *inputModel, projectLabel, instanceLab
 	if resp == nil {
 		return fmt.Errorf("response is nil")
 	}
+
 	return p.OutputResult(model.OutputFormat, resp, func() error {
 		if len(resp.Tokens) == 0 {
 			p.Outputf("No tokens found for instance %q in project %q\n", instanceLabel, projectLabel)
@@ -148,9 +157,11 @@ func outputResult(p *print.Printer, model *inputModel, projectLabel, instanceLab
 
 		table := tables.NewTable()
 		table.SetHeader("ID", "NAME", "DESCRIPTION", "REGION", "STATE", "VALID UNTIL")
+
 		for _, token := range resp.Tokens {
 			table.AddRow(token.Id, token.Name, utils.PtrString(token.Description), token.Region, token.State, token.ValidUntil.String())
 		}
+
 		return table.Display(p)
 	})
 }

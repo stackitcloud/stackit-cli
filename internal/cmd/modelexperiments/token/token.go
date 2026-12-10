@@ -26,5 +26,6 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 	cmd.AddCommand(delete.NewCmd(params))
 	cmd.AddCommand(describe.NewCmd(params))
 	cmd.AddCommand(update.NewCmd(params))
+
 	return cmd
 }

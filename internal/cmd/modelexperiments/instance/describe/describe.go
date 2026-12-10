@@ -117,16 +117,20 @@ func outputResult(p *print.Printer, model *inputModel, resp *modelexperiments.Ge
 		table.AddSeparator()
 		table.AddRow("URL", resp.Instance.Url)
 		table.AddSeparator()
+
 		labels := ""
 		if resp.Instance.Labels != nil {
 			labels = fmt.Sprint(*resp.Instance.Labels)
 		}
+
 		table.AddRow("LABELS", labels)
 		table.AddSeparator()
+
 		err := table.Display(p)
 		if err != nil {
 			return fmt.Errorf("render table: %w", err)
 		}
+
 		return nil
 	})
 }

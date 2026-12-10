@@ -15,9 +15,11 @@ func GetInstanceName(ctx context.Context, apiClient modelexperiments.DefaultAPI,
 	if err != nil {
 		return "", fmt.Errorf("get AI Model Experiments instance: %w", err)
 	}
+
 	if resp == nil || resp.Instance.Name == "" {
 		return "", ErrResponseNil
 	}
+
 	return resp.Instance.Name, nil
 }
 
@@ -26,8 +28,10 @@ func GetTokenName(ctx context.Context, apiClient modelexperiments.DefaultAPI, pr
 	if err != nil {
 		return "", fmt.Errorf("get AI Model Experiments token: %w", err)
 	}
+
 	if resp == nil || resp.Token.Name == "" {
 		return "", ErrResponseNil
 	}
+
 	return resp.Token.Name, nil
 }

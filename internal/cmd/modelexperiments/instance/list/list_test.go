@@ -206,9 +206,11 @@ func TestApplyLimit(t *testing.T) {
 				}
 				return
 			}
+
 			if tt.nilResp {
 				t.Fatal("applyLimit() changed a nil response")
 			}
+
 			if got := len(resp.Instances); got != tt.wantCount {
 				t.Errorf("applyLimit() count = %d, want %d", got, tt.wantCount)
 			}
@@ -258,6 +260,7 @@ func TestOutputResult(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			params.Out.Reset()
+
 			if err := outputResult(params.Printer, fixtureInputModel(), "test-project", tt.resp); (err != nil) != tt.wantErr {
 				t.Errorf("outputResult() error = %v, wantErr %v", err, tt.wantErr)
 			}

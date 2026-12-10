@@ -67,6 +67,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		},
 	}
 	configureFlags(cmd)
+
 	return cmd
 }
 
@@ -81,12 +82,14 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 	if globalFlags.ProjectId == "" {
 		return nil, &cliErr.ProjectIdError{}
 	}
+
 	model := &inputModel{
 		GlobalFlagModel: globalFlags,
 		TokenID:         inputArgs[0],
 		InstanceID:      flags.FlagToStringValue(p, cmd, instanceIDFlag),
 	}
 	p.DebugInputModel(model)
+
 	return model, nil
 }
 
@@ -98,6 +101,7 @@ func outputResult(p *print.Printer, model *inputModel, resp *modelexperiments.Ge
 	if resp == nil {
 		return fmt.Errorf("response token is nil")
 	}
+
 	return p.OutputResult(model.OutputFormat, resp, func() error {
 		table := tables.NewTable()
 		table.AddRow("ID", resp.Token.Id)
@@ -112,15 +116,19 @@ func outputResult(p *print.Printer, model *inputModel, resp *modelexperiments.Ge
 		table.AddSeparator()
 		table.AddRow("VALID UNTIL", resp.Token.ValidUntil.String())
 		table.AddSeparator()
+
 		labels := ""
 		if resp.Token.Labels != nil {
 			labels = fmt.Sprint(*resp.Token.Labels)
 		}
+
 		table.AddRow("LABELS", labels)
 		table.AddSeparator()
+
 		if err := table.Display(p); err != nil {
 			return fmt.Errorf("render table: %w", err)
 		}
+
 		return nil
 	})
 }

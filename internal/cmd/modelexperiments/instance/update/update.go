@@ -81,6 +81,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.CliVersion, cmd)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get project name: %v", err)
+
 				projectLabel = model.ProjectId
 			} else if projectLabel == "" {
 				projectLabel = model.ProjectId
@@ -89,6 +90,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			instanceLabel, err := meUtils.GetInstanceName(ctx, apiClient.DefaultAPI, model.ProjectId, model.Region, model.InstanceId)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get instance name: %v", err)
+
 				instanceLabel = model.InstanceId
 			}
 
@@ -129,6 +131,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 	}
 
 	labels := flags.FlagToStringToAny(p, cmd, labelsFlag)
+
 	var labelsPtr *map[string]*string
 	if len(labels) > 0 {
 		convertedLabels := make(map[string]*string, len(labels))
@@ -136,6 +139,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 			valueCopy := fmt.Sprint(value)
 			convertedLabels[key] = &valueCopy
 		}
+
 		labelsPtr = &convertedLabels
 	}
 
