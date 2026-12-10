@@ -492,11 +492,13 @@ func TestUserSessionExpired(t *testing.T) {
 			t.Setenv("XDG_CONFIG_HOME", t.TempDir()) // avoid reading the real auth storage file
 			t.Setenv(envAccessTokenName, tt.envToken)
 			t.Setenv(EnvUseOIDC, tt.useOIDC)
+
 			if tt.expiresAt != "" {
 				expiresAt := tt.expiresAt
 				if expiresAt == emptyExpiresAt {
 					expiresAt = ""
 				}
+
 				if err := SetAuthField(SESSION_EXPIRES_AT_UNIX, expiresAt); err != nil {
 					t.Fatalf("Failed to set session expiration: %v", err)
 				}
@@ -507,11 +509,14 @@ func TestUserSessionExpired(t *testing.T) {
 				if !tt.isValid {
 					return
 				}
+
 				t.Fatalf("unexpected error: %v", err)
 			}
+
 			if !tt.isValid {
 				t.Fatalf("expected error, got none")
 			}
+
 			if got != tt.expected {
 				t.Errorf("expected %v, got %v", tt.expected, got)
 			}
@@ -529,6 +534,7 @@ func TestGetValidAccessToken_Env(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
+
 		if got != "env-token" {
 			t.Errorf("expected %q, got %q", "env-token", got)
 		}
@@ -547,6 +553,7 @@ func TestGetValidAccessToken_Env(t *testing.T) {
 
 	t.Run("oidc", func(t *testing.T) {
 		keyring.MockInit()
+
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			_ = json.NewEncoder(w).Encode(map[string]any{
@@ -559,6 +566,7 @@ func TestGetValidAccessToken_Env(t *testing.T) {
 
 		viper.Set(config.TokenCustomEndpointKey, server.URL)
 		defer viper.Set(config.TokenCustomEndpointKey, "")
+
 		t.Setenv(envAccessTokenName, "")
 		t.Setenv(EnvUseOIDC, "1")
 		t.Setenv(EnvServiceAccountEmail, "sa@sa.stackit.cloud")
@@ -568,6 +576,7 @@ func TestGetValidAccessToken_Env(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
+
 		if got != "wif-token" {
 			t.Errorf("expected %q, got %q", "wif-token", got)
 		}

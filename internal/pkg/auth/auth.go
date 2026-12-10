@@ -121,9 +121,11 @@ func UserSessionExpired() (bool, error) {
 	if err != nil {
 		return false, fmt.Errorf("get %s: %w", SESSION_EXPIRES_AT_UNIX, err)
 	}
+
 	if sessionExpiresAtString == "" {
 		return false, nil
 	}
+
 	sessionExpiresAtInt, err := strconv.Atoi(sessionExpiresAtString)
 	if err != nil {
 		return false, fmt.Errorf("parse session expiration value \"%s\": %w", sessionExpiresAtString, err)
@@ -200,6 +202,7 @@ func oidcRoundTripper() (http.RoundTripper, error) {
 	if err != nil {
 		return nil, fmt.Errorf("initialize workload identity federation: %w", err)
 	}
+
 	return rt, nil
 }
 
@@ -209,12 +212,14 @@ func oidcAccessToken() (string, error) {
 	if err != nil {
 		return "", err
 	}
+
 	flow, ok := rt.(interface {
 		GetAccessToken() (string, error)
 	})
 	if !ok {
 		return "", fmt.Errorf("workload identity federation does not support retrieving access tokens")
 	}
+
 	return flow.GetAccessToken()
 }
 

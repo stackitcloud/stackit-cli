@@ -1241,6 +1241,7 @@ func TestGetAuthEmail_OIDC(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
+
 	if got != "sa@sa.stackit.cloud" {
 		t.Errorf("expected %q, got %q", "sa@sa.stackit.cloud", got)
 	}
