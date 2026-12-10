@@ -20,12 +20,16 @@ import (
 )
 
 const (
-	gatewayIdFlag = "gateway-id"
+	gatewayIdFlag     = "gateway-id"
+	labelSelectorFlag = "label-selector"
+	limitFlag         = "limit"
 )
 
 type inputModel struct {
 	*globalflags.GlobalFlagModel
-	GatewayId *string
+	GatewayId     *string
+	LabelSelector *map[string]string
+	Limit         *int64
 }
 
 func NewCmd(p *types.CmdParams) *cobra.Command {
@@ -37,7 +41,16 @@ func NewCmd(p *types.CmdParams) *cobra.Command {
 		Example: examples.Build(
 			examples.NewExample(
 				`List all VPN connections of a gateway`,
-				"$ stackit beta vpn connection list --gateway-id xxx"),
+				"$ stackit beta vpn connection list --gateway-id xxx",
+			),
+			examples.NewExample(
+				`List all VPN connections of a gateway with specific labels`,
+				"$ stackit beta vpn connection list --gateway-id xxx --label-selector key1=value1,key2=value2",
+			),
+			examples.NewExample(
+				`List up to 4 VPN connections of a gateway`,
+				"$ stackit beta vpn connection list --gateway-id xxx --limit 4",
+			),
 		),
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			ctx := context.Background()
@@ -74,6 +87,8 @@ func NewCmd(p *types.CmdParams) *cobra.Command {
 
 func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().Var(flags.UUIDFlag(), gatewayIdFlag, "Gateway ID")
+	cmd.Flags().StringToString(labelSelectorFlag, nil, "Filter connections by labels in key=value format, separated by commas")
+	cmd.Flags().Int64(limitFlag, 0, "Maximum number of entries to list (client-side truncation)")
 
 	err := flags.MarkFlagsRequired(cmd, gatewayIdFlag)
 	cobra.CheckErr(err)
@@ -85,9 +100,19 @@ func parseInput(p *print.Printer, cmd *cobra.Command) (*inputModel, error) {
 		return nil, &cliErr.ProjectIdError{}
 	}
 
+	limit := flags.FlagToInt64Pointer(p, cmd, limitFlag)
+	if limit != nil && *limit < 1 {
+		return nil, &cliErr.FlagValidationError{
+			Flag:    limitFlag,
+			Details: "must be greater than 0",
+		}
+	}
+
 	model := inputModel{
 		GlobalFlagModel: globalFlags,
 		GatewayId:       flags.FlagToStringPointer(p, cmd, gatewayIdFlag),
+		LabelSelector:   flags.FlagToStringToStringPointer(p, cmd, labelSelectorFlag),
+		Limit:           limit,
 	}
 
 	p.DebugInputModel(model)
@@ -97,6 +122,10 @@ func parseInput(p *print.Printer, cmd *cobra.Command) (*inputModel, error) {
 
 func buildRequest(ctx context.Context, model *inputModel, apiClient *vpn.APIClient) (vpn.ApiListGatewayConnectionsRequest, error) {
 	req := apiClient.DefaultAPI.ListGatewayConnections(ctx, model.ProjectId, model.Region, *model.GatewayId)
+	if model.LabelSelector != nil {
+		req = req.LabelSelector(*model.LabelSelector)
+	}
+
 	return req, nil
 }
 
@@ -105,8 +134,12 @@ func outputResult(p *print.Printer, model *inputModel, resp *vpn.ConnectionList)
 		return fmt.Errorf("list connections response is empty")
 	}
 
-	return p.OutputResult(model.OutputFormat, resp.Connections, func() error {
-		connections := resp.Connections
+	connections := resp.Connections
+	if model.Limit != nil && len(connections) > int(*model.Limit) {
+		connections = connections[:*model.Limit]
+	}
+
+	return p.OutputResult(model.OutputFormat, connections, func() error {
 		if len(connections) == 0 {
 			p.Info("No VPN connections found for gateway %q\n", *model.GatewayId)
 			return nil

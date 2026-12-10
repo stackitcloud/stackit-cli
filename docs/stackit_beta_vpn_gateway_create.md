@@ -21,6 +21,9 @@ stackit beta vpn gateway create [flags]
 
   Create a vpn gateway with BGP enabled and two override advertised routes
   $ stackit beta vpn gateway create --display-name xxx --plan-id p500 --routing-type POLICY_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1 --bgp-local-asn 64512 --bgp-override-advertised-routes 10.10.10.0/24,10.20.20.0/24
+
+  Create a vpn gateway with custom network configuration
+  $ stackit beta vpn gateway create --display-name xxx --plan-id p500 --routing-type POLICY_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1 --predefined-network-prefix 10.0.0.0/28 --routing-table-id yyy
 ```
 
 ### Options
@@ -34,6 +37,8 @@ stackit beta vpn gateway create [flags]
   -h, --help[=true|false]                        Help for "stackit beta vpn gateway create"
       --labels stringToString                    Labels in key=value format, separated by commas (default [])
       --plan-id string                           Plan ID
+      --predefined-network-prefix string         IPv4 network prefix (CIDR) allocated for the VPN gateway (prefix length /28 or larger)
+      --routing-table-id string                  Custom routing table ID for the VPN gateway
       --routing-type string                      Routing Type of the VPN (one of: [POLICY_BASED, ROUTE_BASED, BGP_ROUTE_BASED])
 ```
 

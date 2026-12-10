@@ -22,12 +22,14 @@ import (
 )
 
 const (
-	limitFlag = "limit"
+	labelSelectorFlag = "label-selector"
+	limitFlag         = "limit"
 )
 
 type inputModel struct {
 	*globalflags.GlobalFlagModel
-	Limit *int64
+	LabelSelector *map[string]string
+	Limit         *int64
 }
 
 func NewCmd(params *types.CmdParams) *cobra.Command {
@@ -44,6 +46,10 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			examples.NewExample(
 				`List up to 4 vpn gateways`,
 				"$ stackit beta vpn gateway list --limit 4",
+			),
+			examples.NewExample(
+				`List all vpn gateways with specific labels`,
+				"$ stackit beta vpn gateway list --label-selector key1=value1,key2=value2",
 			),
 		),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -87,6 +93,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 }
 
 func configureFlags(cmd *cobra.Command) {
+	cmd.Flags().StringToString(labelSelectorFlag, nil, "Filter gateways by labels in key=value format, separated by commas")
 	cmd.Flags().Int64(limitFlag, 0, "Maximum number of entries to list")
 }
 
@@ -106,6 +113,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 
 	model := inputModel{
 		GlobalFlagModel: globalFlags,
+		LabelSelector:   flags.FlagToStringToStringPointer(p, cmd, labelSelectorFlag),
 		Limit:           limit,
 	}
 
@@ -115,7 +123,12 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 }
 
 func buildRequest(ctx context.Context, model *inputModel, apiClient *vpn.APIClient) vpn.ApiListGatewaysRequest {
-	return apiClient.DefaultAPI.ListGateways(ctx, model.ProjectId, model.Region)
+	req := apiClient.DefaultAPI.ListGateways(ctx, model.ProjectId, model.Region)
+	if model.LabelSelector != nil {
+		req = req.LabelSelector(*model.LabelSelector)
+	}
+
+	return req
 }
 
 func outputResult(p *print.Printer, outputFormat string, gateways []vpn.GatewayResponse, projectLabel string) error {

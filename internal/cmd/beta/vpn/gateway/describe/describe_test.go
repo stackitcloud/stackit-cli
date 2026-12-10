@@ -2,6 +2,7 @@ package describe
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -185,9 +186,11 @@ func TestOutputResult(t *testing.T) {
 	}
 
 	tests := []struct {
-		name    string
-		args    args
-		wantErr bool
+		name               string
+		args               args
+		wantErr            bool
+		wantOutputContains []string
+		wantOutputOmits    []string
 	}{
 		{
 			name:    "empty",
@@ -200,14 +203,80 @@ func TestOutputResult(t *testing.T) {
 				gateway: &vpn.GatewayResponse{},
 			},
 			wantErr: false,
+			wantOutputOmits: []string{
+				"Predefined Network Prefix",
+				"Routing Table ID",
+				"BGP Local ASN",
+				"BGP Override Advertised Routes",
+			},
+		},
+		{
+			name: "with network config and bgp",
+			args: args{
+				gateway: &vpn.GatewayResponse{
+					Id:          new("gw-1"),
+					DisplayName: "test-gw",
+					NetworkConfig: &vpn.NetworkConfig{
+						PredefinedNetworkPrefix: new("10.0.0.0/28"),
+						RoutingTableId:          new("rt-123"),
+					},
+					Bgp: &vpn.BGPGatewayConfig{
+						LocalAsn:                 64512,
+						OverrideAdvertisedRoutes: []string{"10.10.0.0/16", "10.20.0.0/16"},
+					},
+				},
+			},
+			wantErr: false,
+			wantOutputContains: []string{
+				"Predefined Network Prefix",
+				"10.0.0.0/28",
+				"Routing Table ID",
+				"rt-123",
+				"BGP Local ASN",
+				"64512",
+				"BGP Override Advertised Routes",
+				"10.10.0.0/16, 10.20.0.0/16",
+			},
+		},
+		{
+			name: "with bgp without override routes",
+			args: args{
+				gateway: &vpn.GatewayResponse{
+					Bgp: &vpn.BGPGatewayConfig{
+						LocalAsn: 65001,
+					},
+				},
+			},
+			wantErr: false,
+			wantOutputContains: []string{
+				"BGP Local ASN",
+				"65001",
+			},
+			wantOutputOmits: []string{
+				"BGP Override Advertised Routes",
+			},
 		},
 	}
-	params := testparams.NewTestParams()
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			params := testparams.NewTestParams()
+
 			if err := outputResult(params.Printer, tt.args.outputFormat, tt.args.projectLabel, tt.args.gatewayId, tt.args.gateway); (err != nil) != tt.wantErr {
 				t.Errorf("outputResult() error = %v, wantErr %v", err, tt.wantErr)
+			}
+
+			out := params.Out.String()
+			for _, want := range tt.wantOutputContains {
+				if !strings.Contains(out, want) {
+					t.Errorf("expected output to contain %q, got:\n%s", want, out)
+				}
+			}
+
+			for _, omit := range tt.wantOutputOmits {
+				if strings.Contains(out, omit) {
+					t.Errorf("expected output to omit %q, got:\n%s", omit, out)
+				}
 			}
 		})
 	}

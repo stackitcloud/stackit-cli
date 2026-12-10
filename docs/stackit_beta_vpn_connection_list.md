@@ -15,13 +15,21 @@ stackit beta vpn connection list [flags]
 ```
   List all VPN connections of a gateway
   $ stackit beta vpn connection list --gateway-id xxx
+
+  List all VPN connections of a gateway with specific labels
+  $ stackit beta vpn connection list --gateway-id xxx --label-selector key1=value1,key2=value2
+
+  List up to 4 VPN connections of a gateway
+  $ stackit beta vpn connection list --gateway-id xxx --limit 4
 ```
 
 ### Options
 
 ```
-      --gateway-id string   Gateway ID
-  -h, --help[=true|false]   Help for "stackit beta vpn connection list"
+      --gateway-id string               Gateway ID
+  -h, --help[=true|false]               Help for "stackit beta vpn connection list"
+      --label-selector stringToString   Filter connections by labels in key=value format, separated by commas (default [])
+      --limit int                       Maximum number of entries to list (client-side truncation)
 ```
 
 ### Options inherited from parent commands
