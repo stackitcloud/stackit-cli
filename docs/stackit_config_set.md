@@ -34,6 +34,7 @@ stackit config set [flags]
       --authorization-custom-endpoint string                       Authorization API base URL, used in calls to this API
       --automation-custom-endpoint string                          Automation API base URL, used in calls to this API
       --cdn-custom-endpoint string                                 CDN API base URL, used in calls to this API
+      --container-registry-custom-endpoint string                  Container Registry API base URL, used in calls to this API
       --dns-custom-endpoint string                                 DNS API base URL, used in calls to this API
       --edge-custom-endpoint string                                Edge API base URL, used in calls to this API
   -h, --help[=true|false]                                          Help for "stackit config set"
@@ -67,6 +68,7 @@ stackit config set [flags]
       --sfs-custom-endpoint string                                 SFS API base URL, used in calls to this API
       --ske-custom-endpoint string                                 SKE API base URL, used in calls to this API
       --sqlserverflex-custom-endpoint string                       SQLServer Flex API base URL, used in calls to this API
+      --telemetry-router-custom-endpoint string                    Telemetry Router API base URL, used in calls to this API
       --token-custom-endpoint string                               Custom token endpoint of the Service Account API, which is used to request access tokens when the service account authentication is activated. Not relevant for user authentication.
       --vpn-custom-endpoint string                                 VPN API base URL, used in calls to this API
 ```
