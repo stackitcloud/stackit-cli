@@ -101,11 +101,11 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *vpn.APIClie
 }
 
 func outputResult(p *print.Printer, model *inputModel, resp *vpn.ConnectionList) error {
-	return p.OutputResult(model.OutputFormat, resp, func() error {
-		if resp == nil {
-			return fmt.Errorf("list connections response is empty")
-		}
+	if resp == nil {
+		return fmt.Errorf("list connections response is empty")
+	}
 
+	return p.OutputResult(model.OutputFormat, resp.Connections, func() error {
 		connections := resp.Connections
 		if len(connections) == 0 {
 			p.Info("No VPN connections found for gateway %q\n", *model.GatewayId)

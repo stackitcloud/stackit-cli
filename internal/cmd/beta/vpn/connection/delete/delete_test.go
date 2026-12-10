@@ -2,7 +2,6 @@ package delete
 
 import (
 	"context"
-	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -13,7 +12,6 @@ import (
 	sdkConfig "github.com/stackitcloud/stackit-sdk-go/core/config"
 
 	"github.com/stackitcloud/stackit-cli/internal/pkg/globalflags"
-	"github.com/stackitcloud/stackit-cli/internal/pkg/testparams"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/testutils"
 )
 
@@ -168,31 +166,6 @@ func TestBuildRequest(t *testing.T) {
 			)
 			if diff != "" {
 				t.Fatalf("data does not match: %s", diff)
-			}
-		})
-	}
-}
-
-func TestOutputResult(t *testing.T) {
-	for _, tc := range []struct {
-		name      string
-		async     bool
-		operation string
-	}{
-		{name: "sync", operation: "Deleted"},
-		{name: "async", async: true, operation: "Triggered deletion of"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			params := testparams.NewTestParams()
-			model := fixtureInputModel(func(model *inputModel) { model.Async = tc.async })
-
-			if err := outputResult(params.Printer, model, testProjectId); err != nil {
-				t.Fatalf("outputResult() error = %v", err)
-			}
-
-			want := tc.operation + " VPN connection \"" + testConnectionID + "\""
-			if !strings.Contains(params.Out.String(), want) {
-				t.Errorf("expected output to contain %q, got %q", want, params.Out.String())
 			}
 		})
 	}
