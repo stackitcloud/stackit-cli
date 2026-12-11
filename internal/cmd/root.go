@@ -53,7 +53,6 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/pkg/types"
 
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 )
 
 func NewRootCmd(params *types.CmdParams) *cobra.Command {
@@ -75,7 +74,7 @@ func NewRootCmd(params *types.CmdParams) *cobra.Command {
 			argsString := print.BuildDebugStrFromSlice(params.Args)
 			p.Debug(print.DebugLevel, "arguments: %s", argsString)
 
-			configFilePath := viper.ConfigFileUsed()
+			configFilePath := params.Viper.ConfigFileUsed()
 			p.Debug(print.DebugLevel, "configuration is persisted and read from: %s", configFilePath)
 
 			profileSet, activeProfile, configMethod, err := config.GetConfiguredProfile()
@@ -99,7 +98,7 @@ func NewRootCmd(params *types.CmdParams) *cobra.Command {
 
 			p.Debug(print.DebugLevel, "active configuration profile: %s", activeProfile)
 
-			configKeys := viper.AllSettings()
+			configKeys := params.Viper.AllSettings()
 			configKeysStr := print.BuildDebugStrFromMap(configKeys)
 			p.Debug(print.DebugLevel, "configuration keys: %s", configKeysStr)
 

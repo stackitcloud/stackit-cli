@@ -21,7 +21,6 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/pkg/tables"
 
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 )
 
 type inputModel struct {
@@ -51,7 +50,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 				"$ stackit config list --output-format json"),
 		),
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			configData := viper.AllSettings()
+			configData := params.Viper.AllSettings()
 
 			model := parseInput(params.Printer, cmd)
 
