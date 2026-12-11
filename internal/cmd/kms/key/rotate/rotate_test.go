@@ -174,10 +174,10 @@ func TestParseInput(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
-			params := testparams.NewTestParams()
+			params := testparams.NewTestParamsWithViper()
 			cmd := NewCmd(params.CmdParams)
 
-			err := globalflags.Configure(cmd.Flags())
+			err := globalflags.ConfigureWithViper(cmd.Flags(), params.Viper)
 			if err != nil {
 				t.Fatalf("configure global flags: %v", err)
 			}
@@ -211,7 +211,7 @@ func TestParseInput(t *testing.T) {
 				t.Fatalf("error validating flags: %v", err)
 			}
 
-			model, err := parseInput(params.Printer, cmd, tt.argValues)
+			model, err := parseInput(params.CmdParams, cmd, tt.argValues)
 			if err != nil {
 				if !tt.isValid {
 					return
