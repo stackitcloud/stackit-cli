@@ -30,6 +30,7 @@ func fixtureFlagValues(mods ...func(flagValues map[string]bool)) map[string]bool
 		loadBalancerCustomEndpointFlag:      true,
 		logMeCustomEndpointFlag:             true,
 		mariaDBCustomEndpointFlag:           true,
+		modelExperimentsCustomEndpointFlag:  true,
 		objectStorageCustomEndpointFlag:     true,
 		observabilityCustomEndpointFlag:     true,
 		openSearchCustomEndpointFlag:        true,
@@ -84,6 +85,7 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 		LoadBalancerCustomEndpoint:      true,
 		LogMeCustomEndpoint:             true,
 		MariaDBCustomEndpoint:           true,
+		ModelExperimentsCustomEndpoint:  true,
 		ObjectStorageCustomEndpoint:     true,
 		ObservabilityCustomEndpoint:     true,
 		OpenSearchCustomEndpoint:        true,
@@ -154,6 +156,7 @@ func TestParseInput(t *testing.T) {
 				model.LoadBalancerCustomEndpoint = false
 				model.LogMeCustomEndpoint = false
 				model.MariaDBCustomEndpoint = false
+				model.ModelExperimentsCustomEndpoint = false
 				model.ObjectStorageCustomEndpoint = false
 				model.ObservabilityCustomEndpoint = false
 				model.OpenSearchCustomEndpoint = false
@@ -319,6 +322,16 @@ func TestParseInput(t *testing.T) {
 			isValid: true,
 			expectedModel: fixtureInputModel(func(model *inputModel) {
 				model.ServiceAccountCustomEndpoint = false
+			}),
+		},
+		{
+			description: "model experiments custom endpoint empty",
+			flagValues: fixtureFlagValues(func(flagValues map[string]bool) {
+				flagValues[modelExperimentsCustomEndpointFlag] = false
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.ModelExperimentsCustomEndpoint = false
 			}),
 		},
 		{
