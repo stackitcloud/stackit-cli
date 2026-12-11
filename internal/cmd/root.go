@@ -70,6 +70,7 @@ func NewRootCmd(params *types.CmdParams) *cobra.Command {
 			globalFlags := globalflags.Parse(p, cmd)
 			p.Verbosity = print.Level(globalFlags.Verbosity)
 			p.AssumeYes = globalFlags.AssumeYes
+			p.OutputFormat = globalFlags.OutputFormat
 
 			argsString := print.BuildDebugStrFromSlice(params.Args)
 			p.Debug(print.DebugLevel, "arguments: %s", argsString)
