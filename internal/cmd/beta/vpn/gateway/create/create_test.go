@@ -30,6 +30,8 @@ var testAvailabilityZoneTunnel1 = "eu01-1"
 var testAvailabilityZoneTunnel2 = "eu01-2"
 var testBgpLocalAsn = 64512
 var testBgpOverrideAdvertisedRoutes = "10.10.10.10/32"
+var testPredefinedNetworkPrefix = "10.0.0.0/28"
+var testRoutingTableId = uuid.NewString()
 
 func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]string {
 	flagValues := map[string]string{
@@ -43,6 +45,8 @@ func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]st
 		displayNameFlag:                 testName,
 		labelsFlag:                      "foo=bar",
 		planIdFlag:                      testPlanId,
+		predefinedNetworkPrefixFlag:     testPredefinedNetworkPrefix,
+		routingTableIdFlag:              testRoutingTableId,
 		routingTypeFlag.Name():          string(testRoutingType),
 	}
 	for _, mod := range mods {
@@ -72,6 +76,10 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 		},
 		Labels: &map[string]string{
 			"foo": "bar",
+		},
+		NetworkConfig: &vpn.NetworkConfig{
+			PredefinedNetworkPrefix: new(testPredefinedNetworkPrefix),
+			RoutingTableId:          new(testRoutingTableId),
 		},
 		PlanId:      testPlanId,
 		RoutingType: testRoutingType,
@@ -110,6 +118,10 @@ func fixturePayload(mods ...func(request *vpn.CreateGatewayPayload)) vpn.CreateG
 		Labels: &map[string]string{
 			"foo": "bar",
 		},
+		NetworkConfig: &vpn.NetworkConfig{
+			PredefinedNetworkPrefix: new(testPredefinedNetworkPrefix),
+			RoutingTableId:          new(testRoutingTableId),
+		},
 		PlanId:      testPlanId,
 		RoutingType: testRoutingType,
 	}
@@ -140,12 +152,49 @@ func TestParseInput(t *testing.T) {
 				delete(flagValues, labelsFlag)
 				delete(flagValues, bgpLocalAsnFlag)
 				delete(flagValues, bgpOverrideAdvertisedRoutesFlag)
+				delete(flagValues, predefinedNetworkPrefixFlag)
+				delete(flagValues, routingTableIdFlag)
 			}),
 			isValid: true,
 			expectedModel: fixtureInputModel(func(model *inputModel) {
 				model.Labels = nil
 				model.Bgp = nil
+				model.NetworkConfig = nil
 			}),
+		},
+		{
+			description: "predefined network prefix only",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				delete(flagValues, routingTableIdFlag)
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.NetworkConfig.RoutingTableId = nil
+			}),
+		},
+		{
+			description: "routing table id only",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				delete(flagValues, predefinedNetworkPrefixFlag)
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.NetworkConfig.PredefinedNetworkPrefix = nil
+			}),
+		},
+		{
+			description: "invalid predefined network prefix",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[predefinedNetworkPrefixFlag] = "not-a-cidr"
+			}),
+			isValid: false,
+		},
+		{
+			description: "invalid routing table id",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[routingTableIdFlag] = "not-a-uuid"
+			}),
+			isValid: false,
 		},
 		{
 			description: "multiple labels",

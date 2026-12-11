@@ -30,6 +30,8 @@ const (
 	displayNameFlag                 = "display-name"
 	labelsFlag                      = "labels"
 	planIdFlag                      = "plan-id"
+	predefinedNetworkPrefixFlag     = "predefined-network-prefix"
+	routingTableIdFlag              = "routing-table-id"
 )
 
 var (
@@ -46,6 +48,7 @@ type inputModel struct {
 	Bgp              *vpn.BGPGatewayConfig
 	DisplayName      string
 	Labels           *map[string]string
+	NetworkConfig    *vpn.NetworkConfig
 	PlanId           string
 	RoutingType      vpn.RoutingType
 }
@@ -67,7 +70,11 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			),
 			examples.NewExample(
 				`Create a vpn gateway with BGP enabled and two override advertised routes`,
-				"$ stackit beta vpn gateway create --display-name xxx --plan-id p500 --routing-type POLICY_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1 --bgp-local-asn 64512 --bgp-override-advertised-routes 10.10.10.0/24,10.20.20.0/24",
+				"$ stackit beta vpn gateway create --display-name xxx --plan-id p500 --routing-type BGP_ROUTE_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1 --bgp-local-asn 64512 --bgp-override-advertised-routes 10.10.10.0/24,10.20.20.0/24",
+			),
+			examples.NewExample(
+				`Create a vpn gateway with custom network configuration`,
+				"$ stackit beta vpn gateway create --display-name xxx --plan-id p500 --routing-type POLICY_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1 --predefined-network-prefix 10.0.0.0/28 --routing-table-id yyy",
 			),
 		),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -136,6 +143,8 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().String(displayNameFlag, "", "Gateway display name")
 	cmd.Flags().StringToString(labelsFlag, nil, "Labels in key=value format, separated by commas")
 	cmd.Flags().String(planIdFlag, "", "Plan ID")
+	cmd.Flags().Var(flags.CIDRFlag(), predefinedNetworkPrefixFlag, "IPv4 network prefix (CIDR) allocated for the VPN gateway (prefix length /28 or larger)")
+	cmd.Flags().Var(flags.UUIDFlag(), routingTableIdFlag, "Custom routing table ID for the VPN gateway")
 	routingTypeFlag.Register(cmd.Flags())
 
 	err := flags.MarkFlagsRequired(cmd, availabilityZoneTunnel1Flag, availabilityZoneTunnel2Flag, displayNameFlag, planIdFlag, routingTypeFlag.Name())
@@ -176,17 +185,29 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 		}
 	}
 
+	predefinedNetworkPrefix := flags.FlagToStringPointer(p, cmd, predefinedNetworkPrefixFlag)
+	routingTableId := flags.FlagToStringPointer(p, cmd, routingTableIdFlag)
+
+	var networkConfig *vpn.NetworkConfig
+	if predefinedNetworkPrefix != nil || routingTableId != nil {
+		networkConfig = &vpn.NetworkConfig{
+			PredefinedNetworkPrefix: predefinedNetworkPrefix,
+			RoutingTableId:          routingTableId,
+		}
+	}
+
 	model := inputModel{
 		GlobalFlagModel: globalFlags,
 		AvailabilityZone: vpn.CreateGatewayPayloadAvailabilityZones{
 			Tunnel1: flags.FlagToStringValue(p, cmd, availabilityZoneTunnel1Flag),
 			Tunnel2: flags.FlagToStringValue(p, cmd, availabilityZoneTunnel2Flag),
 		},
-		Bgp:         bgp,
-		DisplayName: flags.FlagToStringValue(p, cmd, displayNameFlag),
-		Labels:      flags.FlagToStringToStringPointer(p, cmd, labelsFlag),
-		PlanId:      flags.FlagToStringValue(p, cmd, planIdFlag),
-		RoutingType: vpn.RoutingType(routingTypeFlag.Get()),
+		Bgp:           bgp,
+		DisplayName:   flags.FlagToStringValue(p, cmd, displayNameFlag),
+		Labels:        flags.FlagToStringToStringPointer(p, cmd, labelsFlag),
+		NetworkConfig: networkConfig,
+		PlanId:        flags.FlagToStringValue(p, cmd, planIdFlag),
+		RoutingType:   vpn.RoutingType(routingTypeFlag.Get()),
 	}
 
 	p.DebugInputModel(model)
@@ -202,6 +223,7 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *vpn.APIClie
 			Bgp:               model.Bgp,
 			DisplayName:       model.DisplayName,
 			Labels:            model.Labels,
+			NetworkConfig:     model.NetworkConfig,
 			PlanId:            model.PlanId,
 			RoutingType:       model.RoutingType,
 		},
