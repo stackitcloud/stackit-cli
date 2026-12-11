@@ -19,16 +19,17 @@ require (
 	github.com/stackitcloud/stackit-sdk-go/services/alb v0.20.3
 	github.com/stackitcloud/stackit-sdk-go/services/albwaf v0.13.8
 	github.com/stackitcloud/stackit-sdk-go/services/authorization v0.16.3
-	github.com/stackitcloud/stackit-sdk-go/services/automation v0.3.2
+	github.com/stackitcloud/stackit-sdk-go/services/automation v0.4.0
 	github.com/stackitcloud/stackit-sdk-go/services/cdn v1.23.2
 	github.com/stackitcloud/stackit-sdk-go/services/dns v0.26.3
 	github.com/stackitcloud/stackit-sdk-go/services/edge v0.14.3
 	github.com/stackitcloud/stackit-sdk-go/services/git v0.16.3
-	github.com/stackitcloud/stackit-sdk-go/services/iaas v1.16.3
+	github.com/stackitcloud/stackit-sdk-go/services/iaas v1.16.4
 	github.com/stackitcloud/stackit-sdk-go/services/intake v0.12.3
 	github.com/stackitcloud/stackit-sdk-go/services/logs v0.13.3
 	github.com/stackitcloud/stackit-sdk-go/services/modelexperiments v0.3.4
 	github.com/stackitcloud/stackit-sdk-go/services/mongodbflex v1.14.3
+	github.com/stackitcloud/stackit-sdk-go/services/mongodbflex v1.15.0
 	github.com/stackitcloud/stackit-sdk-go/services/opensearch v1.5.2
 	github.com/stackitcloud/stackit-sdk-go/services/postgresflex v1.16.3
 	github.com/stackitcloud/stackit-sdk-go/services/registry v0.3.3
@@ -275,7 +276,7 @@ require (
 	github.com/stackitcloud/stackit-sdk-go/services/loadbalancer v1.17.3
 	github.com/stackitcloud/stackit-sdk-go/services/logme v1.6.2
 	github.com/stackitcloud/stackit-sdk-go/services/mariadb v1.4.2
-	github.com/stackitcloud/stackit-sdk-go/services/objectstorage v1.14.2
+	github.com/stackitcloud/stackit-sdk-go/services/objectstorage v1.15.0
 	github.com/stackitcloud/stackit-sdk-go/services/observability v0.26.3
 	github.com/stackitcloud/stackit-sdk-go/services/rabbitmq v1.5.2
 	github.com/stackitcloud/stackit-sdk-go/services/redis v1.6.2

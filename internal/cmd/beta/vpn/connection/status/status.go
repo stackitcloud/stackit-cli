@@ -36,7 +36,7 @@ func NewCmd(p *types.CmdParams) *cobra.Command {
 		Use:   fmt.Sprintf("status %s", connectionIdArg),
 		Short: "Shows the status of a VPN connection",
 		Long:  "Shows the status of a VPN connection.",
-		Args:  args.SingleArg(connectionIdArg, nil),
+		Args:  args.SingleArg(connectionIdArg, utils.ValidateUUID),
 		Example: examples.Build(
 			examples.NewExample(
 				`Show status of a VPN connection`,

@@ -27,9 +27,11 @@ const (
 	availabilityZoneTunnel2Flag     = "availability-zone-tunnel-2"
 	bgpLocalAsnFlag                 = "bgp-local-asn"
 	bgpOverrideAdvertisedRoutesFlag = "bgp-override-advertised-routes"
-	nameFlag                        = "name"
+	displayNameFlag                 = "display-name"
 	labelsFlag                      = "labels"
 	planIdFlag                      = "plan-id"
+	predefinedNetworkPrefixFlag     = "predefined-network-prefix"
+	routingTableIdFlag              = "routing-table-id"
 )
 
 var (
@@ -44,8 +46,9 @@ type inputModel struct {
 	*globalflags.GlobalFlagModel
 	AvailabilityZone vpn.CreateGatewayPayloadAvailabilityZones
 	Bgp              *vpn.BGPGatewayConfig
-	Name             string
+	DisplayName      string
 	Labels           *map[string]string
+	NetworkConfig    *vpn.NetworkConfig
 	PlanId           string
 	RoutingType      vpn.RoutingType
 }
@@ -59,15 +62,19 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 		Example: examples.Build(
 			examples.NewExample(
 				`Create a vpn gateway with name "xxx", plan "p500", policy based routing and both tunnels in availability-zone eu01-1`,
-				"$ stackit beta vpn gateway create --name xxx --plan-id p500 --routing-type POLICY_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1",
+				"$ stackit beta vpn gateway create --display-name xxx --plan-id p500 --routing-type POLICY_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1",
 			),
 			examples.NewExample(
 				`Create a vpn gateway with the labels foo=bar and x=y`,
-				"$ stackit beta vpn gateway create --name xxx --plan-id p500 --routing-type POLICY_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1 --label foo=bar,x=y",
+				"$ stackit beta vpn gateway create --display-name xxx --plan-id p500 --routing-type POLICY_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1 --labels foo=bar,x=y",
 			),
 			examples.NewExample(
-				`Create a vpn gateway with bgp enabled, yyy as local asn and [aaa, bbb] as override advertised routes`,
-				"$ stackit beta vpn gateway create --name xxx --plan-id p500 --routing-type POLICY_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1 --bgp-local-asn yyy --bgp-override-advertised-routes aaa,bbb",
+				`Create a vpn gateway with BGP enabled and two override advertised routes`,
+				"$ stackit beta vpn gateway create --display-name xxx --plan-id p500 --routing-type BGP_ROUTE_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1 --bgp-local-asn 64512 --bgp-override-advertised-routes 10.10.10.0/24,10.20.20.0/24",
+			),
+			examples.NewExample(
+				`Create a vpn gateway with custom network configuration`,
+				"$ stackit beta vpn gateway create --display-name xxx --plan-id p500 --routing-type POLICY_BASED --availability-zone-tunnel-1 eu01-1 --availability-zone-tunnel-2 eu01-1 --predefined-network-prefix 10.0.0.0/28 --routing-table-id yyy",
 			),
 		),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -132,13 +139,15 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().String(availabilityZoneTunnel1Flag, "", "Availability Zone of Tunnel 1")
 	cmd.Flags().String(availabilityZoneTunnel2Flag, "", "Availability Zone of Tunnel 2")
 	cmd.Flags().Int64(bgpLocalAsnFlag, 0, "ASN for private use (reserved by IANA), both 16Bit and 32Bit ranges are valid (RFC 6996)")
-	cmd.Flags().StringArray(bgpOverrideAdvertisedRoutesFlag, nil, "A list of IPv4 Prefixes to advertise via BGP")
-	cmd.Flags().String(nameFlag, "", "Gateway name")
+	cmd.Flags().StringSlice(bgpOverrideAdvertisedRoutesFlag, nil, "A list of IPv4 Prefixes to advertise via BGP")
+	cmd.Flags().String(displayNameFlag, "", "Gateway display name")
 	cmd.Flags().StringToString(labelsFlag, nil, "Labels in key=value format, separated by commas")
 	cmd.Flags().String(planIdFlag, "", "Plan ID")
+	cmd.Flags().Var(flags.CIDRFlag(), predefinedNetworkPrefixFlag, "IPv4 network prefix (CIDR) allocated for the VPN gateway (prefix length /28 or larger)")
+	cmd.Flags().Var(flags.UUIDFlag(), routingTableIdFlag, "Custom routing table ID for the VPN gateway")
 	routingTypeFlag.Register(cmd.Flags())
 
-	err := flags.MarkFlagsRequired(cmd, availabilityZoneTunnel1Flag, availabilityZoneTunnel2Flag, nameFlag, planIdFlag, routingTypeFlag.Name())
+	err := flags.MarkFlagsRequired(cmd, availabilityZoneTunnel1Flag, availabilityZoneTunnel2Flag, displayNameFlag, planIdFlag, routingTypeFlag.Name())
 	cobra.CheckErr(err)
 }
 
@@ -158,7 +167,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 		}
 	}
 
-	bgpOverrideAdvertisedRoutes := flags.FlagToStringArrayValue(p, cmd, bgpOverrideAdvertisedRoutesFlag)
+	bgpOverrideAdvertisedRoutes := flags.FlagToStringSliceValue(p, cmd, bgpOverrideAdvertisedRoutesFlag)
 	if bgpOverrideAdvertisedRoutes != nil {
 		if bgpLocalAsn == nil {
 			return nil, &errors.DependingFlagIsMissing{
@@ -172,7 +181,18 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 	if bgpLocalAsn != nil || bgpOverrideAdvertisedRoutes != nil {
 		bgp = &vpn.BGPGatewayConfig{
 			LocalAsn:                 *bgpLocalAsn,
-			OverrideAdvertisedRoutes: flags.FlagToStringArrayValue(p, cmd, bgpOverrideAdvertisedRoutesFlag),
+			OverrideAdvertisedRoutes: bgpOverrideAdvertisedRoutes,
+		}
+	}
+
+	predefinedNetworkPrefix := flags.FlagToStringPointer(p, cmd, predefinedNetworkPrefixFlag)
+	routingTableId := flags.FlagToStringPointer(p, cmd, routingTableIdFlag)
+
+	var networkConfig *vpn.NetworkConfig
+	if predefinedNetworkPrefix != nil || routingTableId != nil {
+		networkConfig = &vpn.NetworkConfig{
+			PredefinedNetworkPrefix: predefinedNetworkPrefix,
+			RoutingTableId:          routingTableId,
 		}
 	}
 
@@ -182,11 +202,12 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 			Tunnel1: flags.FlagToStringValue(p, cmd, availabilityZoneTunnel1Flag),
 			Tunnel2: flags.FlagToStringValue(p, cmd, availabilityZoneTunnel2Flag),
 		},
-		Bgp:         bgp,
-		Name:        flags.FlagToStringValue(p, cmd, nameFlag),
-		Labels:      flags.FlagToStringToStringPointer(p, cmd, labelsFlag),
-		PlanId:      flags.FlagToStringValue(p, cmd, planIdFlag),
-		RoutingType: vpn.RoutingType(routingTypeFlag.Get()),
+		Bgp:           bgp,
+		DisplayName:   flags.FlagToStringValue(p, cmd, displayNameFlag),
+		Labels:        flags.FlagToStringToStringPointer(p, cmd, labelsFlag),
+		NetworkConfig: networkConfig,
+		PlanId:        flags.FlagToStringValue(p, cmd, planIdFlag),
+		RoutingType:   vpn.RoutingType(routingTypeFlag.Get()),
 	}
 
 	p.DebugInputModel(model)
@@ -200,8 +221,9 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *vpn.APIClie
 		vpn.CreateGatewayPayload{
 			AvailabilityZones: model.AvailabilityZone,
 			Bgp:               model.Bgp,
-			DisplayName:       model.Name,
+			DisplayName:       model.DisplayName,
 			Labels:            model.Labels,
+			NetworkConfig:     model.NetworkConfig,
 			PlanId:            model.PlanId,
 			RoutingType:       model.RoutingType,
 		},

@@ -126,7 +126,7 @@ func fixtureStandardInputModel(mods ...func(model *inputModel)) *inputModel {
 		ACL:            new([]string{"0.0.0.0/0"}),
 		BackupSchedule: new("0 0 * * *"),
 		StorageClass:   new("class"),
-		StorageSize:    new(int32(10)),
+		StorageSize:    new(int64(10)),
 		Version:        new("5.0"),
 		Type:           new("Single"),
 	}
@@ -440,7 +440,7 @@ func TestBuildRequest(t *testing.T) {
 			description: "update storage class and size",
 			model: fixtureRequiredInputModel(func(model *inputModel) {
 				model.StorageClass = new("class")
-				model.StorageSize = new(int32(10))
+				model.StorageSize = new(int64(10))
 			}),
 			isValid: true,
 			mockClientSettings: mockClientSettings{
@@ -456,7 +456,7 @@ func TestBuildRequest(t *testing.T) {
 				PartialUpdateInstancePayload(mongodbflex.PartialUpdateInstancePayload{
 					Storage: &mongodbflex.StorageUpdate{
 						Class: new("class"),
-						Size:  new(int32(10)),
+						Size:  new(int64(10)),
 					},
 				}),
 		},
