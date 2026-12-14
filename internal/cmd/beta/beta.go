@@ -11,6 +11,7 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/cmd/beta/edge"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/beta/intake"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/beta/scf"
+	"github.com/stackitcloud/stackit-cli/internal/cmd/beta/telemetrylink"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/beta/telemetryrouter"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/beta/volume"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/beta/vpn"
@@ -53,5 +54,6 @@ func addSubcommands(cmd *cobra.Command, params *types.CmdParams) {
 	cmd.AddCommand(scf.NewCmd(params))
 	cmd.AddCommand(cdn.NewCmd(params))
 	cmd.AddCommand(vpn.NewCmd(params))
+	cmd.AddCommand(telemetrylink.NewCmd(params))
 	cmd.AddCommand(telemetryrouter.NewCmd(params))
 }
