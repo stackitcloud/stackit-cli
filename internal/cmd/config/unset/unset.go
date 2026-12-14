@@ -63,6 +63,7 @@ const (
 	cdnCustomEndpointFlag               = "cdn-custom-endpoint"
 	vpnCustomEndpointFlag               = "vpn-custom-endpoint"
 	containerRegistryCustomEndpointFlag = "container-registry-custom-endpoint"
+	telemetryLinkCustomEndpointFlag     = "telemetrylink-custom-endpoint"
 )
 
 var (
@@ -119,6 +120,7 @@ type inputModel struct {
 	CDNCustomEndpoint               bool
 	VpnCustomEndpoint               bool
 	ContainerRegistryCustomEndpoint bool
+	TelemetryLinkCustomEndpoint     bool
 }
 
 func NewCmd(params *types.CmdParams) *cobra.Command {
@@ -321,6 +323,10 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 				viper.Set(config.VPNCustomEndpointKey, "")
 			}
 
+			if model.TelemetryLinkCustomEndpoint {
+				viper.Set(config.TelemetryLinkCustomEndpointKey, "")
+			}
+
 			if model.ContainerRegistryCustomEndpoint {
 				viper.Set(config.ContainerRegistryCustomEndpointKey, "")
 			}
@@ -387,6 +393,7 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().Bool(cdnCustomEndpointFlag, false, "Custom CDN endpoint URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(vpnCustomEndpointFlag, false, "VPN API base URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(containerRegistryCustomEndpointFlag, false, "Container Registry API base URL. If unset, uses the default base URL")
+	cmd.Flags().Bool(telemetryLinkCustomEndpointFlag, false, "TelemetryLink API base URL. If unset, uses the default base URL")
 }
 
 func parseInput(p *print.Printer, cmd *cobra.Command) *inputModel {
@@ -439,6 +446,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command) *inputModel {
 		CDNCustomEndpoint:               flags.FlagToBoolValue(p, cmd, cdnCustomEndpointFlag),
 		VpnCustomEndpoint:               flags.FlagToBoolValue(p, cmd, vpnCustomEndpointFlag),
 		ContainerRegistryCustomEndpoint: flags.FlagToBoolValue(p, cmd, containerRegistryCustomEndpointFlag),
+		TelemetryLinkCustomEndpoint:     flags.FlagToBoolValue(p, cmd, telemetryLinkCustomEndpointFlag),
 	}
 
 	p.DebugInputModel(model)

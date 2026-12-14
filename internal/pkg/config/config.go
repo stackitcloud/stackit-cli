@@ -63,6 +63,7 @@ const (
 	ValkeyCustomEndpointKey            = "valkey_custom_endpoint"
 	ContainerRegistryCustomEndpointKey = "container_registry_custom_endpoint"
 	VPNCustomEndpointKey               = "vpn_custom_endpoint"
+	TelemetryLinkCustomEndpointKey     = "telemetrylink_custom_endpoint"
 
 	ProjectNameKey     = "project_name"
 	DefaultProfileName = "default"
@@ -138,6 +139,7 @@ var ConfigKeys = []string{
 	ValkeyCustomEndpointKey,
 	ContainerRegistryCustomEndpointKey,
 	VPNCustomEndpointKey,
+	TelemetryLinkCustomEndpointKey,
 }
 
 var defaultConfigFolderPath string
@@ -244,6 +246,7 @@ func setConfigDefaults() {
 	viper.SetDefault(ValkeyCustomEndpointKey, "")
 	viper.SetDefault(ContainerRegistryCustomEndpointKey, "")
 	viper.SetDefault(VPNCustomEndpointKey, "")
+	viper.SetDefault(TelemetryLinkCustomEndpointKey, "")
 }
 
 func getConfigFilePath(configFolder string) string {

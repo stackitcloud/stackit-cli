@@ -41,6 +41,7 @@ require (
 	github.com/stackitcloud/stackit-sdk-go/services/serviceenablement v1.8.3
 	github.com/stackitcloud/stackit-sdk-go/services/ske v1.23.3
 	github.com/stackitcloud/stackit-sdk-go/services/sqlserverflex v1.20.3
+	github.com/stackitcloud/stackit-sdk-go/services/telemetrylink v0.7.3
 	github.com/stackitcloud/stackit-sdk-go/services/telemetryrouter v0.7.3
 	github.com/stackitcloud/stackit-sdk-go/services/valkey v0.4.2
 	github.com/stackitcloud/stackit-sdk-go/services/vpn v0.16.3
