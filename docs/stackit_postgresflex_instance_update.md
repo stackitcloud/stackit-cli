@@ -28,7 +28,7 @@ stackit postgresflex instance update INSTANCE_ID [flags]
       --flavor-id string         ID of the flavor
   -h, --help[=true|false]        Help for "stackit postgresflex instance update"
   -n, --name string              Instance name
-      --retention-days string    The days for how long the backup files should be stored before cleaned up (32 to 90).
+      --retention-days int32     The days for how long the backup files should be stored before cleaned up (32 to 90).
       --storage-size int         Storage size (in GB)
       --version string           Version
 ```
