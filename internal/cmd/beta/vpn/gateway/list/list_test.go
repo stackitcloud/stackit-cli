@@ -118,6 +118,26 @@ func TestParseInput(t *testing.T) {
 			}),
 			isValid: false,
 		},
+		{
+			description: "with label selector",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[labelSelectorFlag] = "env=prod,team=net"
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.LabelSelector = &map[string]string{
+					"env":  "prod",
+					"team": "net",
+				}
+			}),
+		},
+		{
+			description: "invalid label selector",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[labelSelectorFlag] = "invalid"
+			}),
+			isValid: false,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
@@ -136,6 +156,21 @@ func TestBuildRequest(t *testing.T) {
 			description:     "base",
 			model:           fixtureInputModel(),
 			expectedRequest: fixtureRequest(),
+		},
+		{
+			description: "with label selector",
+			model: fixtureInputModel(func(model *inputModel) {
+				model.LabelSelector = &map[string]string{
+					"env":  "prod",
+					"team": "net",
+				}
+			}),
+			expectedRequest: fixtureRequest(func(request *vpn.ApiListGatewaysRequest) {
+				*request = request.LabelSelector(map[string]string{
+					"env":  "prod",
+					"team": "net",
+				})
+			}),
 		},
 	}
 	for _, tt := range tests {
