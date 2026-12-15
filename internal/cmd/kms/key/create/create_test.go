@@ -194,9 +194,10 @@ func TestParseInput(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
+			params := testparams.NewTestParamsWithViper()
 			cmd := &cobra.Command{}
 
-			err := globalflags.Configure(cmd.Flags())
+			err := globalflags.ConfigureWithViper(cmd.Flags(), params.Viper)
 			if err != nil {
 				t.Fatalf("configure global flags: %v", err)
 			}
@@ -223,9 +224,7 @@ func TestParseInput(t *testing.T) {
 				t.Fatalf("error validating flags: %v", err)
 			}
 
-			params := testparams.NewTestParams()
-
-			model, err := parseInput(params.Printer, cmd)
+			model, err := parseInput(params.CmdParams, cmd)
 			if err != nil {
 				if !tt.isValid {
 					return
