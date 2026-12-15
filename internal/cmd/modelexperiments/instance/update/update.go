@@ -184,12 +184,13 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *modelexperi
 }
 
 func outputResult(p *print.Printer, model *inputModel, resp *modelexperiments.PartialUpdateInstanceResponse) error {
-	if resp == nil {
-		return fmt.Errorf("response instance is nil")
-	}
-
 	return p.OutputResult(model.OutputFormat, resp, func() error {
+		if resp == nil {
+			return fmt.Errorf("response instance is nil")
+		}
+
 		p.Outputf("Updated AI Model Experiments instance. Instance ID: %s\n", resp.Instance.Id)
+
 		return nil
 	})
 }

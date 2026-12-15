@@ -169,12 +169,13 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *modelexperi
 }
 
 func outputResult(p *print.Printer, model *inputModel, resp *modelexperiments.PartialUpdateInstanceTokenResponse) error {
-	if resp == nil {
-		return fmt.Errorf("response token is nil")
-	}
-
 	return p.OutputResult(model.OutputFormat, resp, func() error {
+		if resp == nil {
+			return fmt.Errorf("response token is nil")
+		}
+
 		p.Outputf("Updated instance token %q (ID: %s)\n", resp.Token.Name, resp.Token.Id)
+
 		return nil
 	})
 }

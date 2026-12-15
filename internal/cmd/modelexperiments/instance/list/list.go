@@ -134,11 +134,11 @@ func applyLimit(resp *modelexperiments.ListInstancesResponse, limit *int64) {
 }
 
 func outputResult(p *print.Printer, model *inputModel, projectLabel string, resp *modelexperiments.ListInstancesResponse) error {
-	if resp == nil {
-		return fmt.Errorf("response is nil")
-	}
-
 	return p.OutputResult(model.OutputFormat, resp, func() error {
+		if resp == nil {
+			return fmt.Errorf("response is nil")
+		}
+
 		if len(resp.Instances) == 0 {
 			p.Outputf("No instances found for project %q\n", projectLabel)
 			return nil

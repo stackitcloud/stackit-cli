@@ -17,7 +17,7 @@ stackit model-experiments token create [flags]
   $ stackit model-experiments token create --instance-id xxx --name my-token
 
   Create an auth token with a description, labels, and time to live
-  $ stackit model-experiments token create --instance-id xxx --name my-token --description "service token" --labels env=prod,team=ml --ttl-duration 30d
+  $ stackit model-experiments token create --instance-id xxx --name my-token --description "service token" --labels env=prod,team=ml --ttl-duration 5h30m40s
 ```
 
 ### Options
@@ -28,7 +28,7 @@ stackit model-experiments token create [flags]
       --instance-id string      ID of the instance
       --labels stringToString   Labels are comma-separated key-value string pairs, e.g. "--labels env=prod,team=ml" (default [])
       --name string             Token name
-      --ttl-duration string     Maximum allowed duration is 6 months. If not set, defaults to 6 months. Format example: "720h" or "30d"
+      --ttl-duration string     Maximum allowed duration is 6 months. If not set, defaults to 6 months. Format example: "4320h" or "5h30m40s"
 ```
 
 ### Options inherited from parent commands

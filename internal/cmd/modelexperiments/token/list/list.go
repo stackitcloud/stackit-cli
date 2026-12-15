@@ -145,11 +145,11 @@ func applyLimit(resp *modelexperiments.ListInstanceTokensResponse, limit *int64)
 }
 
 func outputResult(p *print.Printer, model *inputModel, projectLabel, instanceLabel string, resp *modelexperiments.ListInstanceTokensResponse) error {
-	if resp == nil {
-		return fmt.Errorf("response is nil")
-	}
-
 	return p.OutputResult(model.OutputFormat, resp, func() error {
+		if resp == nil {
+			return fmt.Errorf("response is nil")
+		}
+
 		if len(resp.Tokens) == 0 {
 			p.Outputf("No tokens found for instance %q in project %q\n", instanceLabel, projectLabel)
 			return nil

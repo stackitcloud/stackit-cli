@@ -52,7 +52,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			),
 			examples.NewExample(
 				"Create an auth token with a description, labels, and time to live",
-				`$ stackit model-experiments token create --instance-id xxx --name my-token --description "service token" --labels env=prod,team=ml --ttl-duration 30d`,
+				`$ stackit model-experiments token create --instance-id xxx --name my-token --description "service token" --labels env=prod,team=ml --ttl-duration 5h30m40s`,
 			),
 		),
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -121,7 +121,7 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().String(nameFlag, "", "Token name")
 	cmd.Flags().String(descriptionFlag, "", "Token description")
 	cmd.Flags().StringToString(labelsFlag, nil, `Labels are comma-separated key-value string pairs, e.g. "--labels env=prod,team=ml"`)
-	cmd.Flags().String(ttlDurationFlag, "", `Maximum allowed duration is 6 months. If not set, defaults to 6 months. Format example: "720h" or "30d"`)
+	cmd.Flags().String(ttlDurationFlag, "", `Maximum allowed duration is 6 months. If not set, defaults to 6 months. Format example: "4320h" or "5h30m40s"`)
 	err := flags.MarkFlagsRequired(cmd, instanceIDFlag, nameFlag)
 	cobra.CheckErr(err)
 }

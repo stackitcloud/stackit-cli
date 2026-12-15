@@ -93,11 +93,11 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *modelexperi
 }
 
 func outputResult(p *print.Printer, model *inputModel, resp *modelexperiments.GetInstanceResponse) error {
-	if resp == nil {
-		return fmt.Errorf("response instance is nil")
-	}
-
 	return p.OutputResult(model.OutputFormat, resp, func() error {
+		if resp == nil {
+			return fmt.Errorf("response instance is nil")
+		}
+
 		table := tables.NewTable()
 		table.AddRow("ID", resp.Instance.Id)
 		table.AddSeparator()
