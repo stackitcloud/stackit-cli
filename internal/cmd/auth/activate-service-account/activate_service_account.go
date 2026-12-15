@@ -4,9 +4,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/stackitcloud/stackit-cli/internal/pkg/types"
-
-	"github.com/spf13/viper"
+	"github.com/spf13/cobra"
+	sdkAuth "github.com/stackitcloud/stackit-sdk-go/core/auth"
+	sdkConfig "github.com/stackitcloud/stackit-sdk-go/core/config"
 
 	"github.com/stackitcloud/stackit-cli/internal/pkg/args"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/auth"
@@ -15,10 +15,7 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/pkg/examples"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/flags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
-
-	"github.com/spf13/cobra"
-	sdkAuth "github.com/stackitcloud/stackit-sdk-go/core/auth"
-	sdkConfig "github.com/stackitcloud/stackit-sdk-go/core/config"
+	"github.com/stackitcloud/stackit-cli/internal/pkg/types"
 )
 
 const (
@@ -77,7 +74,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 				return runOIDCMode(params, model)
 			}
 
-			tokenCustomEndpoint := viper.GetString(config.TokenCustomEndpointKey)
+			tokenCustomEndpoint := params.Viper.GetString(config.TokenCustomEndpointKey)
 			if !model.OnlyPrintAccessToken {
 				if err := storeCustomEndpoint(tokenCustomEndpoint); err != nil {
 					return err
@@ -168,7 +165,7 @@ func runOIDCMode(params *types.CmdParams, model *inputModel) error {
 		return err
 	}
 
-	tokenCustomEndpoint := viper.GetString(config.TokenCustomEndpointKey)
+	tokenCustomEndpoint := params.Viper.GetString(config.TokenCustomEndpointKey)
 
 	wifCfg := &sdkConfig.Configuration{
 		WorkloadIdentityFederation:       true,
