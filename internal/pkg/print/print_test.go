@@ -8,11 +8,11 @@ import (
 	"log/slog"
 	"sync"
 	"testing"
-
-	"github.com/spf13/viper"
 )
 
 func TestOutputf(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		description      string
 		message          string
@@ -55,18 +55,20 @@ func TestOutputf(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
+			t.Parallel()
+
 			var buf bytes.Buffer
 
-			p := &Printer{
-				StdOut:    &buf,
-				StdErr:    &buf,
-				Verbosity: tt.verbosity,
+			outputFormat := ""
+			if tt.outputFormatNone {
+				outputFormat = NoneOutputFormat
 			}
 
-			viper.Reset()
-
-			if tt.outputFormatNone {
-				viper.Set(outputFormatKey, NoneOutputFormat)
+			p := &Printer{
+				StdOut:       &buf,
+				StdErr:       &buf,
+				Verbosity:    tt.verbosity,
+				OutputFormat: outputFormat,
 			}
 
 			if len(tt.args) == 0 {
@@ -92,6 +94,8 @@ func TestOutputf(t *testing.T) {
 }
 
 func TestOutputln(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		description      string
 		message          string
@@ -127,18 +131,20 @@ func TestOutputln(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
+			t.Parallel()
+
 			var buf bytes.Buffer
 
-			p := &Printer{
-				StdOut:    &buf,
-				StdErr:    &buf,
-				Verbosity: tt.verbosity,
+			outputFormat := ""
+			if tt.outputFormatNone {
+				outputFormat = NoneOutputFormat
 			}
 
-			viper.Reset()
-
-			if tt.outputFormatNone {
-				viper.Set(outputFormatKey, NoneOutputFormat)
+			p := &Printer{
+				StdOut:       &buf,
+				StdErr:       &buf,
+				Verbosity:    tt.verbosity,
+				OutputFormat: outputFormat,
 			}
 
 			p.Outputln(tt.message)
@@ -157,6 +163,8 @@ func TestOutputln(t *testing.T) {
 }
 
 func TestNoticef(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		description      string
 		message          string
@@ -211,18 +219,20 @@ func TestNoticef(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
+			t.Parallel()
+
 			var stdout, stderr bytes.Buffer
 
-			p := &Printer{
-				StdOut:    &stdout,
-				StdErr:    &stderr,
-				Verbosity: tt.verbosity,
+			outputFormat := ""
+			if tt.outputFormatNone {
+				outputFormat = NoneOutputFormat
 			}
 
-			viper.Reset()
-
-			if tt.outputFormatNone {
-				viper.Set(outputFormatKey, NoneOutputFormat)
+			p := &Printer{
+				StdOut:       &stdout,
+				StdErr:       &stderr,
+				Verbosity:    tt.verbosity,
+				OutputFormat: outputFormat,
 			}
 
 			p.Noticef(tt.message, tt.args...)
@@ -239,6 +249,8 @@ func TestNoticef(t *testing.T) {
 }
 
 func TestNoticeln(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		description      string
 		message          string
@@ -283,18 +295,20 @@ func TestNoticeln(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
+			t.Parallel()
+
 			var stdout, stderr bytes.Buffer
 
-			p := &Printer{
-				StdOut:    &stdout,
-				StdErr:    &stderr,
-				Verbosity: tt.verbosity,
+			outputFormat := ""
+			if tt.outputFormatNone {
+				outputFormat = NoneOutputFormat
 			}
 
-			viper.Reset()
-
-			if tt.outputFormatNone {
-				viper.Set(outputFormatKey, NoneOutputFormat)
+			p := &Printer{
+				StdOut:       &stdout,
+				StdErr:       &stderr,
+				Verbosity:    tt.verbosity,
+				OutputFormat: outputFormat,
 			}
 
 			p.Noticeln(tt.message)
@@ -312,6 +326,8 @@ func TestNoticeln(t *testing.T) {
 }
 
 func TestPagerDisplay(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		description      string
 		content          string
@@ -347,18 +363,20 @@ func TestPagerDisplay(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
+			t.Parallel()
+
 			var buf bytes.Buffer
 
-			p := &Printer{
-				StdOut:    &buf,
-				StdErr:    &buf,
-				Verbosity: tt.verbosity,
+			outputFormat := ""
+			if tt.outputFormatNone {
+				outputFormat = NoneOutputFormat
 			}
 
-			viper.Reset()
-
-			if tt.outputFormatNone {
-				viper.Set(outputFormatKey, NoneOutputFormat)
+			p := &Printer{
+				StdOut:       &buf,
+				StdErr:       &buf,
+				Verbosity:    tt.verbosity,
+				OutputFormat: outputFormat,
 			}
 
 			err := p.PagerDisplay(tt.content)
