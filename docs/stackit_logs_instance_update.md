@@ -21,16 +21,20 @@ stackit logs instance update INSTANCE_ID [flags]
 
   Update the ACL of the Logs instance with ID "xxx"
   $ stackit logs instance update xxx --acl 1.2.3.0/24
+
+  Update the labels of the Logs instance with ID "xxx"
+  $ stackit logs instance update xxx --labels "env=prod,team=sre"
 ```
 
 ### Options
 
 ```
-      --acl strings            Access control list
-      --description string     Description
-      --display-name string    Display name
-  -h, --help[=true|false]      Help for "stackit logs instance update"
-      --retention-days int32   The days for how long the logs should be stored before being cleaned up
+      --acl strings             Access control list
+      --description string      Description
+      --display-name string     Display name
+  -h, --help[=true|false]       Help for "stackit logs instance update"
+      --labels stringToString   Labels in key=value format, separated by commas. Replaces all existing labels. Example: --labels "key1=value1,key2=value2". (default [])
+      --retention-days int32    The days for how long the logs should be stored before being cleaned up
 ```
 
 ### Options inherited from parent commands

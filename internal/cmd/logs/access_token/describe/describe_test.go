@@ -242,6 +242,16 @@ func TestOutputResult(t *testing.T) {
 			wantErr: false,
 		},
 		{
+			name: "with labels",
+			args: args{
+				accessToken: utils.Ptr(logs.AccessToken{
+					Id:     uuid.NewString(),
+					Labels: &map[string]string{"env": "prod", "team": "sre"},
+				}),
+			},
+			wantErr: false,
+		},
+		{
 			name: "set empty access token",
 			args: args{
 				accessToken: utils.Ptr(logs.AccessToken{}),

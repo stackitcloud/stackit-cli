@@ -25,6 +25,7 @@ const (
 	instanceIdFlag   = "instance-id"
 	displayNameFlag  = "display-name"
 	descriptionFlag  = "description"
+	labelsFlag       = "labels"
 	accessTokenIdArg = "ACCESS_TOKEN_ID"
 )
 
@@ -34,6 +35,7 @@ type inputModel struct {
 	AccessTokenId string
 	Description   *string
 	DisplayName   *string
+	Labels        *map[string]string
 }
 
 func NewCmd(params *types.CmdParams) *cobra.Command {
@@ -50,6 +52,10 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			examples.NewExample(
 				`Update access token with ID "xxx" with new description "Access token for Service XY"`,
 				`$ stackit logs access-token update xxx --instance-id yyy --description "Access token for Service XY"`,
+			),
+			examples.NewExample(
+				`Update the labels of the access token with ID "xxx"`,
+				`$ stackit logs access-token update xxx --instance-id yyy --labels "env=prod,team=sre"`,
 			),
 		),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -115,6 +121,7 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().Var(flags.UUIDFlag(), instanceIdFlag, "ID of the Logs instance")
 	cmd.Flags().String(displayNameFlag, "", "Display name for the access token")
 	cmd.Flags().String(descriptionFlag, "", "Description of the access token")
+	cmd.Flags().StringToString(labelsFlag, nil, `Labels in key=value format, separated by commas. Replaces all existing labels. Example: --labels "key1=value1,key2=value2".`)
 
 	err := flags.MarkFlagsRequired(cmd, instanceIdFlag)
 	cobra.CheckErr(err)
@@ -134,6 +141,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 		DisplayName:     flags.FlagToStringPointer(p, cmd, displayNameFlag),
 		InstanceId:      flags.FlagToStringValue(p, cmd, instanceIdFlag),
 		Description:     flags.FlagToStringPointer(p, cmd, descriptionFlag),
+		Labels:          flags.FlagToStringToStringPointer(p, cmd, labelsFlag),
 	}
 
 	p.DebugInputModel(model)
@@ -147,6 +155,7 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *logs.APICli
 	payload := logs.UpdateAccessTokenPayload{
 		DisplayName: model.DisplayName,
 		Description: model.Description,
+		Labels:      model.Labels,
 	}
 
 	return req.UpdateAccessTokenPayload(payload)

@@ -28,6 +28,7 @@ const (
 	retentionDaysFlag = "retention-days"
 	aclFlag           = "acl"
 	descriptionFlag   = "description"
+	labelsFlag        = "labels"
 )
 
 type inputModel struct {
@@ -37,6 +38,7 @@ type inputModel struct {
 	RetentionDays *int32
 	ACL           []string
 	Description   *string
+	Labels        *map[string]string
 }
 
 func NewCmd(params *types.CmdParams) *cobra.Command {
@@ -55,6 +57,9 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			examples.NewExample(
 				`Update the ACL of the Logs instance with ID "xxx"`,
 				"$ stackit logs instance update xxx --acl 1.2.3.0/24"),
+			examples.NewExample(
+				`Update the labels of the Logs instance with ID "xxx"`,
+				`$ stackit logs instance update xxx --labels "env=prod,team=sre"`),
 		),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := context.Background()
@@ -114,6 +119,7 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().String(descriptionFlag, "", "Description")
 	cmd.Flags().StringSlice(aclFlag, []string{}, "Access control list")
 	cmd.Flags().Int32(retentionDaysFlag, 0, "The days for how long the logs should be stored before being cleaned up")
+	cmd.Flags().StringToString(labelsFlag, nil, `Labels in key=value format, separated by commas. Replaces all existing labels. Example: --labels "key1=value1,key2=value2".`)
 }
 
 func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inputModel, error) {
@@ -128,8 +134,9 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 	retentionDays := flags.FlagToInt32Pointer(p, cmd, retentionDaysFlag)
 	acl := flags.FlagToStringSliceValue(p, cmd, aclFlag)
 	description := flags.FlagToStringPointer(p, cmd, descriptionFlag)
+	labels := flags.FlagToStringToStringPointer(p, cmd, labelsFlag)
 
-	if displayName == nil && retentionDays == nil && acl == nil && description == nil {
+	if displayName == nil && retentionDays == nil && acl == nil && description == nil && labels == nil {
 		return nil, &errors.EmptyUpdateError{}
 	}
 
@@ -140,6 +147,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 		ACL:             acl,
 		Description:     description,
 		RetentionDays:   retentionDays,
+		Labels:          labels,
 	}
 
 	p.DebugInputModel(model)
@@ -155,6 +163,7 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *logs.APICli
 		Acl:           model.ACL,
 		RetentionDays: model.RetentionDays,
 		Description:   model.Description,
+		Labels:        model.Labels,
 	})
 
 	return req
