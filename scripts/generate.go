@@ -8,11 +8,12 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/spf13/cobra/doc"
+	"github.com/spf13/viper"
+
 	"github.com/stackitcloud/stackit-cli/internal/cmd"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/types"
-
-	"github.com/spf13/cobra/doc"
 )
 
 const (
@@ -51,6 +52,7 @@ func main() {
 	params := &types.CmdParams{
 		Printer: printer,
 		Args:    os.Args,
+		Viper:   viper.New(),
 	}
 
 	err = doc.GenMarkdownTreeCustom(cmd.NewRootCmd(params), docsDir, filePrepender, linkHandler)
