@@ -16,7 +16,7 @@ require (
 	github.com/spf13/pflag v1.1.0
 	github.com/spf13/viper v1.21.0
 	github.com/stackitcloud/stackit-sdk-go/core v0.27.2
-	github.com/stackitcloud/stackit-sdk-go/services/alb v0.20.3
+	github.com/stackitcloud/stackit-sdk-go/services/alb v0.21.0
 	github.com/stackitcloud/stackit-sdk-go/services/albwaf v0.13.8
 	github.com/stackitcloud/stackit-sdk-go/services/authorization v0.16.3
 	github.com/stackitcloud/stackit-sdk-go/services/automation v0.4.0
