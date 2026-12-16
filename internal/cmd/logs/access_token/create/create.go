@@ -28,6 +28,7 @@ const (
 	lifetimeFlag    = "lifetime"
 	descriptionFlag = "description"
 	permissionsFlag = "permissions"
+	labelsFlag      = "labels"
 )
 
 type inputModel struct {
@@ -37,6 +38,7 @@ type inputModel struct {
 	DisplayName string
 	Lifetime    *int32
 	Permissions []string
+	Labels      *map[string]string
 }
 
 func NewCmd(params *types.CmdParams) *cobra.Command {
@@ -57,6 +59,10 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			examples.NewExample(
 				`Create a read only access token which expires in 30 days`,
 				`$ stackit logs access-token create --display-name access-token-3 --instance-id xxx --permissions read --lifetime 30`,
+			),
+			examples.NewExample(
+				`Create a read only access token with labels`,
+				`$ stackit logs access-token create --display-name access-token-4 --instance-id xxx --permissions read --labels "env=prod,team=sre"`,
 			),
 		),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -118,6 +124,7 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().String(descriptionFlag, "", "Description of the access token")
 	cmd.Flags().Int32(lifetimeFlag, 0, "Lifetime of the access token in days [1 - 180]")
 	cmd.Flags().StringSlice(permissionsFlag, []string{}, `Permissions of the access token ["read" "write"]`)
+	cmd.Flags().StringToString(labelsFlag, nil, `Labels in key=value format, separated by commas. Example: --labels "key1=value1,key2=value2".`)
 
 	err := flags.MarkFlagsRequired(cmd, instanceIdFlag, displayNameFlag, permissionsFlag)
 	cobra.CheckErr(err)
@@ -136,6 +143,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 		Description:     flags.FlagToStringPointer(p, cmd, descriptionFlag),
 		Lifetime:        flags.FlagToInt32Pointer(p, cmd, lifetimeFlag),
 		Permissions:     flags.FlagToStringSliceValue(p, cmd, permissionsFlag),
+		Labels:          flags.FlagToStringToStringPointer(p, cmd, labelsFlag),
 	}
 
 	p.DebugInputModel(model)
@@ -150,6 +158,7 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *logs.APICli
 		Description: model.Description,
 		DisplayName: model.DisplayName,
 		Lifetime:    model.Lifetime,
+		Labels:      model.Labels,
 		Permissions: utils.Map(model.Permissions, func(t string) logs.PermissionsInner {
 			return logs.PermissionsInner(t)
 		}),

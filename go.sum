@@ -389,8 +389,8 @@ github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2
 github.com/inconshreveable/mousetrap v1.1.0/go.mod h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw=
 github.com/inhies/go-bytesize v0.0.0-20220417184213-4913239db9cf h1:FtEj8sfIcaaBfAKrE1Cwb61YDtYq9JxChK1c7AKce7s=
 github.com/inhies/go-bytesize v0.0.0-20220417184213-4913239db9cf/go.mod h1:yrqSXGoD/4EKfF26AOGzscPOgTTJcyAwM2rpixWT+t4=
-github.com/jedib0t/go-pretty/v6 v6.9.4 h1:ZOYuzkFXUHHna1RROXaD8UWAxiIpgzWio3+9WjmCVtg=
-github.com/jedib0t/go-pretty/v6 v6.9.4/go.mod h1:rDsMESQ3QyK0VMr1aeq/BErQLPk0tJ+ORkcjMMpnjeg=
+github.com/jedib0t/go-pretty/v6 v6.9.5 h1:bNWoOiDlYYCDXbrYAput9I+LNFaeniOWkNK16WORz2g=
+github.com/jedib0t/go-pretty/v6 v6.9.5/go.mod h1:rDsMESQ3QyK0VMr1aeq/BErQLPk0tJ+ORkcjMMpnjeg=
 github.com/jgautheron/goconst v1.8.2 h1:y0XF7X8CikZ93fSNT6WBTb/NElBu9IjaY7CCYQrCMX4=
 github.com/jgautheron/goconst v1.8.2/go.mod h1:A0oxgBCHy55NQn6sYpO7UdnA9p+h7cPtoOZUmvNIako=
 github.com/jingyugao/rowserrcheck v1.1.1 h1:zibz55j/MJtLsjP1OF4bSdgXxwL1b+Vn7Tjzq7gFzUs=
@@ -610,8 +610,8 @@ github.com/ssgreg/nlreturn/v2 v2.2.1 h1:X4XDI7jstt3ySqGU86YGAURbxw3oTDPK9sPEi6YE
 github.com/ssgreg/nlreturn/v2 v2.2.1/go.mod h1:E/iiPB78hV7Szg2YfRgyIrk1AD6JVMTRkkxBiELzh2I=
 github.com/stackitcloud/stackit-sdk-go/core v0.27.2 h1:jfVARlOHwNVsycx8v9TAlL/+pzLwJOzV40UiE+HWHQA=
 github.com/stackitcloud/stackit-sdk-go/core v0.27.2/go.mod h1:SzK1EGzuBP/MUgUxLyR0mmqOO3h0RbDH6bst7eyqkXE=
-github.com/stackitcloud/stackit-sdk-go/services/alb v0.20.3 h1:Ijoz9vPZcDIszMxGO97zQ7YzlEsjRpE60yR2lFZCJM4=
-github.com/stackitcloud/stackit-sdk-go/services/alb v0.20.3/go.mod h1:mKDsKQbHyB90KrYROABzKMl+cVdOvTuAgLI/WXHjVUE=
+github.com/stackitcloud/stackit-sdk-go/services/alb v0.21.0 h1:0YYmt9NnH8fRRMf0NGqHJVAVplXXDy5kon4jHt6P4js=
+github.com/stackitcloud/stackit-sdk-go/services/alb v0.21.0/go.mod h1:mKDsKQbHyB90KrYROABzKMl+cVdOvTuAgLI/WXHjVUE=
 github.com/stackitcloud/stackit-sdk-go/services/albwaf v0.13.8 h1:H8qE2ixaKdWcYALjSlS+14cBec5pWRTfAmQ0Ax5hIwM=
 github.com/stackitcloud/stackit-sdk-go/services/albwaf v0.13.8/go.mod h1:TGYEnqrflcdv/Ms0UO+geCuqn2rTk3hXshwVz/L3SVA=
 github.com/stackitcloud/stackit-sdk-go/services/authorization v0.16.3 h1:bg/BhnDx9S2/kkVTPmJ25zoalMQPzUl9aUC28zPqWOg=

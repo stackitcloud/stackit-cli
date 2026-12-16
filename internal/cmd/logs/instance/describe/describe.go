@@ -115,6 +115,11 @@ func outputResult(p *print.Printer, outputFormat string, instance *logs.LogsInst
 		table.AddSeparator()
 		table.AddRow("QUERY", utils.PtrString(instance.QueryUrl))
 
+		if len(instance.GetLabels()) > 0 {
+			table.AddSeparator()
+			table.AddRow("LABELS", utils.JoinStringMap(instance.GetLabels(), ": ", "\n"))
+		}
+
 		err := table.Display(p)
 		if err != nil {
 			return fmt.Errorf("display table: %w", err)

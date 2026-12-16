@@ -30,6 +30,7 @@ const (
 	retentionDaysFlag = "retention-days"
 	aclFlag           = "acl"
 	descriptionFlag   = "description"
+	labelsFlag        = "labels"
 )
 
 type inputModel struct {
@@ -39,6 +40,7 @@ type inputModel struct {
 	RetentionDays *int32
 	ACL           []string
 	Description   *string
+	Labels        *map[string]string
 }
 
 func NewCmd(params *types.CmdParams) *cobra.Command {
@@ -57,6 +59,9 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			examples.NewExample(
 				`Create a Logs instance with name "my-instance", retention time 10 days, and restrict access to a specific range of IP addresses.`,
 				`$ stackit logs instance create --display-name "my-instance" --retention-days 10 --acl 1.2.3.0/24`),
+			examples.NewExample(
+				`Create a Logs instance with name "my-instance", retention time 10 days, and labels`,
+				`$ stackit logs instance create --display-name "my-instance" --retention-days 10 --labels "env=prod,team=sre"`),
 		),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := context.Background()
@@ -124,6 +129,7 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().String(descriptionFlag, "", "Description")
 	cmd.Flags().StringSlice(aclFlag, []string{}, "Access control list")
 	cmd.Flags().Int32(retentionDaysFlag, 0, "The days for how long the logs should be stored before being cleaned up")
+	cmd.Flags().StringToString(labelsFlag, nil, `Labels in key=value format, separated by commas. Example: --labels "key1=value1,key2=value2".`)
 
 	err := flags.MarkFlagsRequired(cmd, displayNameFlag, retentionDaysFlag)
 	cobra.CheckErr(err)
@@ -141,6 +147,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 		RetentionDays:   flags.FlagToInt32Pointer(p, cmd, retentionDaysFlag),
 		Description:     flags.FlagToStringPointer(p, cmd, descriptionFlag),
 		ACL:             flags.FlagToStringSliceValue(p, cmd, aclFlag),
+		Labels:          flags.FlagToStringToStringPointer(p, cmd, labelsFlag),
 	}
 
 	p.DebugInputModel(model)
@@ -155,6 +162,7 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient *logs.APICli
 		Description:   model.Description,
 		RetentionDays: utils.PtrValue(model.RetentionDays),
 		Acl:           model.ACL,
+		Labels:        model.Labels,
 	})
 
 	return req

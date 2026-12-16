@@ -128,6 +128,16 @@ func TestParseInput(t *testing.T) {
 			}),
 		},
 		{
+			description: "with labels",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[labelsFlag] = "env=prod,team=sre"
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.Labels = &map[string]string{"env": "prod", "team": "sre"}
+			}),
+		},
+		{
 			description: "one permission",
 			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
 				flagValues[permissionsFlag] = "read"
@@ -212,6 +222,15 @@ func TestBuildRequest(t *testing.T) {
 			description:     "base",
 			model:           fixtureInputModel(),
 			expectedRequest: fixtureRequest(),
+		},
+		{
+			description: "with labels",
+			model: fixtureInputModel(func(model *inputModel) {
+				model.Labels = &map[string]string{"env": "prod"}
+			}),
+			expectedRequest: fixtureRequest().CreateAccessTokenPayload(fixturePayload(func(payload *logs.CreateAccessTokenPayload) {
+				payload.Labels = &map[string]string{"env": "prod"}
+			})),
 		},
 	}
 	for _, tt := range tests {

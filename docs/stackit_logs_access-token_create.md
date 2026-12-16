@@ -21,17 +21,21 @@ stackit logs access-token create [flags]
 
   Create a read only access token which expires in 30 days
   $ stackit logs access-token create --display-name access-token-3 --instance-id xxx --permissions read --lifetime 30
+
+  Create a read only access token with labels
+  $ stackit logs access-token create --display-name access-token-4 --instance-id xxx --permissions read --labels "env=prod,team=sre"
 ```
 
 ### Options
 
 ```
-      --description string    Description of the access token
-      --display-name string   Display name for the access token
-  -h, --help[=true|false]     Help for "stackit logs access-token create"
-      --instance-id string    ID of the Logs instance
-      --lifetime int32        Lifetime of the access token in days [1 - 180]
-      --permissions strings   Permissions of the access token ["read" "write"]
+      --description string      Description of the access token
+      --display-name string     Display name for the access token
+  -h, --help[=true|false]       Help for "stackit logs access-token create"
+      --instance-id string      ID of the Logs instance
+      --labels stringToString   Labels in key=value format, separated by commas. Example: --labels "key1=value1,key2=value2". (default [])
+      --lifetime int32          Lifetime of the access token in days [1 - 180]
+      --permissions strings     Permissions of the access token ["read" "write"]
 ```
 
 ### Options inherited from parent commands

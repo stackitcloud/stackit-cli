@@ -131,6 +131,17 @@ func TestParseInput(t *testing.T) {
 			}),
 		},
 		{
+			description: "with labels",
+			argValues:   fixtureArgValues(),
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[labelsFlag] = "env=prod,team=sre"
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.Labels = &map[string]string{"env": "prod", "team": "sre"}
+			}),
+		},
+		{
 			description: "no values",
 			argValues:   []string{},
 			flagValues:  map[string]string{},
@@ -268,6 +279,15 @@ func TestBuildRequest(t *testing.T) {
 			description:     "base",
 			model:           fixtureInputModel(),
 			expectedRequest: fixtureRequest(),
+		},
+		{
+			description: "with labels",
+			model: fixtureInputModel(func(model *inputModel) {
+				model.Labels = &map[string]string{"env": "prod"}
+			}),
+			expectedRequest: fixtureRequest().UpdateAccessTokenPayload(fixturePayload(func(payload *logs.UpdateAccessTokenPayload) {
+				payload.Labels = &map[string]string{"env": "prod"}
+			})),
 		},
 	}
 

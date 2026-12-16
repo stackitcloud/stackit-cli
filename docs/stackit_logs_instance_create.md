@@ -21,16 +21,20 @@ stackit logs instance create [flags]
 
   Create a Logs instance with name "my-instance", retention time 10 days, and restrict access to a specific range of IP addresses.
   $ stackit logs instance create --display-name "my-instance" --retention-days 10 --acl 1.2.3.0/24
+
+  Create a Logs instance with name "my-instance", retention time 10 days, and labels
+  $ stackit logs instance create --display-name "my-instance" --retention-days 10 --labels "env=prod,team=sre"
 ```
 
 ### Options
 
 ```
-      --acl strings            Access control list
-      --description string     Description
-      --display-name string    Display name
-  -h, --help[=true|false]      Help for "stackit logs instance create"
-      --retention-days int32   The days for how long the logs should be stored before being cleaned up
+      --acl strings             Access control list
+      --description string      Description
+      --display-name string     Display name
+  -h, --help[=true|false]       Help for "stackit logs instance create"
+      --labels stringToString   Labels in key=value format, separated by commas. Example: --labels "key1=value1,key2=value2". (default [])
+      --retention-days int32    The days for how long the logs should be stored before being cleaned up
 ```
 
 ### Options inherited from parent commands
