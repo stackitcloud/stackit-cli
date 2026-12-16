@@ -2,13 +2,10 @@ package list
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
 	"fmt"
-	"net/http"
 
 	"github.com/spf13/cobra"
-	"github.com/stackitcloud/stackit-sdk-go/core/oapierror"
+	"github.com/stackitcloud/stackit-sdk-go/core/experimental/paginate"
 	identity "github.com/stackitcloud/stackit-sdk-go/services/identity/v1api"
 
 	"github.com/stackitcloud/stackit-cli/internal/pkg/args"
@@ -59,10 +56,10 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 				`$ stackit identity user list --organization-id "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" --limit 10 --output-format json`,
 			),
 		),
-		RunE: func(cmd *cobra.Command, _ []string) error {
+		RunE: func(cmd *cobra.Command, inputArgs []string) error {
 			ctx := context.Background()
 
-			model, err := parseInput(params.Printer, cmd)
+			model, err := parseInput(params.Printer, cmd, inputArgs)
 			if err != nil {
 				return err
 			}
@@ -95,11 +92,7 @@ func configureFlags(cmd *cobra.Command) {
 	cobra.CheckErr(err)
 }
 
-func parseInput(p *print.Printer, cmd *cobra.Command) (*inputModel, error) {
-	globalFlags := globalflags.Parse(p, cmd)
-
-	orgId := flags.FlagToStringValue(p, cmd, organizationIdFlag)
-
+func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, error) {
 	limit := flags.FlagToInt64Pointer(p, cmd, limitFlag)
 	if limit != nil && *limit < 1 {
 		return nil, &pkgErrors.FlagValidationError{
@@ -109,8 +102,8 @@ func parseInput(p *print.Printer, cmd *cobra.Command) (*inputModel, error) {
 	}
 
 	model := &inputModel{
-		GlobalFlagModel: globalFlags,
-		OrganizationId:  orgId,
+		GlobalFlagModel: globalflags.Parse(p, cmd),
+		OrganizationId:  flags.FlagToStringValue(p, cmd, organizationIdFlag),
 		DisplayName:     flags.FlagToStringPointer(p, cmd, displayNameFlag),
 		OrderBy:         flags.FlagToStringPointer(p, cmd, orderByFlag),
 		Limit:           limit,
@@ -121,7 +114,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command) (*inputModel, error) {
 	return model, nil
 }
 
-func buildRequest(ctx context.Context, model *inputModel, apiClient identity.DefaultAPI, pageSize int32, pageToken string) identity.ApiListUsersRequest {
+func buildRequest(ctx context.Context, model *inputModel, apiClient identity.DefaultAPI) identity.ApiListUsersRequest {
 	req := apiClient.ListUsers(ctx, model.OrganizationId)
 	if model.DisplayName != nil {
 		req = req.DisplayName(*model.DisplayName)
@@ -131,69 +124,64 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient identity.Def
 		req = req.OrderBy(*model.OrderBy)
 	}
 
-	req = req.PageSize(pageSize)
-	if pageToken != "" {
-		req = req.PageToken(pageToken)
-	}
-
 	return req
 }
 
-type listUsersFallbackResponse struct {
-	NextPageToken string          `json:"next_page_token"`
-	TotalSize     int32           `json:"total_size"`
-	Users         []identity.User `json:"users"`
+type listUsersAdapter struct {
+	request identity.ApiListUsersRequest
+}
+
+func (a *listUsersAdapter) PageSize(pageSize int32) *listUsersAdapter {
+	a.request = a.request.PageSize(pageSize)
+	return a
+}
+
+func (a *listUsersAdapter) PageToken(pageToken string) *listUsersAdapter {
+	a.request = a.request.PageToken(pageToken)
+	return a
+}
+
+func (a *listUsersAdapter) Execute() (listUsersResponse, error) {
+	resp, err := a.request.Execute()
+	if err != nil {
+		return listUsersResponse{}, err
+	}
+
+	return listUsersResponse{ListUsersResponse: resp}, nil
+}
+
+type listUsersResponse struct {
+	*identity.ListUsersResponse
+}
+
+func (r listUsersResponse) GetItems() []identity.User {
+	return r.GetUsers()
 }
 
 func fetchUsers(ctx context.Context, model *inputModel, apiClient identity.DefaultAPI) ([]identity.User, error) {
-	pageSize := defaultPageSize
-	if model.Limit != nil && *model.Limit >= 1 && *model.Limit < int64(defaultPageSize) {
-		pageSize = int32(*model.Limit)
+	adapter := &listUsersAdapter{
+		request: buildRequest(ctx, model, apiClient),
 	}
 
-	var allUsers []identity.User
+	itemsIter := paginate.Items(adapter, paginate.WithPageSize(defaultPageSize))
+	if model.Limit != nil {
+		itemsIter = paginate.Items(
+			adapter,
+			paginate.WithPageSize(defaultPageSize),
+			paginate.WithLimit(int(*model.Limit)),
+		)
+	}
 
-	var pageToken string
-
-	for {
-		req := buildRequest(ctx, model, apiClient, pageSize, pageToken)
-
-		resp, err := req.Execute()
+	var users []identity.User
+	for user, err := range itemsIter {
 		if err != nil {
-			var oapiErr *oapierror.GenericOpenAPIError
-			if !errors.As(err, &oapiErr) || oapiErr.StatusCode != http.StatusOK || len(oapiErr.Body) == 0 {
-				return nil, err
-			}
-
-			var fallback listUsersFallbackResponse
-			if unmarshalErr := json.Unmarshal(oapiErr.Body, &fallback); unmarshalErr != nil {
-				return nil, err
-			}
-
-			resp = identity.NewListUsersResponse(fallback.NextPageToken, fallback.TotalSize, fallback.Users)
+			return nil, err
 		}
 
-		if resp == nil {
-			break
-		}
-
-		users := resp.GetUsers()
-		allUsers = append(allUsers, users...)
-
-		if model.Limit != nil && int64(len(allUsers)) >= *model.Limit {
-			allUsers = allUsers[:*model.Limit]
-			break
-		}
-
-		nextToken := resp.GetNextPageToken()
-		if nextToken == "" || nextToken == pageToken || len(users) == 0 {
-			break
-		}
-
-		pageToken = nextToken
+		users = append(users, user)
 	}
 
-	return allUsers, nil
+	return users, nil
 }
 
 func outputResult(p *print.Printer, outputFormat, organizationId string, users []identity.User) error {

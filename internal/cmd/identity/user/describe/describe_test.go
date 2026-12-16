@@ -12,6 +12,7 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/pkg/globalflags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/testparams"
+	"github.com/stackitcloud/stackit-cli/internal/pkg/testutils"
 )
 
 type testCtxKey struct{}
@@ -114,80 +115,51 @@ func TestParseInput(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
-			params := testparams.NewTestParams()
-			cmd := NewCmd(params.CmdParams)
-
-			err := globalflags.Configure(cmd.Flags())
-			if err != nil {
-				t.Fatalf("configure global flags: %v", err)
-			}
-
-			for flag, val := range tt.flagValues {
-				if err := cmd.Flags().Set(flag, val); err != nil {
-					if !tt.isValid {
-						return
-					}
-
-					t.Fatalf("setting flag --%s=%s: %v", flag, val, err)
-				}
-			}
-
-			if err := cmd.Args(cmd, tt.argValues); err != nil {
-				if !tt.isValid {
-					return
-				}
-
-				t.Fatalf("validating args: %v", err)
-			}
-
-			if err := cmd.ValidateRequiredFlags(); err != nil {
-				if !tt.isValid {
-					return
-				}
-
-				t.Fatalf("validating required flags: %v", err)
-			}
-
-			actual, err := parseInput(params.Printer, cmd, tt.argValues)
-			if tt.isValid && err != nil {
-				t.Fatalf("unexpected error: %v", err)
-			}
-
-			if !tt.isValid && err == nil {
-				t.Fatalf("expected error but got none")
-			}
-
-			if tt.isValid {
-				if diff := cmp.Diff(tt.expectedModel, actual); diff != "" {
-					t.Errorf("model mismatch (-want +got):\n%s", diff)
-				}
-			}
+			testutils.TestParseInput(t, NewCmd, parseInput, tt.expectedModel, tt.argValues, tt.flagValues, tt.isValid)
 		})
 	}
 }
 
 func TestBuildRequest(t *testing.T) {
-	model := fixtureInputModel()
-	expected := fixtureRequest()
-	actual := buildRequest(testCtx, model, testClient.DefaultAPI)
+	tests := []struct {
+		description     string
+		model           *inputModel
+		expectedRequest identity.ApiGetUserRequest
+	}{
+		{
+			description:     "base",
+			model:           fixtureInputModel(),
+			expectedRequest: fixtureRequest(),
+		},
+	}
 
-	diff := cmp.Diff(
-		expected,
-		actual,
-		cmp.AllowUnexported(identity.ApiGetUserRequest{}),
-		cmpopts.IgnoreFields(identity.ApiGetUserRequest{}, "ctx", "ApiService"),
-	)
-	if diff != "" {
-		t.Errorf("request mismatch (-want +got):\n%s", diff)
+	for _, tt := range tests {
+		t.Run(tt.description, func(t *testing.T) {
+			request := buildRequest(testCtx, tt.model, testClient.DefaultAPI)
+
+			diff := cmp.Diff(
+				tt.expectedRequest,
+				request,
+				cmp.AllowUnexported(identity.ApiGetUserRequest{}),
+				cmpopts.IgnoreFields(identity.ApiGetUserRequest{}, "ctx", "ApiService"),
+			)
+			if diff != "" {
+				t.Errorf("request mismatch (-want +got):\n%s", diff)
+			}
+		})
 	}
 }
 
 func TestOutputResult(t *testing.T) {
-	sampleUser := identity.NewUserWithDefaults()
-	sampleUser.SetId(testUserId)
-	sampleUser.SetDisplayName("Jane Doe")
-	sampleUser.SetEmail("jane.doe@stackit.cloud")
-	sampleUser.SetOrigin(identity.ORIGIN_STACKIT)
+	newSampleUser := func() *identity.User {
+		sampleUser := identity.NewUserWithDefaults()
+		sampleUser.SetId(testUserId)
+		sampleUser.SetDisplayName("Jane Doe")
+		sampleUser.SetEmail("jane.doe@stackit.cloud")
+		sampleUser.SetOrigin(identity.ORIGIN_STACKIT)
+
+		return sampleUser
+	}
 
 	tests := []struct {
 		description  string
@@ -197,26 +169,26 @@ func TestOutputResult(t *testing.T) {
 	}{
 		{
 			description:  "nil user",
-			outputFormat: "",
+			outputFormat: print.PrettyOutputFormat,
 			user:         nil,
 			isValid:      false,
 		},
 		{
 			description:  "pretty table output",
 			outputFormat: print.PrettyOutputFormat,
-			user:         sampleUser,
+			user:         newSampleUser(),
 			isValid:      true,
 		},
 		{
 			description:  "json output",
 			outputFormat: print.JSONOutputFormat,
-			user:         sampleUser,
+			user:         newSampleUser(),
 			isValid:      true,
 		},
 		{
 			description:  "yaml output",
 			outputFormat: print.YAMLOutputFormat,
-			user:         sampleUser,
+			user:         newSampleUser(),
 			isValid:      true,
 		},
 	}

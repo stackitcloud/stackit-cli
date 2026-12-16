@@ -13,6 +13,7 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/pkg/globalflags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/testparams"
+	"github.com/stackitcloud/stackit-cli/internal/pkg/testutils"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/utils"
 )
 
@@ -80,9 +81,6 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 
 func fixtureRequest(mods ...func(request *identity.ApiListUsersRequest)) identity.ApiListUsersRequest {
 	request := testClient.DefaultAPI.ListUsers(testCtx, testOrgId)
-	request = request.PageSize(defaultPageSize)
-
-	request = request.PageToken("eyJzIjoxMDB9")
 	for _, mod := range mods {
 		mod(&request)
 	}
@@ -90,9 +88,24 @@ func fixtureRequest(mods ...func(request *identity.ApiListUsersRequest)) identit
 	return request
 }
 
+func fixtureUser(mods ...func(user *identity.User)) identity.User {
+	user := identity.User{}
+	user.SetId(testUserId)
+	user.SetDisplayName("Jane Doe")
+	user.SetEmail("jane.doe@stackit.cloud")
+	user.SetOrigin(identity.ORIGIN_STACKIT)
+
+	for _, mod := range mods {
+		mod(&user)
+	}
+
+	return user
+}
+
 func TestParseInput(t *testing.T) {
 	tests := []struct {
 		description   string
+		argValues     []string
 		flagValues    map[string]string
 		isValid       bool
 		expectedModel *inputModel
@@ -112,9 +125,9 @@ func TestParseInput(t *testing.T) {
 			}),
 			isValid: true,
 			expectedModel: fixtureInputModel(func(model *inputModel) {
-				model.DisplayName = new("Jane Doe")
-				model.OrderBy = new("displayName desc")
-				model.Limit = new(int64(25))
+				model.DisplayName = utils.Ptr("Jane Doe")
+				model.OrderBy = utils.Ptr("displayName desc")
+				model.Limit = utils.Ptr(int64(25))
 			}),
 		},
 		{
@@ -147,46 +160,7 @@ func TestParseInput(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
-			params := testparams.NewTestParams()
-			cmd := NewCmd(params.CmdParams)
-
-			err := globalflags.Configure(cmd.Flags())
-			if err != nil {
-				t.Fatalf("configure global flags: %v", err)
-			}
-
-			for flag, val := range tt.flagValues {
-				if err := cmd.Flags().Set(flag, val); err != nil {
-					if !tt.isValid {
-						return
-					}
-
-					t.Fatalf("setting flag --%s=%s: %v", flag, val, err)
-				}
-			}
-
-			if err := cmd.ValidateRequiredFlags(); err != nil {
-				if !tt.isValid {
-					return
-				}
-
-				t.Fatalf("validating required flags: %v", err)
-			}
-
-			actual, err := parseInput(params.Printer, cmd)
-			if tt.isValid && err != nil {
-				t.Fatalf("unexpected error: %v", err)
-			}
-
-			if !tt.isValid && err == nil {
-				t.Fatalf("expected error but got none")
-			}
-
-			if tt.isValid {
-				if diff := cmp.Diff(tt.expectedModel, actual); diff != "" {
-					t.Errorf("model mismatch (-want +got):\n%s", diff)
-				}
-			}
+			testutils.TestParseInput(t, NewCmd, parseInput, tt.expectedModel, tt.argValues, tt.flagValues, tt.isValid)
 		})
 	}
 }
@@ -209,20 +183,20 @@ func TestBuildRequest(t *testing.T) {
 		{
 			description: "with filters and custom page",
 			model: fixtureInputModel(func(model *inputModel) {
-				model.DisplayName = new("Alice")
-				model.OrderBy = new("displayName asc")
+				model.DisplayName = utils.Ptr("Alice")
+				model.OrderBy = utils.Ptr("displayName asc")
 			}),
 			pageSize:   10,
 			pageCursor: "eyJzIjoxMDB9",
 			expectedRequest: fixtureRequest(func(request *identity.ApiListUsersRequest) {
-				*request = request.DisplayName("Alice").OrderBy("displayName asc").PageSize(10).PageToken("eyJzIjoxMDB9")
+				*request = request.DisplayName("Alice").OrderBy("displayName asc")
 			}),
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
-			actual := buildRequest(testCtx, tt.model, testClient.DefaultAPI, tt.pageSize, tt.pageCursor)
+			actual := buildRequest(testCtx, tt.model, testClient.DefaultAPI)
 
 			diff := cmp.Diff(
 				tt.expectedRequest,
@@ -238,15 +212,6 @@ func TestBuildRequest(t *testing.T) {
 }
 
 func TestFetchUsers(t *testing.T) {
-	u1 := identity.User{}
-	u1.SetId("user-1")
-
-	u2 := identity.User{}
-	u2.SetId("user-2")
-
-	u3 := identity.User{}
-	u3.SetId("user-3")
-
 	tests := []struct {
 		description   string
 		model         *inputModel
@@ -259,8 +224,19 @@ func TestFetchUsers(t *testing.T) {
 			description: "multi-page pagination",
 			model:       fixtureInputModel(),
 			responses: []*identity.ListUsersResponse{
-				identity.NewListUsersResponse("2", 3, []identity.User{u1, u2}),
-				identity.NewListUsersResponse("", 3, []identity.User{u3}),
+				identity.NewListUsersResponse("2", 3, []identity.User{
+					fixtureUser(func(user *identity.User) {
+						user.SetId("user-1")
+					}),
+					fixtureUser(func(user *identity.User) {
+						user.SetId("user-2")
+					}),
+				}),
+				identity.NewListUsersResponse("", 3, []identity.User{
+					fixtureUser(func(user *identity.User) {
+						user.SetId("user-3")
+					}),
+				}),
 			},
 			isValid:       true,
 			expectedCount: 3,
@@ -271,7 +247,17 @@ func TestFetchUsers(t *testing.T) {
 				model.Limit = utils.Ptr(int64(2))
 			}),
 			responses: []*identity.ListUsersResponse{
-				identity.NewListUsersResponse("2", 3, []identity.User{u1, u2, u3}),
+				identity.NewListUsersResponse("2", 3, []identity.User{
+					fixtureUser(func(user *identity.User) {
+						user.SetId("user-1")
+					}),
+					fixtureUser(func(user *identity.User) {
+						user.SetId("user-2")
+					}),
+					fixtureUser(func(user *identity.User) {
+						user.SetId("user-3")
+					}),
+				}),
 			},
 			isValid:       true,
 			expectedCount: 2,
@@ -308,12 +294,6 @@ func TestFetchUsers(t *testing.T) {
 }
 
 func TestOutputResult(t *testing.T) {
-	sampleUser := identity.User{}
-	sampleUser.SetId(testUserId)
-	sampleUser.SetDisplayName("Jane Doe")
-	sampleUser.SetEmail("jane.doe@stackit.cloud")
-	sampleUser.SetOrigin(identity.ORIGIN_STACKIT)
-
 	tests := []struct {
 		description  string
 		outputFormat string
@@ -329,19 +309,19 @@ func TestOutputResult(t *testing.T) {
 		{
 			description:  "populated table",
 			outputFormat: print.PrettyOutputFormat,
-			users:        []identity.User{sampleUser},
+			users:        []identity.User{fixtureUser()},
 			isValid:      true,
 		},
 		{
 			description:  "json output",
 			outputFormat: print.JSONOutputFormat,
-			users:        []identity.User{sampleUser},
+			users:        []identity.User{fixtureUser()},
 			isValid:      true,
 		},
 		{
 			description:  "yaml output",
 			outputFormat: print.YAMLOutputFormat,
-			users:        []identity.User{sampleUser},
+			users:        []identity.User{fixtureUser()},
 			isValid:      true,
 		},
 	}
