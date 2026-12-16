@@ -24,10 +24,10 @@ require (
 	github.com/stackitcloud/stackit-sdk-go/services/dns v0.26.3
 	github.com/stackitcloud/stackit-sdk-go/services/edge v0.14.3
 	github.com/stackitcloud/stackit-sdk-go/services/git v0.16.3
-	github.com/stackitcloud/stackit-sdk-go/services/iaas v1.16.4
+	github.com/stackitcloud/stackit-sdk-go/services/iaas v1.17.0
 	github.com/stackitcloud/stackit-sdk-go/services/intake v0.12.3
 	github.com/stackitcloud/stackit-sdk-go/services/logs v0.13.3
-	github.com/stackitcloud/stackit-sdk-go/services/modelexperiments v0.3.4
+	github.com/stackitcloud/stackit-sdk-go/services/modelexperiments v0.3.5
 	github.com/stackitcloud/stackit-sdk-go/services/mongodbflex v1.15.0
 	github.com/stackitcloud/stackit-sdk-go/services/opensearch v1.5.2
 	github.com/stackitcloud/stackit-sdk-go/services/postgresflex v1.16.3

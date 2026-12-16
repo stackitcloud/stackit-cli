@@ -626,8 +626,8 @@ github.com/stackitcloud/stackit-sdk-go/services/edge v0.14.3 h1:PyZ6refuq+hrFkp5
 github.com/stackitcloud/stackit-sdk-go/services/edge v0.14.3/go.mod h1:6YNpX7wQCmN3icupvyV6eYLYejcuKMB5+mO6INRqWtI=
 github.com/stackitcloud/stackit-sdk-go/services/git v0.16.3 h1:Y0OolNGPYiXsV+gnmwUo9ytjd6kPuaye8QmHBcAkqp0=
 github.com/stackitcloud/stackit-sdk-go/services/git v0.16.3/go.mod h1:wXNujs4FwXUTjIghF6kdiM1FVI7FScOClSftitI07qU=
-github.com/stackitcloud/stackit-sdk-go/services/iaas v1.16.4 h1:gmFTN9Gn/EVlJpZmmK4sR4Qck/HFbn80ny7rS60BKfg=
-github.com/stackitcloud/stackit-sdk-go/services/iaas v1.16.4/go.mod h1:ls275Sew3qXlnH9J02ft5Ui3FsLg55SQiyp7cvj2J18=
+github.com/stackitcloud/stackit-sdk-go/services/iaas v1.17.0 h1:2KvFpXbAw+ZzbYC9NbaRKAroFxjNMgRdWhpR7tLfqzo=
+github.com/stackitcloud/stackit-sdk-go/services/iaas v1.17.0/go.mod h1:ls275Sew3qXlnH9J02ft5Ui3FsLg55SQiyp7cvj2J18=
 github.com/stackitcloud/stackit-sdk-go/services/intake v0.12.3 h1:loy/QuXdLbYd/325NKyP/y0rY946KAo7rRZODeYrv/g=
 github.com/stackitcloud/stackit-sdk-go/services/intake v0.12.3/go.mod h1:zdSpp8YxdjEg55TJWxxIMdo2TJl1GHJP9hiCGiHwVlM=
 github.com/stackitcloud/stackit-sdk-go/services/kms v1.14.3 h1:TOaW/tqmqklYLUad5mmkJeXFPK0mveuAnEvfhiDp4Yw=
@@ -640,8 +640,8 @@ github.com/stackitcloud/stackit-sdk-go/services/logs v0.13.3 h1:IzfMyw28JHixOx0P
 github.com/stackitcloud/stackit-sdk-go/services/logs v0.13.3/go.mod h1:1op4lsVbCLbUEkMO7s3dZlNY6EIIgvfvZHHXmmmsdx4=
 github.com/stackitcloud/stackit-sdk-go/services/mariadb v1.4.2 h1:D86j+pdQjkLY76C3O5+QhdeSVwAR7MhEquiGTWBxh0Q=
 github.com/stackitcloud/stackit-sdk-go/services/mariadb v1.4.2/go.mod h1:21xosdIeSOpqkeM8Y5/CtmGG8iSuthtuavoGltwN81U=
-github.com/stackitcloud/stackit-sdk-go/services/modelexperiments v0.3.4 h1:sp6yNUjqSKGfgYhpz9ynPWeMW46Yst9nSSXJuJcOhVY=
-github.com/stackitcloud/stackit-sdk-go/services/modelexperiments v0.3.4/go.mod h1:fD1D9cGNu3yayppKJ51/2sKWSFxN6LxKSkImkjSHVmQ=
+github.com/stackitcloud/stackit-sdk-go/services/modelexperiments v0.3.5 h1:CLD2qdY1zfeZNI27sWCdTtn7UectK+aZuNZAnCSORUU=
+github.com/stackitcloud/stackit-sdk-go/services/modelexperiments v0.3.5/go.mod h1:fD1D9cGNu3yayppKJ51/2sKWSFxN6LxKSkImkjSHVmQ=
 github.com/stackitcloud/stackit-sdk-go/services/mongodbflex v1.15.0 h1:DjPvvh1HhdqO3r1zMF7RWbDSnrTGFCwUMU2KL+FIc70=
 github.com/stackitcloud/stackit-sdk-go/services/mongodbflex v1.15.0/go.mod h1:ofKUZ0hSNXkjRS7Jd77cxo3U/Kp3Sroplgg3SpibC4w=
 github.com/stackitcloud/stackit-sdk-go/services/objectstorage v1.15.0 h1:nmljq/b9u2qm9NLLkD/nngkBc46HJShCIejvSz1sHLE=
