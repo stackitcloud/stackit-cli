@@ -3,6 +3,7 @@ package errors
 import (
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/spf13/cobra"
@@ -97,6 +98,21 @@ func TestSimpleErrors(t *testing.T) {
 				t.Fatalf("expected error to be %s, got %s", tt.expectedMsg, tt.err.Error())
 			}
 		})
+	}
+}
+
+func TestActivateServiceAccountErrorWithCause(t *testing.T) {
+	cause := errors.New("get new access token: non-OK 401 status: assertion did not match federation requirements")
+	err := &ActivateServiceAccountError{Err: cause}
+
+	if !strings.HasPrefix(err.Error(), FAILED_SERVICE_ACCOUNT_ACTIVATION) {
+		t.Fatalf("expected the activation message to be preserved, got %s", err.Error())
+	}
+	if !strings.Contains(err.Error(), cause.Error()) {
+		t.Fatalf("expected the cause to be visible, got %s", err.Error())
+	}
+	if !errors.Is(err, cause) {
+		t.Fatal("expected the cause to stay in the error chain")
 	}
 }
 
