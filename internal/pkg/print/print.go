@@ -17,7 +17,6 @@ import (
 	"github.com/goccy/go-yaml"
 	"github.com/lmittmann/tint"
 	"github.com/mattn/go-colorable"
-	"github.com/spf13/viper"
 
 	"golang.org/x/term"
 )
@@ -29,10 +28,6 @@ const (
 	InfoLevel    Level = "info"
 	WarningLevel Level = "warning"
 	ErrorLevel   Level = "error"
-
-	// Needed to avoid import cycle
-	// Originally defined in "internal/pkg/config/config.go"
-	outputFormatKey = "output_format"
 
 	JSONOutputFormat   = "json"
 	PrettyOutputFormat = "pretty"
@@ -49,12 +44,13 @@ var (
 )
 
 type Printer struct {
-	AssumeYes bool
-	Verbosity Level
-	StdIn     io.Reader
-	StdOut    io.Writer
-	StdErr    io.Writer
-	ErrPrefix string
+	AssumeYes    bool
+	OutputFormat string
+	Verbosity    Level
+	StdIn        io.Reader
+	StdOut       io.Writer
+	StdErr       io.Writer
+	ErrPrefix    string
 }
 
 // NewPrinter creates a new printer, including setting up the default logger.
@@ -81,8 +77,7 @@ func NewPrinter(stdIn io.Reader, stdOut, stdErr io.Writer) *Printer {
 // Print an output using Printf to the defined output (falling back to Stderr if not set).
 // If output format is set to none, it does nothing
 func (p *Printer) Outputf(msg string, args ...any) {
-	outputFormat := viper.GetString(outputFormatKey)
-	if outputFormat == NoneOutputFormat {
+	if p.OutputFormat == NoneOutputFormat {
 		return
 	}
 
@@ -92,8 +87,7 @@ func (p *Printer) Outputf(msg string, args ...any) {
 // Print an output using Println to the defined output (falling back to Stderr if not set).
 // If output format is set to none, it does nothing
 func (p *Printer) Outputln(msg string) {
-	outputFormat := viper.GetString(outputFormatKey)
-	if outputFormat == NoneOutputFormat {
+	if p.OutputFormat == NoneOutputFormat {
 		return
 	}
 
@@ -261,8 +255,7 @@ func (p *Printer) PromptForPassword(prompt string) (string, error) {
 // Shows the content in the command's stdout using the "less" command
 // If output format is set to none, it does nothing
 func (p *Printer) PagerDisplay(content string) error {
-	outputFormat := viper.GetString(outputFormatKey)
-	if outputFormat == NoneOutputFormat {
+	if p.OutputFormat == NoneOutputFormat {
 		return nil
 	}
 
