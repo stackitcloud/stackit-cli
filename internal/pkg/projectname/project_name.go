@@ -5,11 +5,12 @@ import (
 	"fmt"
 	"os"
 
+	resourcemanager "github.com/stackitcloud/stackit-sdk-go/services/resourcemanager/v0api"
+
 	"github.com/stackitcloud/stackit-cli/internal/pkg/config"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/flags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/globalflags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
-	"github.com/stackitcloud/stackit-cli/internal/pkg/services/resourcemanager/client"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/services/resourcemanager/utils"
 
 	"github.com/spf13/cobra"
@@ -19,7 +20,7 @@ import (
 // Returns the project name associated to the project ID set in config
 //
 // Uses the one stored in config if it's valid, otherwise gets it from the API
-func GetProjectName(ctx context.Context, p *print.Printer, cliVersion string, cmd *cobra.Command) (string, error) {
+func GetProjectName(ctx context.Context, p *print.Printer, client resourcemanager.DefaultAPI, cmd *cobra.Command) (string, error) {
 	// If we can use the project name from config, return it
 	if useProjectNameFromConfig(p, cmd) {
 		return viper.GetString(config.ProjectNameKey), nil
@@ -30,12 +31,7 @@ func GetProjectName(ctx context.Context, p *print.Printer, cliVersion string, cm
 		return "", fmt.Errorf("found empty project ID and name")
 	}
 
-	apiClient, err := client.ConfigureClient(p, cliVersion)
-	if err != nil {
-		return "", fmt.Errorf("configure resource manager client: %w", err)
-	}
-
-	projectName, err := utils.GetProjectName(ctx, apiClient.DefaultAPI, projectId)
+	projectName, err := utils.GetProjectName(ctx, client, projectId)
 	if err != nil {
 		return "", fmt.Errorf("get project name: %w", err)
 	}

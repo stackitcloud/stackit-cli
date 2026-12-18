@@ -14,7 +14,6 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/pkg/flags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/globalflags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
-	"github.com/stackitcloud/stackit-cli/internal/pkg/services/resourcemanager/client"
 
 	"github.com/spf13/cobra"
 	resourcemanager "github.com/stackitcloud/stackit-sdk-go/services/resourcemanager/v0api"
@@ -71,12 +70,6 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 				return err
 			}
 
-			// Configure API client
-			apiClient, err := client.ConfigureClient(params.Printer, params.CliVersion)
-			if err != nil {
-				return err
-			}
-
 			prompt := fmt.Sprintf("Are you sure you want to create a project under the parent with ID %q?", model.ParentId)
 
 			err = params.Printer.PromptForConfirmation(prompt)
@@ -85,7 +78,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			}
 
 			// Call API
-			req, err := buildRequest(ctx, model, apiClient)
+			req, err := buildRequest(ctx, model, params.Clients.ResourcemanagerV0Client)
 			if err != nil {
 				return fmt.Errorf("build project creation request: %w", err)
 			}
@@ -151,8 +144,8 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 	return &model, nil
 }
 
-func buildRequest(ctx context.Context, model *inputModel, apiClient *resourcemanager.APIClient) (resourcemanager.ApiCreateProjectRequest, error) {
-	req := apiClient.DefaultAPI.CreateProject(ctx)
+func buildRequest(ctx context.Context, model *inputModel, apiClient resourcemanager.DefaultAPI) (resourcemanager.ApiCreateProjectRequest, error) {
+	req := apiClient.CreateProject(ctx)
 
 	email, err := auth.GetAuthEmail()
 	if err != nil {
