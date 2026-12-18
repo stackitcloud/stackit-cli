@@ -29,6 +29,7 @@ const (
 
 	authorizationCustomEndpointFlag     = "authorization-custom-endpoint"
 	automationCustomEndpointFlag        = "automation-custom-endpoint"
+	albCustomEndpointFlag               = "alb-custom-endpoint"
 	albWafCustomEndpointFlag            = "alb-waf-custom-endpoint"
 	dnsCustomEndpointFlag               = "dns-custom-endpoint"
 	edgeCustomEndpointFlag              = "edge-custom-endpoint"
@@ -87,6 +88,7 @@ type inputModel struct {
 
 	AuthorizationCustomEndpoint     bool
 	AutomationCustomEndpoint        bool
+	AlbCustomEndpoint               bool
 	AlbWafCustomEndpoint            bool
 	DNSCustomEndpoint               bool
 	EdgeCustomEndpoint              bool
@@ -195,6 +197,10 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 
 			if model.AutomationCustomEndpoint {
 				viper.Set(config.AutomationCustomEndpointKey, "")
+			}
+
+			if model.AlbCustomEndpoint {
+				viper.Set(config.AlbCustomEndpointKey, "")
 			}
 
 			if model.AlbWafCustomEndpoint {
@@ -366,6 +372,7 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().Bool(observabilityCustomEndpointFlag, false, "Observability API base URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(authorizationCustomEndpointFlag, false, "Authorization API base URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(automationCustomEndpointFlag, false, "Automation API base URL. If unset, uses the default base URL")
+	cmd.Flags().Bool(albCustomEndpointFlag, false, "ALB API base URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(albWafCustomEndpointFlag, false, "ALB WAF API base URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(dnsCustomEndpointFlag, false, "DNS API base URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(edgeCustomEndpointFlag, false, "Edge API base URL. If unset, uses the default base URL")
@@ -419,6 +426,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command) *inputModel {
 
 		AuthorizationCustomEndpoint:     flags.FlagToBoolValue(p, cmd, authorizationCustomEndpointFlag),
 		AutomationCustomEndpoint:        flags.FlagToBoolValue(p, cmd, automationCustomEndpointFlag),
+		AlbCustomEndpoint:               flags.FlagToBoolValue(p, cmd, albCustomEndpointFlag),
 		AlbWafCustomEndpoint:            flags.FlagToBoolValue(p, cmd, albWafCustomEndpointFlag),
 		DNSCustomEndpoint:               flags.FlagToBoolValue(p, cmd, dnsCustomEndpointFlag),
 		EdgeCustomEndpoint:              flags.FlagToBoolValue(p, cmd, edgeCustomEndpointFlag),

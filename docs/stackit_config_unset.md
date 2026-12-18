@@ -26,6 +26,7 @@ stackit config unset [flags]
 ### Options
 
 ```
+      --alb-custom-endpoint[=true|false]                                 ALB API base URL. If unset, uses the default base URL
       --alb-waf-custom-endpoint[=true|false]                             ALB WAF API base URL. If unset, uses the default base URL
       --allowed-url-domain[=true|false]                                  Domain name, used for the verification of the URLs that are given in the IDP endpoint and curl commands. If unset, defaults to stackit.cloud
       --assume-yes[=true|false]                                          If set, skips all confirmation prompts

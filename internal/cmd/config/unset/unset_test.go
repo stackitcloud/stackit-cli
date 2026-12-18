@@ -24,6 +24,7 @@ func fixtureFlagValues(mods ...func(flagValues map[string]bool)) map[string]bool
 
 		authorizationCustomEndpointFlag:     true,
 		automationCustomEndpointFlag:        true,
+		albCustomEndpointFlag:               true,
 		albWafCustomEndpointFlag:            true,
 		dnsCustomEndpointFlag:               true,
 		edgeCustomEndpointFlag:              true,
@@ -80,6 +81,7 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 
 		AuthorizationCustomEndpoint:     true,
 		AutomationCustomEndpoint:        true,
+		AlbCustomEndpoint:               true,
 		AlbWafCustomEndpoint:            true,
 		DNSCustomEndpoint:               true,
 		EdgeCustomEndpoint:              true,
@@ -152,6 +154,7 @@ func TestParseInput(t *testing.T) {
 
 				model.AuthorizationCustomEndpoint = false
 				model.AutomationCustomEndpoint = false
+				model.AlbCustomEndpoint = false
 				model.AlbWafCustomEndpoint = false
 				model.DNSCustomEndpoint = false
 				model.EdgeCustomEndpoint = false
@@ -255,6 +258,16 @@ func TestParseInput(t *testing.T) {
 			isValid: true,
 			expectedModel: fixtureInputModel(func(model *inputModel) {
 				model.AutomationCustomEndpoint = false
+			}),
+		},
+		{
+			description: "alb custom endpoint empty",
+			flagValues: fixtureFlagValues(func(flagValues map[string]bool) {
+				flagValues[albCustomEndpointFlag] = false
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.AlbCustomEndpoint = false
 			}),
 		},
 		{
