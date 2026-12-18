@@ -19,8 +19,6 @@ import (
 
 	"github.com/spf13/cobra"
 	telemetrylink "github.com/stackitcloud/stackit-sdk-go/services/telemetrylink/v1api"
-
-	rmClient "github.com/stackitcloud/stackit-cli/internal/pkg/services/resourcemanager/client"
 )
 
 const (
@@ -81,12 +79,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 
 			var organizationLabel string
 
-			rmApiClient, err := rmClient.ConfigureClient(params.Printer, params.CliVersion)
-			if err != nil {
-				params.Printer.Debug(print.ErrorLevel, "get organization name: %v", err)
-			}
-
-			organizationLabel, err = rmUtils.GetOrganizationName(ctx, rmApiClient.DefaultAPI, model.OrganizationId)
+			organizationLabel, err = rmUtils.GetOrganizationName(ctx, params.Clients.ResourcemanagerV0Client, model.OrganizationId)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get organization name: %v", err)
 

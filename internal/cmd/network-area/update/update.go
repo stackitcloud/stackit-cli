@@ -14,7 +14,6 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/pkg/globalflags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/services/iaas/client"
-	rmClient "github.com/stackitcloud/stackit-cli/internal/pkg/services/resourcemanager/client"
 	rmUtils "github.com/stackitcloud/stackit-cli/internal/pkg/services/resourcemanager/utils"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/utils"
 
@@ -73,18 +72,13 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 
 			var orgLabel string
 
-			rmApiClient, err := rmClient.ConfigureClient(params.Printer, params.CliVersion)
-			if err == nil {
-				orgLabel, err = rmUtils.GetOrganizationName(ctx, rmApiClient.DefaultAPI, *model.OrganizationId)
-				if err != nil {
-					params.Printer.Debug(print.ErrorLevel, "get organization name: %v", err)
+			orgLabel, err = rmUtils.GetOrganizationName(ctx, params.Clients.ResourcemanagerV0Client, *model.OrganizationId)
+			if err != nil {
+				params.Printer.Debug(print.ErrorLevel, "get organization name: %v", err)
 
-					orgLabel = *model.OrganizationId
-				} else if orgLabel == "" {
-					orgLabel = *model.OrganizationId
-				}
-			} else {
-				params.Printer.Debug(print.ErrorLevel, "configure resource manager client: %v", err)
+				orgLabel = *model.OrganizationId
+			} else if orgLabel == "" {
+				orgLabel = *model.OrganizationId
 			}
 
 			prompt := fmt.Sprintf("Are you sure you want to update a network area for organization %q?", orgLabel)

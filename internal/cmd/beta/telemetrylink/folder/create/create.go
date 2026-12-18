@@ -21,8 +21,6 @@ import (
 
 	"github.com/spf13/cobra"
 	telemetrylink "github.com/stackitcloud/stackit-sdk-go/services/telemetrylink/v1api"
-
-	rmClient "github.com/stackitcloud/stackit-cli/internal/pkg/services/resourcemanager/client"
 )
 
 const (
@@ -80,12 +78,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 
 			var folderLabel string
 
-			rmApiClient, err := rmClient.ConfigureClient(params.Printer, params.CliVersion)
-			if err != nil {
-				params.Printer.Debug(print.ErrorLevel, "get folder name: %v", err)
-			}
-
-			folderLabel, err = rmUtils.GetFolderName(ctx, rmApiClient.DefaultAPI, model.FolderId)
+			folderLabel, err = rmUtils.GetFolderName(ctx, params.Clients.ResourcemanagerV0Client, model.FolderId)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get folder name: %v", err)
 

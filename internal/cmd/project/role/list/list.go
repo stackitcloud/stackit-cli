@@ -16,7 +16,6 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/pkg/globalflags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/projectname"
-	"github.com/stackitcloud/stackit-cli/internal/pkg/services/authorization/client"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/tables"
 )
 
@@ -57,14 +56,8 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 				return err
 			}
 
-			// Configure API client
-			apiClient, err := client.ConfigureClient(params.Printer, params.CliVersion)
-			if err != nil {
-				return err
-			}
-
 			// Call API
-			req := buildRequest(ctx, model, apiClient)
+			req := buildRequest(ctx, model, params.Clients.AuthorizationV2Client)
 
 			resp, err := req.Execute()
 			if err != nil {
@@ -73,7 +66,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 
 			roles := resp.Roles
 
-			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.CliVersion, cmd)
+			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.Clients.ResourcemanagerV0Client, cmd)
 			if err != nil {
 				params.Printer.Debug(print.ErrorLevel, "get project name: %v", err)
 
@@ -121,8 +114,8 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 	return &model, nil
 }
 
-func buildRequest(ctx context.Context, model *inputModel, apiClient *authorization.APIClient) authorization.ApiListRolesRequest {
-	return apiClient.DefaultAPI.ListRoles(ctx, projectResourceType, model.ProjectId)
+func buildRequest(ctx context.Context, model *inputModel, client authorization.DefaultAPI) authorization.ApiListRolesRequest {
+	return client.ListRoles(ctx, projectResourceType, model.ProjectId)
 }
 
 func outputRolesResult(p *print.Printer, outputFormat, projectLabel string, roles []authorization.Role) error {
