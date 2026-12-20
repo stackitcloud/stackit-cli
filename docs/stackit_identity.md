@@ -30,5 +30,6 @@ stackit identity [flags]
 ### SEE ALSO
 
 * [stackit](./stackit.md)	 - Manage STACKIT resources using the command line
+* [stackit identity group](./stackit_identity_group.md)	 - Provides functionality for STACKIT Identity groups
 * [stackit identity users](./stackit_identity_users.md)	 - Provides functionality for STACKIT Identity
 
