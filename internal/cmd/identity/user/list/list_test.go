@@ -102,6 +102,15 @@ func fixtureUser(mods ...func(user *identity.User)) identity.User {
 	return user
 }
 
+func fixtureListUsersResponse(totalSize int32, users []identity.User, mods ...func(resp *identity.ListUsersResponse)) *identity.ListUsersResponse {
+	resp := identity.NewListUsersResponse(totalSize, users)
+	for _, mod := range mods {
+		mod(resp)
+	}
+
+	return resp
+}
+
 func TestParseInput(t *testing.T) {
 	tests := []struct {
 		description   string
@@ -224,15 +233,17 @@ func TestFetchUsers(t *testing.T) {
 			description: "multi-page pagination",
 			model:       fixtureInputModel(),
 			responses: []*identity.ListUsersResponse{
-				identity.NewListUsersResponse("2", 3, []identity.User{
+				fixtureListUsersResponse(3, []identity.User{
 					fixtureUser(func(user *identity.User) {
 						user.SetId("user-1")
 					}),
 					fixtureUser(func(user *identity.User) {
 						user.SetId("user-2")
 					}),
+				}, func(resp *identity.ListUsersResponse) {
+					resp.SetNextPageToken("page-2-token")
 				}),
-				identity.NewListUsersResponse("", 3, []identity.User{
+				fixtureListUsersResponse(3, []identity.User{
 					fixtureUser(func(user *identity.User) {
 						user.SetId("user-3")
 					}),
@@ -247,7 +258,7 @@ func TestFetchUsers(t *testing.T) {
 				model.Limit = utils.Ptr(int64(2))
 			}),
 			responses: []*identity.ListUsersResponse{
-				identity.NewListUsersResponse("2", 3, []identity.User{
+				identity.NewListUsersResponse(3, []identity.User{
 					fixtureUser(func(user *identity.User) {
 						user.SetId("user-1")
 					}),

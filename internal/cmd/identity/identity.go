@@ -3,6 +3,7 @@ package identity
 import (
 	"github.com/spf13/cobra"
 
+	"github.com/stackitcloud/stackit-cli/internal/cmd/identity/group"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/identity/user"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/args"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/types"
@@ -25,4 +26,5 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 
 func addSubcommands(cmd *cobra.Command, params *types.CmdParams) {
 	cmd.AddCommand(user.NewCmd(params))
+	cmd.AddCommand(group.NewCmd(params))
 }
