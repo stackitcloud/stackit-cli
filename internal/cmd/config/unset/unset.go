@@ -90,6 +90,7 @@ type inputModel struct {
 	AlbWafCustomEndpoint            bool
 	DNSCustomEndpoint               bool
 	EdgeCustomEndpoint              bool
+	IdentityCustomEndpoint          bool
 	LoadBalancerCustomEndpoint      bool
 	LogMeCustomEndpoint             bool
 	MariaDBCustomEndpoint           bool
@@ -209,7 +210,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 				viper.Set(config.EdgeCustomEndpointKey, "")
 			}
 
-			if model.EdgeCustomEndpoint {
+			if model.IdentityCustomEndpoint {
 				viper.Set(config.IdentityCustomEndpointKey, "")
 			}
 
