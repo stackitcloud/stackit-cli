@@ -15,7 +15,7 @@ require (
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
 	github.com/spf13/viper v1.21.0
-	github.com/stackitcloud/stackit-sdk-go/core v0.27.2
+	github.com/stackitcloud/stackit-sdk-go/core v0.27.3
 	github.com/stackitcloud/stackit-sdk-go/services/alb v0.21.0
 	github.com/stackitcloud/stackit-sdk-go/services/albwaf v0.13.8
 	github.com/stackitcloud/stackit-sdk-go/services/authorization v0.16.3
@@ -25,7 +25,7 @@ require (
 	github.com/stackitcloud/stackit-sdk-go/services/edge v0.14.3
 	github.com/stackitcloud/stackit-sdk-go/services/git v0.16.3
 	github.com/stackitcloud/stackit-sdk-go/services/iaas v1.16.4
-	github.com/stackitcloud/stackit-sdk-go/services/identity v0.1.0
+	github.com/stackitcloud/stackit-sdk-go/services/identity v0.1.1
 	github.com/stackitcloud/stackit-sdk-go/services/intake v0.12.3
 	github.com/stackitcloud/stackit-sdk-go/services/logs v0.13.3
 	github.com/stackitcloud/stackit-sdk-go/services/modelexperiments v0.3.4
