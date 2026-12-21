@@ -3,6 +3,7 @@ package describe
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/spf13/cobra"
 	vpn "github.com/stackitcloud/stackit-sdk-go/services/vpn/v1api"
@@ -121,6 +122,28 @@ func outputResult(p *print.Printer, outputFormat, gatewayId, projectLabel string
 		table.AddRow("Availability Zones Tunnel 1", gateway.AvailabilityZones.Tunnel1)
 		table.AddSeparator()
 		table.AddRow("Availability Zones Tunnel 2", gateway.AvailabilityZones.Tunnel2)
+
+		if gateway.NetworkConfig != nil {
+			if gateway.NetworkConfig.PredefinedNetworkPrefix != nil {
+				table.AddSeparator()
+				table.AddRow("Predefined Network Prefix", *gateway.NetworkConfig.PredefinedNetworkPrefix)
+			}
+
+			if gateway.NetworkConfig.RoutingTableId != nil {
+				table.AddSeparator()
+				table.AddRow("Routing Table ID", *gateway.NetworkConfig.RoutingTableId)
+			}
+		}
+
+		if gateway.Bgp != nil {
+			table.AddSeparator()
+			table.AddRow("BGP Local ASN", gateway.Bgp.LocalAsn)
+
+			if len(gateway.Bgp.OverrideAdvertisedRoutes) > 0 {
+				table.AddSeparator()
+				table.AddRow("BGP Override Advertised Routes", strings.Join(gateway.Bgp.OverrideAdvertisedRoutes, ", "))
+			}
+		}
 
 		if err := table.Display(p); err != nil {
 			return fmt.Errorf("render tables: %w", err)

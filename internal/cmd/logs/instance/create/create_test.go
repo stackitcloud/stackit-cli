@@ -116,6 +116,16 @@ func TestParseInput(t *testing.T) {
 			}),
 		},
 		{
+			description: "with labels",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[labelsFlag] = "env=prod,team=sre"
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.Labels = &map[string]string{"env": "prod", "team": "sre"}
+			}),
+		},
+		{
 			description: "no values provided",
 			flagValues:  map[string]string{},
 			isValid:     false,
@@ -186,6 +196,19 @@ func TestBuildRequest(t *testing.T) {
 				RetentionDays: int32(testRetentionDays),
 				Description:   nil,
 				Acl:           nil,
+			}),
+		},
+		{
+			description: "with labels",
+			model: fixtureInputModel(func(model *inputModel) {
+				model.Labels = &map[string]string{"env": "prod"}
+			}),
+			expectedRequest: fixtureRequest().CreateLogsInstancePayload(logs.CreateLogsInstancePayload{
+				DisplayName:   testDisplayName,
+				Description:   utils.Ptr(testDescription),
+				RetentionDays: testRetentionDays,
+				Acl:           []string{testAcl},
+				Labels:        &map[string]string{"env": "prod"},
 			}),
 		},
 	}

@@ -33,6 +33,7 @@ const (
 	loadBalancerCustomEndpointFlag      = "load-balancer-custom-endpoint"
 	logMeCustomEndpointFlag             = "logme-custom-endpoint"
 	mariaDBCustomEndpointFlag           = "mariadb-custom-endpoint"
+	modelExperimentsCustomEndpointFlag  = "model-experiments-custom-endpoint"
 	mongoDBFlexCustomEndpointFlag       = "mongodbflex-custom-endpoint"
 	objectStorageCustomEndpointFlag     = "object-storage-custom-endpoint"
 	observabilityCustomEndpointFlag     = "observability-custom-endpoint"
@@ -60,6 +61,8 @@ const (
 	scfCustomEndpointFlag               = "scf-custom-endpoint"
 	cdnCustomEndpointFlag               = "cdn-custom-endpoint"
 	vpnCustomEndpointFlag               = "vpn-custom-endpoint"
+	containerRegistryCustomEndpointFlag = "container-registry-custom-endpoint"
+	telemetryLinkCustomEndpointFlag     = "telemetrylink-custom-endpoint"
 )
 
 type inputModel struct {
@@ -161,6 +164,7 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().String(loadBalancerCustomEndpointFlag, "", "Load Balancer API base URL, used in calls to this API")
 	cmd.Flags().String(logMeCustomEndpointFlag, "", "LogMe API base URL, used in calls to this API")
 	cmd.Flags().String(mariaDBCustomEndpointFlag, "", "MariaDB API base URL, used in calls to this API")
+	cmd.Flags().String(modelExperimentsCustomEndpointFlag, "", "Model Experiments API base URL, used in calls to this API")
 	cmd.Flags().String(mongoDBFlexCustomEndpointFlag, "", "MongoDB Flex API base URL, used in calls to this API")
 	cmd.Flags().String(objectStorageCustomEndpointFlag, "", "Object Storage API base URL, used in calls to this API")
 	cmd.Flags().String(openSearchCustomEndpointFlag, "", "OpenSearch API base URL, used in calls to this API")
@@ -187,6 +191,8 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().String(scfCustomEndpointFlag, "", "STACKIT Cloud Foundry API base URL, used in calls to this API")
 	cmd.Flags().String(cdnCustomEndpointFlag, "", "CDN API base URL, used in calls to this API")
 	cmd.Flags().String(vpnCustomEndpointFlag, "", "VPN API base URL, used in calls to this API")
+	cmd.Flags().String(containerRegistryCustomEndpointFlag, "", "Container Registry API base URL, used in calls to this API")
+	cmd.Flags().String(telemetryLinkCustomEndpointFlag, "", "TelemetryLink API base URL, used in calls to this API")
 
 	err := viper.BindPFlag(config.SessionTimeLimitKey, cmd.Flags().Lookup(sessionTimeLimitFlag))
 	cobra.CheckErr(err)
@@ -216,6 +222,8 @@ func configureFlags(cmd *cobra.Command) {
 	err = viper.BindPFlag(config.LogMeCustomEndpointKey, cmd.Flags().Lookup(logMeCustomEndpointFlag))
 	cobra.CheckErr(err)
 	err = viper.BindPFlag(config.MariaDBCustomEndpointKey, cmd.Flags().Lookup(mariaDBCustomEndpointFlag))
+	cobra.CheckErr(err)
+	err = viper.BindPFlag(config.ModelExperimentsCustomEndpointKey, cmd.Flags().Lookup(modelExperimentsCustomEndpointFlag))
 	cobra.CheckErr(err)
 	err = viper.BindPFlag(config.MongoDBFlexCustomEndpointKey, cmd.Flags().Lookup(mongoDBFlexCustomEndpointFlag))
 	cobra.CheckErr(err)
@@ -268,6 +276,10 @@ func configureFlags(cmd *cobra.Command) {
 	err = viper.BindPFlag(config.CDNCustomEndpointKey, cmd.Flags().Lookup(cdnCustomEndpointFlag))
 	cobra.CheckErr(err)
 	err = viper.BindPFlag(config.VPNCustomEndpointKey, cmd.Flags().Lookup(vpnCustomEndpointFlag))
+	cobra.CheckErr(err)
+	err = viper.BindPFlag(config.ContainerRegistryCustomEndpointKey, cmd.Flags().Lookup(containerRegistryCustomEndpointFlag))
+	cobra.CheckErr(err)
+	err = viper.BindPFlag(config.TelemetryLinkCustomEndpointKey, cmd.Flags().Lookup(telemetryLinkCustomEndpointFlag))
 	cobra.CheckErr(err)
 }
 

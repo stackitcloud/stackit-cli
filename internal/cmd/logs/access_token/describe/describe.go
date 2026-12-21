@@ -132,6 +132,11 @@ func outputResult(p *print.Printer, outputFormat string, token *logs.AccessToken
 		table.AddRow("VALID UNTIL", token.ValidUntil)
 		table.AddSeparator()
 
+		if len(token.GetLabels()) > 0 {
+			table.AddRow("LABELS", utils.JoinStringMap(token.GetLabels(), ": ", "\n"))
+			table.AddSeparator()
+		}
+
 		err := table.Display(p)
 		if err != nil {
 			return fmt.Errorf("render table: %w", err)

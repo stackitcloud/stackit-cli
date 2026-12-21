@@ -22,38 +22,41 @@ func fixtureFlagValues(mods ...func(flagValues map[string]bool)) map[string]bool
 		identityProviderCustomClientIdFlag:               true,
 		allowedUrlDomainFlag:                             true,
 
-		authorizationCustomEndpointFlag:   true,
-		automationCustomEndpointFlag:      true,
-		albWafCustomEndpointFlag:          true,
-		dnsCustomEndpointFlag:             true,
-		edgeCustomEndpointFlag:            true,
-		loadBalancerCustomEndpointFlag:    true,
-		logMeCustomEndpointFlag:           true,
-		mariaDBCustomEndpointFlag:         true,
-		objectStorageCustomEndpointFlag:   true,
-		observabilityCustomEndpointFlag:   true,
-		openSearchCustomEndpointFlag:      true,
-		rabbitMQCustomEndpointFlag:        true,
-		redisCustomEndpointFlag:           true,
-		resourceManagerCustomEndpointFlag: true,
-		secretsManagerCustomEndpointFlag:  true,
-		kmsCustomEndpointFlag:             true,
-		serviceAccountCustomEndpointFlag:  true,
-		serverBackupCustomEndpointFlag:    true,
-		serverOsUpdateCustomEndpointFlag:  true,
-		runCommandCustomEndpointFlag:      true,
-		scfCustomEndpointFlag:             true,
-		sfsCustomEndpointFlag:             true,
-		skeCustomEndpointFlag:             true,
-		sqlServerFlexCustomEndpointFlag:   true,
-		iaasAlphaCustomEndpointFlag:       true,
-		iaasCustomEndpointFlag:            true,
-		tokenCustomEndpointFlag:           true,
-		intakeCustomEndpointFlag:          true,
-		logsCustomEndpointFlag:            true,
-		telemetryRouterCustomEndpointFlag: true,
-		cdnCustomEndpointFlag:             true,
-		vpnCustomEndpointFlag:             true,
+		authorizationCustomEndpointFlag:     true,
+		automationCustomEndpointFlag:        true,
+		albWafCustomEndpointFlag:            true,
+		dnsCustomEndpointFlag:               true,
+		edgeCustomEndpointFlag:              true,
+		loadBalancerCustomEndpointFlag:      true,
+		logMeCustomEndpointFlag:             true,
+		mariaDBCustomEndpointFlag:           true,
+		modelExperimentsCustomEndpointFlag:  true,
+		objectStorageCustomEndpointFlag:     true,
+		observabilityCustomEndpointFlag:     true,
+		openSearchCustomEndpointFlag:        true,
+		rabbitMQCustomEndpointFlag:          true,
+		redisCustomEndpointFlag:             true,
+		resourceManagerCustomEndpointFlag:   true,
+		secretsManagerCustomEndpointFlag:    true,
+		kmsCustomEndpointFlag:               true,
+		serviceAccountCustomEndpointFlag:    true,
+		serverBackupCustomEndpointFlag:      true,
+		serverOsUpdateCustomEndpointFlag:    true,
+		runCommandCustomEndpointFlag:        true,
+		scfCustomEndpointFlag:               true,
+		sfsCustomEndpointFlag:               true,
+		skeCustomEndpointFlag:               true,
+		sqlServerFlexCustomEndpointFlag:     true,
+		iaasAlphaCustomEndpointFlag:         true,
+		iaasCustomEndpointFlag:              true,
+		tokenCustomEndpointFlag:             true,
+		intakeCustomEndpointFlag:            true,
+		logsCustomEndpointFlag:              true,
+		telemetryRouterCustomEndpointFlag:   true,
+		cdnCustomEndpointFlag:               true,
+		vpnCustomEndpointFlag:               true,
+		containerRegistryCustomEndpointFlag: true,
+		telemetryLinkCustomEndpointFlag:     true,
 	}
 	for _, mod := range mods {
 		mod(flagValues)
@@ -75,38 +78,41 @@ func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
 		IdentityProviderCustomClientID: true,
 		AllowedUrlDomain:               true,
 
-		AuthorizationCustomEndpoint:   true,
-		AutomationCustomEndpoint:      true,
-		AlbWafCustomEndpoint:          true,
-		DNSCustomEndpoint:             true,
-		EdgeCustomEndpoint:            true,
-		LoadBalancerCustomEndpoint:    true,
-		LogMeCustomEndpoint:           true,
-		MariaDBCustomEndpoint:         true,
-		ObjectStorageCustomEndpoint:   true,
-		ObservabilityCustomEndpoint:   true,
-		OpenSearchCustomEndpoint:      true,
-		RabbitMQCustomEndpoint:        true,
-		RedisCustomEndpoint:           true,
-		ResourceManagerCustomEndpoint: true,
-		SecretsManagerCustomEndpoint:  true,
-		KMSCustomEndpoint:             true,
-		ServiceAccountCustomEndpoint:  true,
-		ServerBackupCustomEndpoint:    true,
-		ServerOsUpdateCustomEndpoint:  true,
-		RunCommandCustomEndpoint:      true,
-		ScfCustomEndpoint:             true,
-		SfsCustomEndpoint:             true,
-		SKECustomEndpoint:             true,
-		SQLServerFlexCustomEndpoint:   true,
-		IaaSAlphaCustomEndpoint:       true,
-		IaaSCustomEndpoint:            true,
-		TokenCustomEndpoint:           true,
-		IntakeCustomEndpoint:          true,
-		LogsCustomEndpoint:            true,
-		TelemetryRouterCustomEndpoint: true,
-		CDNCustomEndpoint:             true,
-		VpnCustomEndpoint:             true,
+		AuthorizationCustomEndpoint:     true,
+		AutomationCustomEndpoint:        true,
+		AlbWafCustomEndpoint:            true,
+		DNSCustomEndpoint:               true,
+		EdgeCustomEndpoint:              true,
+		LoadBalancerCustomEndpoint:      true,
+		LogMeCustomEndpoint:             true,
+		MariaDBCustomEndpoint:           true,
+		ModelExperimentsCustomEndpoint:  true,
+		ObjectStorageCustomEndpoint:     true,
+		ObservabilityCustomEndpoint:     true,
+		OpenSearchCustomEndpoint:        true,
+		RabbitMQCustomEndpoint:          true,
+		RedisCustomEndpoint:             true,
+		ResourceManagerCustomEndpoint:   true,
+		SecretsManagerCustomEndpoint:    true,
+		KMSCustomEndpoint:               true,
+		ServiceAccountCustomEndpoint:    true,
+		ServerBackupCustomEndpoint:      true,
+		ServerOsUpdateCustomEndpoint:    true,
+		RunCommandCustomEndpoint:        true,
+		ScfCustomEndpoint:               true,
+		SfsCustomEndpoint:               true,
+		SKECustomEndpoint:               true,
+		SQLServerFlexCustomEndpoint:     true,
+		IaaSAlphaCustomEndpoint:         true,
+		IaaSCustomEndpoint:              true,
+		TokenCustomEndpoint:             true,
+		IntakeCustomEndpoint:            true,
+		LogsCustomEndpoint:              true,
+		TelemetryRouterCustomEndpoint:   true,
+		CDNCustomEndpoint:               true,
+		VpnCustomEndpoint:               true,
+		ContainerRegistryCustomEndpoint: true,
+		TelemetryLinkCustomEndpoint:     true,
 	}
 	for _, mod := range mods {
 		mod(model)
@@ -152,6 +158,7 @@ func TestParseInput(t *testing.T) {
 				model.LoadBalancerCustomEndpoint = false
 				model.LogMeCustomEndpoint = false
 				model.MariaDBCustomEndpoint = false
+				model.ModelExperimentsCustomEndpoint = false
 				model.ObjectStorageCustomEndpoint = false
 				model.ObservabilityCustomEndpoint = false
 				model.OpenSearchCustomEndpoint = false
@@ -176,6 +183,8 @@ func TestParseInput(t *testing.T) {
 				model.TelemetryRouterCustomEndpoint = false
 				model.CDNCustomEndpoint = false
 				model.VpnCustomEndpoint = false
+				model.ContainerRegistryCustomEndpoint = false
+				model.TelemetryLinkCustomEndpoint = false
 			}),
 		},
 		{
@@ -299,6 +308,16 @@ func TestParseInput(t *testing.T) {
 			}),
 		},
 		{
+			description: "container registry custom endpoint empty",
+			flagValues: fixtureFlagValues(func(flagValues map[string]bool) {
+				flagValues[containerRegistryCustomEndpointFlag] = false
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.ContainerRegistryCustomEndpoint = false
+			}),
+		},
+		{
 			description: "service account custom endpoint empty",
 			flagValues: fixtureFlagValues(func(flagValues map[string]bool) {
 				flagValues[serviceAccountCustomEndpointFlag] = false
@@ -306,6 +325,16 @@ func TestParseInput(t *testing.T) {
 			isValid: true,
 			expectedModel: fixtureInputModel(func(model *inputModel) {
 				model.ServiceAccountCustomEndpoint = false
+			}),
+		},
+		{
+			description: "model experiments custom endpoint empty",
+			flagValues: fixtureFlagValues(func(flagValues map[string]bool) {
+				flagValues[modelExperimentsCustomEndpointFlag] = false
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.ModelExperimentsCustomEndpoint = false
 			}),
 		},
 		{
@@ -426,6 +455,16 @@ func TestParseInput(t *testing.T) {
 			isValid: true,
 			expectedModel: fixtureInputModel(func(model *inputModel) {
 				model.VpnCustomEndpoint = false
+			}),
+		},
+		{
+			description: "telemetrylink custom endpoint empty",
+			flagValues: fixtureFlagValues(func(flagValues map[string]bool) {
+				flagValues[telemetryLinkCustomEndpointFlag] = false
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.TelemetryLinkCustomEndpoint = false
 			}),
 		},
 	}

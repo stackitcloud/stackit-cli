@@ -185,6 +185,13 @@ func TestOutputResult(t *testing.T) {
 			wantErr: false,
 		},
 		{
+			name: "default output with labels",
+			args: args{outputFormat: "default", instance: &telemetryrouter.TelemetryRouterResponse{
+				ResourceLabels: &map[string]string{"env": "prod", "team": "sre"},
+			}},
+			wantErr: false,
+		},
+		{
 			name:    "json output",
 			args:    args{outputFormat: print.JSONOutputFormat, instance: &telemetryrouter.TelemetryRouterResponse{}},
 			wantErr: false,

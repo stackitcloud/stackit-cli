@@ -29,6 +29,7 @@ const (
 	displayNameFlag = "display-name"
 	descriptionFlag = "description"
 	filterFlag      = "filter"
+	labelsFlag      = "labels"
 )
 
 type inputModel struct {
@@ -37,6 +38,7 @@ type inputModel struct {
 	DisplayName *string
 	Description *string
 	Filter      *telemetryrouter.ConfigFilterPatch
+	Labels      *map[string]string
 }
 
 func NewCmd(params *types.CmdParams) *cobra.Command {
@@ -52,6 +54,9 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			examples.NewExample(
 				`Update the description of the Telemetry Router instance with ID "xxx"`,
 				"$ stackit beta telemetry-router instance update xxx --description new-description"),
+			examples.NewExample(
+				`Update the labels of the Telemetry Router instance with ID "xxx"`,
+				`$ stackit beta telemetry-router instance update xxx --labels "env=prod,team=sre"`),
 			examples.NewExample(
 				`Replace the filter attributes of the Telemetry Router instance with ID "xxx" with a filter configuration sourced from a JSON file so it only routes telemetry data for HTTP GET or HEAD requests, matched at the resource level; `+
 					`use "stackit beta telemetry-router instance generate-filter --instance-id xxx" to generate a starting point from the instance's current filter`,
@@ -131,6 +136,7 @@ func configureFlags(cmd *cobra.Command) {
 			`the filter without changing its attributes (example: {"disabled": true}). Run "stackit beta telemetry-router instance generate-filter --instance-id <id>" `+
 			`to generate a starting point from the instance's current filter. Clearing all filter attributes is not supported; `+
 			`an empty "attributes" list leaves the existing attributes unchanged.`)
+	cmd.Flags().StringToString(labelsFlag, nil, `Labels in key=value format, separated by commas. Replaces all existing labels. Example: --labels "key1=value1,key2=value2".`)
 }
 
 func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inputModel, error) {
@@ -144,6 +150,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 	displayName := flags.FlagToStringPointer(p, cmd, displayNameFlag)
 	description := flags.FlagToStringPointer(p, cmd, descriptionFlag)
 	filterValue := flags.FlagToStringPointer(p, cmd, filterFlag)
+	labels := flags.FlagToStringToStringPointer(p, cmd, labelsFlag)
 
 	var filter *telemetryrouter.ConfigFilterPatch
 	if filterValue != nil {
@@ -155,7 +162,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 		filter = parsedFilter
 	}
 
-	if displayName == nil && description == nil && filter == nil {
+	if displayName == nil && description == nil && filter == nil && labels == nil {
 		return nil, &errors.EmptyUpdateError{}
 	}
 
@@ -165,6 +172,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 		DisplayName:     displayName,
 		Description:     description,
 		Filter:          filter,
+		Labels:          labels,
 	}
 
 	p.DebugInputModel(model)
@@ -177,9 +185,10 @@ func buildRequest(ctx context.Context, model *inputModel, apiClient telemetryrou
 
 	// Partial update: fields which are not set (nil) are left unchanged on API side
 	return req.PartialUpdateTelemetryRouterPayload(telemetryrouter.PartialUpdateTelemetryRouterPayload{
-		DisplayName: model.DisplayName,
-		Description: model.Description,
-		Filter:      model.Filter,
+		DisplayName:    model.DisplayName,
+		Description:    model.Description,
+		Filter:         model.Filter,
+		ResourceLabels: model.Labels,
 	})
 }
 

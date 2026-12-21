@@ -2,6 +2,7 @@ package list
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -103,6 +104,55 @@ func TestParseInput(t *testing.T) {
 			}),
 			isValid: false,
 		},
+		{
+			description: "with label selector",
+			argValues:   []string{},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[labelSelectorFlag] = "env=prod,team=net"
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.LabelSelector = &map[string]string{
+					"env":  "prod",
+					"team": "net",
+				}
+			}),
+		},
+		{
+			description: "invalid label selector",
+			argValues:   []string{},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[labelSelectorFlag] = "invalid"
+			}),
+			isValid: false,
+		},
+		{
+			description: "with limit",
+			argValues:   []string{},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[limitFlag] = "5"
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.Limit = new(int64(5))
+			}),
+		},
+		{
+			description: "invalid limit 0",
+			argValues:   []string{},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[limitFlag] = "0"
+			}),
+			isValid: false,
+		},
+		{
+			description: "invalid limit negative",
+			argValues:   []string{},
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[limitFlag] = "-1"
+			}),
+			isValid: false,
+		},
 	}
 
 	for _, tt := range tests {
@@ -124,6 +174,21 @@ func TestBuildRequest(t *testing.T) {
 			description:    "base",
 			model:          fixtureInputModel(),
 			expectedResult: fixtureRequest(),
+		},
+		{
+			description: "with label selector",
+			model: fixtureInputModel(func(model *inputModel) {
+				model.LabelSelector = &map[string]string{
+					"env":  "prod",
+					"team": "net",
+				}
+			}),
+			expectedResult: fixtureRequest(func(request *vpn.ApiListGatewayConnectionsRequest) {
+				*request = request.LabelSelector(map[string]string{
+					"env":  "prod",
+					"team": "net",
+				})
+			}),
 		},
 	}
 
@@ -172,7 +237,6 @@ func TestOutputResult(t *testing.T) {
 			resp: &vpn.ConnectionList{
 				Connections: nil,
 			},
-			wantErr: true,
 		},
 		{
 			description: "with entries",
@@ -196,6 +260,26 @@ func TestOutputResult(t *testing.T) {
 				},
 			},
 		},
+		{
+			description: "with limit truncation",
+			model: fixtureInputModel(func(model *inputModel) {
+				model.Limit = new(int64(1))
+			}),
+			resp: &vpn.ConnectionList{
+				Connections: []vpn.ConnectionResponse{
+					{
+						Id:          new("conn-1"),
+						DisplayName: "test-conn-1",
+						Enabled:     new(true),
+					},
+					{
+						Id:          new("conn-2"),
+						DisplayName: "test-conn-2",
+						Enabled:     new(false),
+					},
+				},
+			},
+		},
 	}
 
 	for _, tt := range tests {
@@ -205,6 +289,21 @@ func TestOutputResult(t *testing.T) {
 			err := outputResult(params.Printer, tt.model, tt.resp)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("outputResult() error = %v, wantErr %v", err, tt.wantErr)
+			}
+
+			if (tt.description == "empty list" || tt.description == "nil connections") && !strings.Contains(params.Err.String(), "No VPN connections found") {
+				t.Errorf("expected no-connections message, got stderr %q", params.Err.String())
+			}
+
+			if (tt.description == "empty list" || tt.description == "nil connections") && params.Out.Len() != 0 {
+				t.Errorf("expected no table output, got %q", params.Out.String())
+			}
+
+			if tt.description == "with limit truncation" {
+				out := params.Out.String()
+				if !strings.Contains(out, "conn-1") || strings.Contains(out, "conn-2") {
+					t.Errorf("expected output to contain only conn-1, got:\n%s", out)
+				}
 			}
 		})
 	}

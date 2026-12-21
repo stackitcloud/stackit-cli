@@ -133,6 +133,16 @@ func TestParseInput(t *testing.T) {
 			isValid:     false,
 		},
 		{
+			description: "with labels",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[labelsFlag] = "env=prod,team=sre"
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.Labels = &map[string]string{"env": "prod", "team": "sre"}
+			}),
+		},
+		{
 			description: "no filter at all still works, Filter stays nil",
 			flagValues:  fixtureFlagValues(),
 			isValid:     true,
@@ -244,6 +254,17 @@ func TestBuildRequest(t *testing.T) {
 				Filter: &telemetryrouter.ConfigFilter{
 					Attributes: []telemetryrouter.ConfigFilterAttributes{testConfigFilterAttribute1, testConfigFilterAttribute2},
 				},
+			}),
+		},
+		{
+			description: "with labels",
+			model: fixtureInputModel(func(model *inputModel) {
+				model.Labels = &map[string]string{"env": "prod"}
+			}),
+			expectedRequest: fixtureRequest().CreateTelemetryRouterPayload(telemetryrouter.CreateTelemetryRouterPayload{
+				DisplayName:    testDisplayName,
+				Description:    new(testDescription),
+				ResourceLabels: &map[string]string{"env": "prod"},
 			}),
 		},
 	}

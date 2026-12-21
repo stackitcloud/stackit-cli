@@ -183,6 +183,25 @@ func TestParseInput(t *testing.T) {
 			},
 		},
 		{
+			description: "labels only",
+			argValues:   fixtureArgValues(),
+			flagValues: map[string]string{
+				globalflags.ProjectIdFlag: testProjectId,
+				globalflags.RegionFlag:    testRegion,
+				labelsFlag:                "env=prod,team=sre",
+			},
+			isValid: true,
+			expectedModel: &inputModel{
+				GlobalFlagModel: &globalflags.GlobalFlagModel{
+					ProjectId: testProjectId,
+					Region:    testRegion,
+					Verbosity: globalflags.VerbosityDefault,
+				},
+				InstanceId: testInstanceId,
+				Labels:     &map[string]string{"env": "prod", "team": "sre"},
+			},
+		},
+		{
 			description: "project id missing",
 			argValues:   fixtureArgValues(),
 			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
@@ -320,6 +339,17 @@ func TestBuildRequest(t *testing.T) {
 				Filter: &telemetryrouter.ConfigFilterPatch{
 					Attributes: []telemetryrouter.ConfigFilterAttributes{testConfigFilterAttribute1, testConfigFilterAttribute2},
 				},
+			}),
+		},
+		{
+			description: "with labels",
+			model: fixtureInputModel(func(model *inputModel) {
+				model.Labels = &map[string]string{"env": "prod"}
+			}),
+			expectedRequest: fixtureRequest().PartialUpdateTelemetryRouterPayload(telemetryrouter.PartialUpdateTelemetryRouterPayload{
+				DisplayName:    new("name"),
+				Description:    new("Example"),
+				ResourceLabels: &map[string]string{"env": "prod"},
 			}),
 		},
 	}
