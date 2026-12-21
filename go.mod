@@ -46,7 +46,7 @@ require (
 	github.com/stackitcloud/stackit-sdk-go/services/telemetryrouter v0.7.3
 	github.com/stackitcloud/stackit-sdk-go/services/valkey v0.4.2
 	github.com/stackitcloud/stackit-sdk-go/services/vpn v0.16.3
-	github.com/zalando/go-keyring v0.2.8
+	github.com/zalando/go-keyring v0.2.9
 	golang.org/x/mod v0.44.0
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/term v0.48.0
