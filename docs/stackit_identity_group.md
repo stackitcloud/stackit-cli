@@ -34,5 +34,6 @@ stackit identity group [flags]
 * [stackit identity group delete](./stackit_identity_group_delete.md)	 - Deletes an Identity group
 * [stackit identity group describe](./stackit_identity_group_describe.md)	 - Shows details of a group
 * [stackit identity group list](./stackit_identity_group_list.md)	 - Lists all groups
+* [stackit identity group member](./stackit_identity_group_member.md)	 - Provides functionality for Identity group members
 * [stackit identity group update](./stackit_identity_group_update.md)	 - Updates an Identity group
 

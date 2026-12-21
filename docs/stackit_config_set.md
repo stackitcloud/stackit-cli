@@ -39,6 +39,7 @@ stackit config set [flags]
   -h, --help[=true|false]                                          Help for "stackit config set"
       --iaas-alpha-custom-endpoint string                          IaaS Alpha API base URL, used in calls to this API
       --iaas-custom-endpoint string                                IaaS API base URL, used in calls to this API
+      --identity-custom-endpoint string                            Identity API base URL, used in calls to this API
       --identity-provider-custom-client-id string                  Identity Provider client ID, used for user authentication
       --identity-provider-custom-well-known-configuration string   Identity Provider well-known OpenID configuration URL, used for user authentication
       --intake-custom-endpoint string                              Intake API base URL, used in calls to this API

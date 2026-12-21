@@ -5,6 +5,7 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/cmd/identity/group/delete"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/identity/group/describe"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/identity/group/list"
+	"github.com/stackitcloud/stackit-cli/internal/cmd/identity/group/member"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/identity/group/update"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/args"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/types"
@@ -32,4 +33,5 @@ func addSubcommands(cmd *cobra.Command, params *types.CmdParams) {
 	cmd.AddCommand(create.NewCmd(params))
 	cmd.AddCommand(update.NewCmd(params))
 	cmd.AddCommand(delete.NewCmd(params))
+	cmd.AddCommand(member.NewCmd(params))
 }
