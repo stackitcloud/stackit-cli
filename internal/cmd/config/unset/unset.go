@@ -35,6 +35,7 @@ const (
 	loadBalancerCustomEndpointFlag      = "load-balancer-custom-endpoint"
 	logMeCustomEndpointFlag             = "logme-custom-endpoint"
 	mariaDBCustomEndpointFlag           = "mariadb-custom-endpoint"
+	modelExperimentsCustomEndpointFlag  = "model-experiments-custom-endpoint"
 	mongoDBFlexCustomEndpointFlag       = "mongodbflex-custom-endpoint"
 	objectStorageCustomEndpointFlag     = "object-storage-custom-endpoint"
 	observabilityCustomEndpointFlag     = "observability-custom-endpoint"
@@ -62,6 +63,8 @@ const (
 	telemetryRouterCustomEndpointFlag   = "telemetry-router-custom-endpoint"
 	cdnCustomEndpointFlag               = "cdn-custom-endpoint"
 	vpnCustomEndpointFlag               = "vpn-custom-endpoint"
+	containerRegistryCustomEndpointFlag = "container-registry-custom-endpoint"
+	telemetryLinkCustomEndpointFlag     = "telemetrylink-custom-endpoint"
 )
 
 var (
@@ -91,6 +94,7 @@ type inputModel struct {
 	LoadBalancerCustomEndpoint      bool
 	LogMeCustomEndpoint             bool
 	MariaDBCustomEndpoint           bool
+	ModelExperimentsCustomEndpoint  bool
 	MongoDBFlexCustomEndpoint       bool
 	ObjectStorageCustomEndpoint     bool
 	ObservabilityCustomEndpoint     bool
@@ -118,6 +122,8 @@ type inputModel struct {
 	TelemetryRouterCustomEndpoint   bool
 	CDNCustomEndpoint               bool
 	VpnCustomEndpoint               bool
+	ContainerRegistryCustomEndpoint bool
+	TelemetryLinkCustomEndpoint     bool
 }
 
 func NewCmd(params *types.CmdParams) *cobra.Command {
@@ -218,6 +224,10 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 
 			if model.MariaDBCustomEndpoint {
 				viper.Set(config.MariaDBCustomEndpointKey, "")
+			}
+
+			if model.ModelExperimentsCustomEndpoint {
+				viper.Set(config.ModelExperimentsCustomEndpointKey, "")
 			}
 
 			if model.MongoDBFlexCustomEndpoint {
@@ -324,6 +334,14 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 				viper.Set(config.VPNCustomEndpointKey, "")
 			}
 
+			if model.TelemetryLinkCustomEndpoint {
+				viper.Set(config.TelemetryLinkCustomEndpointKey, "")
+			}
+
+			if model.ContainerRegistryCustomEndpoint {
+				viper.Set(config.ContainerRegistryCustomEndpointKey, "")
+			}
+
 			err := config.Write()
 			if err != nil {
 				return fmt.Errorf("write config to file: %w", err)
@@ -359,6 +377,7 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().Bool(loadBalancerCustomEndpointFlag, false, "Load Balancer API base URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(logMeCustomEndpointFlag, false, "LogMe API base URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(mariaDBCustomEndpointFlag, false, "MariaDB API base URL. If unset, uses the default base URL")
+	cmd.Flags().Bool(modelExperimentsCustomEndpointFlag, false, "Model Experiments API base URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(mongoDBFlexCustomEndpointFlag, false, "MongoDB Flex API base URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(objectStorageCustomEndpointFlag, false, "Object Storage API base URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(openSearchCustomEndpointFlag, false, "OpenSearch API base URL. If unset, uses the default base URL")
@@ -385,6 +404,8 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().Bool(sfsCustomEndpointFlag, false, "SFS API base URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(cdnCustomEndpointFlag, false, "Custom CDN endpoint URL. If unset, uses the default base URL")
 	cmd.Flags().Bool(vpnCustomEndpointFlag, false, "VPN API base URL. If unset, uses the default base URL")
+	cmd.Flags().Bool(containerRegistryCustomEndpointFlag, false, "Container Registry API base URL. If unset, uses the default base URL")
+	cmd.Flags().Bool(telemetryLinkCustomEndpointFlag, false, "TelemetryLink API base URL. If unset, uses the default base URL")
 }
 
 func parseInput(p *print.Printer, cmd *cobra.Command) *inputModel {
@@ -409,6 +430,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command) *inputModel {
 		LoadBalancerCustomEndpoint:      flags.FlagToBoolValue(p, cmd, loadBalancerCustomEndpointFlag),
 		LogMeCustomEndpoint:             flags.FlagToBoolValue(p, cmd, logMeCustomEndpointFlag),
 		MariaDBCustomEndpoint:           flags.FlagToBoolValue(p, cmd, mariaDBCustomEndpointFlag),
+		ModelExperimentsCustomEndpoint:  flags.FlagToBoolValue(p, cmd, modelExperimentsCustomEndpointFlag),
 		MongoDBFlexCustomEndpoint:       flags.FlagToBoolValue(p, cmd, mongoDBFlexCustomEndpointFlag),
 		ObjectStorageCustomEndpoint:     flags.FlagToBoolValue(p, cmd, objectStorageCustomEndpointFlag),
 		ObservabilityCustomEndpoint:     flags.FlagToBoolValue(p, cmd, observabilityCustomEndpointFlag),
@@ -436,6 +458,8 @@ func parseInput(p *print.Printer, cmd *cobra.Command) *inputModel {
 		TelemetryRouterCustomEndpoint:   flags.FlagToBoolValue(p, cmd, telemetryRouterCustomEndpointFlag),
 		CDNCustomEndpoint:               flags.FlagToBoolValue(p, cmd, cdnCustomEndpointFlag),
 		VpnCustomEndpoint:               flags.FlagToBoolValue(p, cmd, vpnCustomEndpointFlag),
+		ContainerRegistryCustomEndpoint: flags.FlagToBoolValue(p, cmd, containerRegistryCustomEndpointFlag),
+		TelemetryLinkCustomEndpoint:     flags.FlagToBoolValue(p, cmd, telemetryLinkCustomEndpointFlag),
 	}
 
 	p.DebugInputModel(model)

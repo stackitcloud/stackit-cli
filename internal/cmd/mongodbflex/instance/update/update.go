@@ -53,7 +53,7 @@ type inputModel struct {
 	BackupSchedule *string
 	FlavorId       *string
 	StorageClass   *string
-	StorageSize    *int32
+	StorageSize    *int64
 	Version        *string
 	Type           *string
 	CPU            *int32 // Deprecated: Will be removed after 2027-03-07.
@@ -140,7 +140,7 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().String(backupScheduleFlag, "", "Backup schedule")
 	cmd.Flags().String(flavorIdFlag, "", "ID of the flavor")
 	cmd.Flags().String(storageClassFlag, "", "Storage class")
-	cmd.Flags().Int32(storageSizeFlag, 0, "Storage size (in GB)")
+	cmd.Flags().Int64(storageSizeFlag, 0, "Storage size (in GB)")
 	cmd.Flags().String(versionFlag, "", "Version")
 	cmd.Flags().Int32(cpuFlag, 0, "Number of CPUs")        // Deprecated: Will be removed after 2027-03-07.
 	cmd.Flags().Int32(ramFlag, 0, "Amount of RAM (in GB)") // Deprecated: Will be removed after 2027-03-07.
@@ -171,7 +171,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, inputArgs []string) (*inpu
 	acl := flags.FlagToStringSlicePointer(p, cmd, aclFlag)
 	backupSchedule := flags.FlagToStringPointer(p, cmd, backupScheduleFlag)
 	storageClass := flags.FlagToStringPointer(p, cmd, storageClassFlag)
-	storageSize := flags.FlagToInt32Pointer(p, cmd, storageSizeFlag)
+	storageSize := flags.FlagToInt64Pointer(p, cmd, storageSizeFlag)
 	version := flags.FlagToStringPointer(p, cmd, versionFlag)
 	instanceType := typeFlag.Ptr()
 

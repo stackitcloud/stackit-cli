@@ -18,13 +18,17 @@ stackit beta vpn gateway list [flags]
 
   List up to 4 vpn gateways
   $ stackit beta vpn gateway list --limit 4
+
+  List all vpn gateways with specific labels
+  $ stackit beta vpn gateway list --label-selector key1=value1,key2=value2
 ```
 
 ### Options
 
 ```
-  -h, --help[=true|false]   Help for "stackit beta vpn gateway list"
-      --limit int           Maximum number of entries to list
+  -h, --help[=true|false]               Help for "stackit beta vpn gateway list"
+      --label-selector stringToString   Filter gateways by labels in key=value format, separated by commas (default [])
+      --limit int                       Maximum number of entries to list
 ```
 
 ### Options inherited from parent commands

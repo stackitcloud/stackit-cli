@@ -275,6 +275,28 @@ func TestParseInput(t *testing.T) {
 				model.ACL = []string{"198.51.100.14/24", "198.51.100.14/32"}
 			}),
 		},
+		{
+			description: "retention days only",
+			argValues:   fixtureArgValues(),
+			flagValues: fixtureRequiredFlagValues(func(flagValues map[string]string) {
+				flagValues[retentionDaysFlag] = "40"
+			}),
+			isValid: true,
+			expectedModel: fixtureRequiredInputModel(func(model *inputModel) {
+				model.RetentionDays = utils.Ptr(int32(40))
+			}),
+		},
+		{
+			description: "all values with retention days",
+			argValues:   fixtureArgValues(),
+			flagValues: fixtureStandardFlagValues(func(flagValues map[string]string) {
+				flagValues[retentionDaysFlag] = "40"
+			}),
+			isValid: true,
+			expectedModel: fixtureStandardInputModel(func(model *inputModel) {
+				model.RetentionDays = utils.Ptr(int32(40))
+			}),
+		},
 	}
 
 	for _, tt := range tests {

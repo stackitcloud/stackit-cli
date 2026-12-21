@@ -155,7 +155,7 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().String(storageClassFlag, "", "Storage class.") // remove after 2027-01-31
 	cmd.Flags().Int64(storageSizeFlag, 0, "Storage size (in GB)")
 	cmd.Flags().String(versionFlag, "", "Version")
-	cmd.Flags().String(retentionDaysFlag, "", "The days for how long the backup files should be stored before cleaned up (32 to 90).")
+	cmd.Flags().Int32(retentionDaysFlag, 0, "The days for how long the backup files should be stored before cleaned up (32 to 90).")
 	typeFlag.Register(cmd.Flags())
 
 	// remove after 2027-01-31

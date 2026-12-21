@@ -23,23 +23,24 @@ const (
 	IdentityProviderCustomClientIdKey               = "identity_provider_custom_client_id"
 	AllowedUrlDomainKey                             = "allowed_url_domain"
 
-	AuthorizationCustomEndpointKey = "authorization_custom_endpoint"
-	AutomationCustomEndpointKey    = "automation_custom_endpoint"
-	AlbCustomEndpoint              = "alb_custom _endpoint"
-	AlbWafCustomEndpointKey        = "alb_waf_custom_endpoint"
-	DNSCustomEndpointKey           = "dns_custom_endpoint"
-	EdgeCustomEndpointKey          = "edge_custom_endpoint"
-	IdentityCustomEndpointKey      = "identity_custom_endpoint"
-	LoadBalancerCustomEndpointKey  = "load_balancer_custom_endpoint"
-	LogMeCustomEndpointKey         = "logme_custom_endpoint"
-	MariaDBCustomEndpointKey       = "mariadb_custom_endpoint"
-	MongoDBFlexCustomEndpointKey   = "mongodbflex_custom_endpoint"
-	ObjectStorageCustomEndpointKey = "object_storage_custom_endpoint"
-	ObservabilityCustomEndpointKey = "observability_custom_endpoint"
-	OpenSearchCustomEndpointKey    = "opensearch_custom_endpoint"
-	PostgresFlexCustomEndpointKey  = "postgresflex_custom_endpoint"
-	RabbitMQCustomEndpointKey      = "rabbitmq_custom_endpoint"
-	ScfCustomEndpointKey           = "scf_custom_endpoint"
+	AuthorizationCustomEndpointKey    = "authorization_custom_endpoint"
+	AutomationCustomEndpointKey       = "automation_custom_endpoint"
+	AlbCustomEndpoint                 = "alb_custom _endpoint"
+	AlbWafCustomEndpointKey           = "alb_waf_custom_endpoint"
+	DNSCustomEndpointKey              = "dns_custom_endpoint"
+	IdentityCustomEndpointKey         = "identity_custom_endpoint"
+	EdgeCustomEndpointKey             = "edge_custom_endpoint"
+	LoadBalancerCustomEndpointKey     = "load_balancer_custom_endpoint"
+	LogMeCustomEndpointKey            = "logme_custom_endpoint"
+	MariaDBCustomEndpointKey          = "mariadb_custom_endpoint"
+	ModelExperimentsCustomEndpointKey = "model_experiments_custom_endpoint"
+	MongoDBFlexCustomEndpointKey      = "mongodbflex_custom_endpoint"
+	ObjectStorageCustomEndpointKey    = "object_storage_custom_endpoint"
+	ObservabilityCustomEndpointKey    = "observability_custom_endpoint"
+	OpenSearchCustomEndpointKey       = "opensearch_custom_endpoint"
+	PostgresFlexCustomEndpointKey     = "postgresflex_custom_endpoint"
+	RabbitMQCustomEndpointKey         = "rabbitmq_custom_endpoint"
+	ScfCustomEndpointKey              = "scf_custom_endpoint"
 	// Deprecated: Will be removed after 2027-08-31.
 	RedisCustomEndpointKey             = "redis_custom_endpoint"
 	ResourceManagerEndpointKey         = "resource_manager_custom_endpoint"
@@ -62,7 +63,9 @@ const (
 	LogsCustomEndpointKey              = "logs_custom_endpoint"
 	TelemetryRouterCustomEndpointKey   = "telemetry_router_custom_endpoint"
 	ValkeyCustomEndpointKey            = "valkey_custom_endpoint"
+	ContainerRegistryCustomEndpointKey = "container_registry_custom_endpoint"
 	VPNCustomEndpointKey               = "vpn_custom_endpoint"
+	TelemetryLinkCustomEndpointKey     = "telemetrylink_custom_endpoint"
 
 	ProjectNameKey     = "project_name"
 	DefaultProfileName = "default"
@@ -122,6 +125,7 @@ var ConfigKeys = []string{
 	OpenSearchCustomEndpointKey,
 	PostgresFlexCustomEndpointKey,
 	RabbitMQCustomEndpointKey,
+	ModelExperimentsCustomEndpointKey,
 	RedisCustomEndpointKey,
 	ResourceManagerEndpointKey,
 	RunCommandCustomEndpointKey,
@@ -137,7 +141,9 @@ var ConfigKeys = []string{
 	TelemetryRouterCustomEndpointKey,
 	TokenCustomEndpointKey,
 	ValkeyCustomEndpointKey,
+	ContainerRegistryCustomEndpointKey,
 	VPNCustomEndpointKey,
+	TelemetryLinkCustomEndpointKey,
 }
 
 var defaultConfigFolderPath string
@@ -243,7 +249,10 @@ func setConfigDefaults() {
 	viper.SetDefault(TelemetryRouterCustomEndpointKey, "")
 	viper.SetDefault(CDNCustomEndpointKey, "")
 	viper.SetDefault(ValkeyCustomEndpointKey, "")
+	viper.SetDefault(ContainerRegistryCustomEndpointKey, "")
 	viper.SetDefault(VPNCustomEndpointKey, "")
+	viper.SetDefault(ModelExperimentsCustomEndpointKey, "")
+	viper.SetDefault(TelemetryLinkCustomEndpointKey, "")
 }
 
 func getConfigFilePath(configFolder string) string {

@@ -169,6 +169,13 @@ func TestOutputResult(t *testing.T) {
 			wantErr: false,
 		},
 		{
+			name: "default output with labels",
+			args: args{outputFormat: "default", instance: &logs.LogsInstance{
+				Labels: &map[string]string{"env": "prod", "team": "sre"},
+			}},
+			wantErr: false,
+		},
+		{
 			name:    "json output",
 			args:    args{outputFormat: print.JSONOutputFormat, instance: &logs.LogsInstance{}},
 			wantErr: false,

@@ -33,6 +33,7 @@ stackit config unset [flags]
       --authorization-custom-endpoint[=true|false]                       Authorization API base URL. If unset, uses the default base URL
       --automation-custom-endpoint[=true|false]                          Automation API base URL. If unset, uses the default base URL
       --cdn-custom-endpoint[=true|false]                                 Custom CDN endpoint URL. If unset, uses the default base URL
+      --container-registry-custom-endpoint[=true|false]                  Container Registry API base URL. If unset, uses the default base URL
       --dns-custom-endpoint[=true|false]                                 DNS API base URL. If unset, uses the default base URL
       --edge-custom-endpoint[=true|false]                                Edge API base URL. If unset, uses the default base URL
   -h, --help[=true|false]                                                Help for "stackit config unset"
@@ -46,6 +47,7 @@ stackit config unset [flags]
       --logme-custom-endpoint[=true|false]                               LogMe API base URL. If unset, uses the default base URL
       --logs-custom-endpoint[=true|false]                                Logs API base URL. If unset, uses the default base URL
       --mariadb-custom-endpoint[=true|false]                             MariaDB API base URL. If unset, uses the default base URL
+      --model-experiments-custom-endpoint[=true|false]                   Model Experiments API base URL. If unset, uses the default base URL
       --mongodbflex-custom-endpoint[=true|false]                         MongoDB Flex API base URL. If unset, uses the default base URL
       --object-storage-custom-endpoint[=true|false]                      Object Storage API base URL. If unset, uses the default base URL
       --observability-custom-endpoint[=true|false]                       Observability API base URL. If unset, uses the default base URL
@@ -69,6 +71,7 @@ stackit config unset [flags]
       --ske-custom-endpoint[=true|false]                                 SKE API base URL. If unset, uses the default base URL
       --sqlserverflex-custom-endpoint[=true|false]                       SQLServer Flex API base URL. If unset, uses the default base URL
       --telemetry-router-custom-endpoint[=true|false]                    Telemetry Router API base URL. If unset, uses the default base URL
+      --telemetrylink-custom-endpoint[=true|false]                       TelemetryLink API base URL. If unset, uses the default base URL
       --token-custom-endpoint[=true|false]                               Custom token endpoint of the Service Account API, which is used to request access tokens when the service account authentication is activated. Not relevant for user authentication.
       --verbosity[=true|false]                                           Verbosity of the CLI
       --vpn-custom-endpoint[=true|false]                                 VPN API base URL. If unset, uses the default base URL

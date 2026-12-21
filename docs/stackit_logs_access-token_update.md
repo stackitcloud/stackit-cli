@@ -18,15 +18,19 @@ stackit logs access-token update ACCESS_TOKEN_ID [flags]
 
   Update access token with ID "xxx" with new description "Access token for Service XY"
   $ stackit logs access-token update xxx --instance-id yyy --description "Access token for Service XY"
+
+  Update the labels of the access token with ID "xxx"
+  $ stackit logs access-token update xxx --instance-id yyy --labels "env=prod,team=sre"
 ```
 
 ### Options
 
 ```
-      --description string    Description of the access token
-      --display-name string   Display name for the access token
-  -h, --help[=true|false]     Help for "stackit logs access-token update"
-      --instance-id string    ID of the Logs instance
+      --description string      Description of the access token
+      --display-name string     Display name for the access token
+  -h, --help[=true|false]       Help for "stackit logs access-token update"
+      --instance-id string      ID of the Logs instance
+      --labels stringToString   Labels in key=value format, separated by commas. Replaces all existing labels. Example: --labels "key1=value1,key2=value2". (default [])
 ```
 
 ### Options inherited from parent commands

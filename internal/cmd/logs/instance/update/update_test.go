@@ -170,6 +170,25 @@ func TestParseInput(t *testing.T) {
 			},
 		},
 		{
+			description: "labels only",
+			argValues:   fixtureArgValues(),
+			flagValues: map[string]string{
+				globalflags.ProjectIdFlag: testProjectId,
+				globalflags.RegionFlag:    testRegion,
+				labelsFlag:                "env=prod,team=sre",
+			},
+			isValid: true,
+			expectedModel: &inputModel{
+				GlobalFlagModel: &globalflags.GlobalFlagModel{
+					ProjectId: testProjectId,
+					Region:    testRegion,
+					Verbosity: globalflags.VerbosityDefault,
+				},
+				InstanceID: testInstanceId,
+				Labels:     &map[string]string{"env": "prod", "team": "sre"},
+			},
+		},
+		{
 			description: "project id missing",
 			argValues:   fixtureArgValues(),
 			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
@@ -237,6 +256,19 @@ func TestBuildRequest(t *testing.T) {
 			},
 			expectedRequest: testClient.DefaultAPI.UpdateLogsInstance(testCtx, testProjectId, testRegion, testInstanceId).
 				UpdateLogsInstancePayload(logs.UpdateLogsInstancePayload{}),
+		},
+		{
+			description: "with labels",
+			model: fixtureInputModel(func(model *inputModel) {
+				model.Labels = &map[string]string{"env": "prod"}
+			}),
+			expectedRequest: fixtureRequest().UpdateLogsInstancePayload(logs.UpdateLogsInstancePayload{
+				DisplayName:   utils.Ptr("name"),
+				Acl:           []string{"0.0.0.0/0"},
+				RetentionDays: utils.Ptr(int32(60)),
+				Description:   utils.Ptr("Example"),
+				Labels:        &map[string]string{"env": "prod"},
+			}),
 		},
 	}
 

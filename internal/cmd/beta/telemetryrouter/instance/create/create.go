@@ -29,6 +29,7 @@ const (
 	displayNameFlag = "display-name"
 	descriptionFlag = "description"
 	filterFlag      = "filter"
+	labelsFlag      = "labels"
 )
 
 type inputModel struct {
@@ -37,6 +38,7 @@ type inputModel struct {
 	DisplayName string
 	Description *string
 	Filter      *telemetryrouter.ConfigFilter
+	Labels      *map[string]string
 }
 
 func NewCmd(params *types.CmdParams) *cobra.Command {
@@ -52,6 +54,9 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 			examples.NewExample(
 				`Create a Telemetry Router instance with name "my-instance" and a description`,
 				`$ stackit beta telemetry-router instance create --display-name "my-instance" --description "Description of the instance"`),
+			examples.NewExample(
+				`Create a Telemetry Router instance with name "my-instance" and labels`,
+				`$ stackit beta telemetry-router instance create --display-name "my-instance" --labels "env=prod,team=sre"`),
 			examples.NewExample(
 				`Create a Telemetry Router instance with name "my-instance" that only routes telemetry data for HTTP GET or HEAD requests, matched at the resource level, using a filter configuration sourced from a JSON file; `+
 					`use "stackit beta telemetry-router instance generate-filter" to generate a starting point for "./filter.json"; `+
@@ -128,6 +133,7 @@ func configureFlags(cmd *cobra.Command) {
 		`Filter configuration as JSON, of the form {"attributes": [{"key": ..., "level": ..., "matcher": ..., "values": [...]}, ...]}. `+
 			`Can be a JSON string or a file path, if prefixed with "@" (example: @./filter.json). `+
 			`Run "stackit beta telemetry-router instance generate-filter" to generate a starting point.`)
+	cmd.Flags().StringToString(labelsFlag, nil, `Labels in key=value format, separated by commas. Example: --labels "key1=value1,key2=value2".`)
 
 	err := flags.MarkFlagsRequired(cmd, displayNameFlag)
 	cobra.CheckErr(err)
@@ -149,6 +155,7 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 		DisplayName:     flags.FlagToStringValue(p, cmd, displayNameFlag),
 		Description:     flags.FlagToStringPointer(p, cmd, descriptionFlag),
 		Filter:          filter,
+		Labels:          flags.FlagToStringToStringPointer(p, cmd, labelsFlag),
 	}
 
 	p.DebugInputModel(model)
@@ -169,9 +176,10 @@ func parseFilter(p *print.Printer, cmd *cobra.Command) (*telemetryrouter.ConfigF
 func buildRequest(ctx context.Context, model *inputModel, apiClient telemetryrouter.DefaultAPI) telemetryrouter.ApiCreateTelemetryRouterRequest {
 	req := apiClient.CreateTelemetryRouter(ctx, model.ProjectId, model.Region)
 	req = req.CreateTelemetryRouterPayload(telemetryrouter.CreateTelemetryRouterPayload{
-		DisplayName: model.DisplayName,
-		Description: model.Description,
-		Filter:      model.Filter,
+		DisplayName:    model.DisplayName,
+		Description:    model.Description,
+		Filter:         model.Filter,
+		ResourceLabels: model.Labels,
 	})
 
 	return req
