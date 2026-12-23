@@ -3,6 +3,8 @@ package main
 import (
 	"os"
 
+	"github.com/spf13/viper"
+
 	"github.com/stackitcloud/stackit-cli/internal/cmd"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/config"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
@@ -32,6 +34,7 @@ func main() {
 		Date:       date,
 		Fs:         utils.OsFS{},
 		Args:       os.Args[1:],
+		Viper:      viper.GetViper(),
 	}
 	if !cmd.Execute(&params) {
 		os.Exit(1)
