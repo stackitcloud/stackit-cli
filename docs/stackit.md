@@ -35,6 +35,7 @@ stackit [flags]
 * [stackit curl](./stackit_curl.md)	 - Executes an authenticated HTTP request to an endpoint
 * [stackit dns](./stackit_dns.md)	 - Provides functionality for DNS
 * [stackit git](./stackit_git.md)	 - Provides functionality for STACKIT Git
+* [stackit identity](./stackit_identity.md)	 - Provides functionality for STACKIT Identity
 * [stackit image](./stackit_image.md)	 - Manage server images
 * [stackit key-pair](./stackit_key-pair.md)	 - Provides functionality for SSH key pairs
 * [stackit kms](./stackit_kms.md)	 - Provides functionality for KMS

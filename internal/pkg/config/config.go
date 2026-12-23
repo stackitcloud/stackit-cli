@@ -29,6 +29,7 @@ const (
 	AlbWafCustomEndpointKey           = "alb_waf_custom_endpoint"
 	DNSCustomEndpointKey              = "dns_custom_endpoint"
 	EdgeCustomEndpointKey             = "edge_custom_endpoint"
+	IdentityCustomEndpointKey         = "identity_custom_endpoint"
 	LoadBalancerCustomEndpointKey     = "load_balancer_custom_endpoint"
 	LogMeCustomEndpointKey            = "logme_custom_endpoint"
 	MariaDBCustomEndpointKey          = "mariadb_custom_endpoint"
@@ -108,6 +109,7 @@ var ConfigKeys = []string{
 	CDNCustomEndpointKey,
 	DNSCustomEndpointKey,
 	EdgeCustomEndpointKey,
+	IdentityCustomEndpointKey,
 	GitCustomEndpointKey,
 	IaaSAlphaCustomEndpointKey,
 	IaaSCustomEndpointKey,
@@ -217,6 +219,7 @@ func setConfigDefaults() {
 	viper.SetDefault(AllowedUrlDomainKey, AllowedUrlDomainDefault)
 	viper.SetDefault(DNSCustomEndpointKey, "")
 	viper.SetDefault(EdgeCustomEndpointKey, "")
+	viper.SetDefault(IdentityCustomEndpointKey, "")
 	viper.SetDefault(ObservabilityCustomEndpointKey, "")
 	viper.SetDefault(AuthorizationCustomEndpointKey, "")
 	viper.SetDefault(AutomationCustomEndpointKey, "")

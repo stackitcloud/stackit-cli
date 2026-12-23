@@ -14,6 +14,7 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/cmd/curl"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/dns"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/git"
+	"github.com/stackitcloud/stackit-cli/internal/cmd/identity"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/image"
 	keypair "github.com/stackitcloud/stackit-cli/internal/cmd/key-pair"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/kms"
@@ -217,6 +218,7 @@ func addSubcommands(cmd *cobra.Command, params *types.CmdParams) {
 	cmd.AddCommand(sqlserverflex.NewCmd(params))
 	cmd.AddCommand(valkey.NewCmd(params))
 	cmd.AddCommand(containerregistry.NewCmd(params))
+	cmd.AddCommand(identity.NewCmd(params))
 }
 
 // traverseCommands calls f for c and all of its children.
