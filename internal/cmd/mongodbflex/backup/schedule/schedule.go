@@ -117,7 +117,7 @@ func outputResult(p *print.Printer, outputFormat string, instance *mongodbflex.I
 	}
 	if instance.Options != nil {
 		output.DailySnaphotRetentionDays = (*instance.Options)["dailySnapshotRetentionDays"]
-		output.MonthlySnapshotRetentionMonths = (*instance.Options)["monthlySnapshotRetentionDays"]
+		output.MonthlySnapshotRetentionMonths = (*instance.Options)["monthlySnapshotRetentionMonths"]
 		output.PointInTimeWindowHours = (*instance.Options)["pointInTimeWindowHours"]
 		output.SnapshotRetentionDays = (*instance.Options)["snapshotRetentionDays"]
 		output.WeeklySnapshotRetentionWeeks = (*instance.Options)["weeklySnapshotRetentionWeeks"]
