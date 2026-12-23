@@ -30,6 +30,7 @@ stackit beta telemetry-link folder [flags]
 ### SEE ALSO
 
 * [stackit beta telemetry-link](./stackit_beta_telemetry-link.md)	 - Provides functionality for Telemetry Link
+* [stackit beta telemetry-link folder backflush-job](./stackit_beta_telemetry-link_folder_backflush-job.md)	 - Provides functionality for backflush jobs for Telemetry Link within the folder
 * [stackit beta telemetry-link folder create](./stackit_beta_telemetry-link_folder_create.md)	 - Creates a Telemetry Link within the specified folder
 * [stackit beta telemetry-link folder delete](./stackit_beta_telemetry-link_folder_delete.md)	 - Deletes the given Telemetry Link within the specified folder
 * [stackit beta telemetry-link folder describe](./stackit_beta_telemetry-link_folder_describe.md)	 - Shows details of a Telemetry Link within the specified folder

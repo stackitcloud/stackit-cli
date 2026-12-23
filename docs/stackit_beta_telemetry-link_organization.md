@@ -30,6 +30,7 @@ stackit beta telemetry-link organization [flags]
 ### SEE ALSO
 
 * [stackit beta telemetry-link](./stackit_beta_telemetry-link.md)	 - Provides functionality for Telemetry Link
+* [stackit beta telemetry-link organization backflush-job](./stackit_beta_telemetry-link_organization_backflush-job.md)	 - Provides functionality for backflush jobs for Telemetry Link within the organization
 * [stackit beta telemetry-link organization create](./stackit_beta_telemetry-link_organization_create.md)	 - Creates a Telemetry Link within the specified organization
 * [stackit beta telemetry-link organization delete](./stackit_beta_telemetry-link_organization_delete.md)	 - Deletes the given Telemetry Link within the specified organization
 * [stackit beta telemetry-link organization describe](./stackit_beta_telemetry-link_organization_describe.md)	 - Shows details of a Telemetry Link within the specified organization

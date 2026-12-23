@@ -30,6 +30,7 @@ stackit beta telemetry-link project [flags]
 ### SEE ALSO
 
 * [stackit beta telemetry-link](./stackit_beta_telemetry-link.md)	 - Provides functionality for Telemetry Link
+* [stackit beta telemetry-link project backflush-job](./stackit_beta_telemetry-link_project_backflush-job.md)	 - Provides functionality for backflush jobs for Telemetry Link within the project
 * [stackit beta telemetry-link project create](./stackit_beta_telemetry-link_project_create.md)	 - Creates a Telemetry Link within the specified project
 * [stackit beta telemetry-link project delete](./stackit_beta_telemetry-link_project_delete.md)	 - Deletes the given Telemetry Link within the specified project
 * [stackit beta telemetry-link project describe](./stackit_beta_telemetry-link_project_describe.md)	 - Shows details of a Telemetry Link within the specified project

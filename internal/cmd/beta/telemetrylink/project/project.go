@@ -1,6 +1,7 @@
 package project
 
 import (
+	backflushjob "github.com/stackitcloud/stackit-cli/internal/cmd/beta/telemetrylink/project/backflush-job"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/beta/telemetrylink/project/create"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/beta/telemetrylink/project/delete"
 	"github.com/stackitcloud/stackit-cli/internal/cmd/beta/telemetrylink/project/describe"
@@ -30,4 +31,5 @@ func addSubcommands(cmd *cobra.Command, params *types.CmdParams) {
 	cmd.AddCommand(update.NewCmd(params))
 	cmd.AddCommand(delete.NewCmd(params))
 	cmd.AddCommand(describe.NewCmd(params))
+	cmd.AddCommand(backflushjob.NewCmd(params))
 }
