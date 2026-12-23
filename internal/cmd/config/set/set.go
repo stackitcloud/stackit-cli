@@ -26,6 +26,7 @@ const (
 
 	authorizationCustomEndpointFlag     = "authorization-custom-endpoint"
 	automationCustomEndpointFlag        = "automation-custom-endpoint"
+	albCustomEndpointFlag               = "alb-custom-endpoint"
 	albWafCustomEndpointFlag            = "alb-waf-custom-endpoint"
 	dnsCustomEndpointFlag               = "dns-custom-endpoint"
 	edgeCustomEndpointFlag              = "edge-custom-endpoint"
@@ -157,6 +158,7 @@ func configureFlags(cmd *cobra.Command) {
 	cmd.Flags().String(observabilityCustomEndpointFlag, "", "Observability API base URL, used in calls to this API")
 	cmd.Flags().String(authorizationCustomEndpointFlag, "", "Authorization API base URL, used in calls to this API")
 	cmd.Flags().String(automationCustomEndpointFlag, "", "Automation API base URL, used in calls to this API")
+	cmd.Flags().String(albCustomEndpointFlag, "", "ALB API base URL, used in calls to this API")
 	cmd.Flags().String(albWafCustomEndpointFlag, "", "ALB WAF API base URL, used in calls to this API")
 	cmd.Flags().String(dnsCustomEndpointFlag, "", "DNS API base URL, used in calls to this API")
 	cmd.Flags().String(edgeCustomEndpointFlag, "", "Edge API base URL, used in calls to this API")
@@ -207,6 +209,8 @@ func configureFlags(cmd *cobra.Command) {
 	err = viper.BindPFlag(config.AuthorizationCustomEndpointKey, cmd.Flags().Lookup(authorizationCustomEndpointFlag))
 	cobra.CheckErr(err)
 	err = viper.BindPFlag(config.AutomationCustomEndpointKey, cmd.Flags().Lookup(automationCustomEndpointFlag))
+	cobra.CheckErr(err)
+	err = viper.BindPFlag(config.AlbCustomEndpointKey, cmd.Flags().Lookup(albCustomEndpointFlag))
 	cobra.CheckErr(err)
 	err = viper.BindPFlag(config.AlbWafCustomEndpointKey, cmd.Flags().Lookup(albWafCustomEndpointFlag))
 	cobra.CheckErr(err)

@@ -25,7 +25,7 @@ const (
 
 	AuthorizationCustomEndpointKey    = "authorization_custom_endpoint"
 	AutomationCustomEndpointKey       = "automation_custom_endpoint"
-	AlbCustomEndpoint                 = "alb_custom _endpoint"
+	AlbCustomEndpointKey              = "alb_custom_endpoint"
 	AlbWafCustomEndpointKey           = "alb_waf_custom_endpoint"
 	DNSCustomEndpointKey              = "dns_custom_endpoint"
 	EdgeCustomEndpointKey             = "edge_custom_endpoint"
@@ -101,7 +101,7 @@ var ConfigKeys = []string{
 	IdentityProviderCustomClientIdKey,
 	AllowedUrlDomainKey,
 
-	AlbCustomEndpoint,
+	AlbCustomEndpointKey,
 	AlbWafCustomEndpointKey,
 	AuthorizationCustomEndpointKey,
 	AutomationCustomEndpointKey,
@@ -240,7 +240,7 @@ func setConfigDefaults() {
 	viper.SetDefault(TokenCustomEndpointKey, "")
 	viper.SetDefault(GitCustomEndpointKey, "")
 	viper.SetDefault(IntakeCustomEndpointKey, "")
-	viper.SetDefault(AlbCustomEndpoint, "")
+	viper.SetDefault(AlbCustomEndpointKey, "")
 	viper.SetDefault(AlbWafCustomEndpointKey, "")
 	viper.SetDefault(LogsCustomEndpointKey, "")
 	viper.SetDefault(TelemetryRouterCustomEndpointKey, "")
