@@ -52,7 +52,7 @@ func AuthenticateServiceAccount(p *print.Printer, rt http.RoundTripper, disableW
 		accessToken, err := flow.GetAccessToken()
 		if err != nil {
 			p.Debug(print.ErrorLevel, "get access token: %v", err)
-			return "", "", &errors.ActivateServiceAccountError{}
+			return "", "", &errors.ActivateServiceAccountError{Err: err}
 		}
 
 		serviceAccountKey := flow.GetConfig().ServiceAccountKey
@@ -79,7 +79,7 @@ func AuthenticateServiceAccount(p *print.Printer, rt http.RoundTripper, disableW
 		accessToken, err := flow.GetAccessToken()
 		if err != nil {
 			p.Debug(print.ErrorLevel, "get workload identity access token: %v", err)
-			return "", "", &errors.ActivateServiceAccountError{}
+			return "", "", &errors.ActivateServiceAccountError{Err: err}
 		}
 
 		authFields[ACCESS_TOKEN] = accessToken

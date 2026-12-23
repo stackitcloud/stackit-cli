@@ -280,10 +280,22 @@ func (e *AccessTokenExpiredError) Error() string {
 	return ACCESS_TOKEN_EXPIRED
 }
 
-type ActivateServiceAccountError struct{}
+// ActivateServiceAccountError indicates that the service account activation failed.
+// When the underlying cause is set it is appended to the message, so it is visible without
+// enabling debug verbosity.
+type ActivateServiceAccountError struct {
+	Err error // Optional: underlying error
+}
 
 func (e *ActivateServiceAccountError) Error() string {
-	return FAILED_SERVICE_ACCOUNT_ACTIVATION
+	if e.Err == nil {
+		return FAILED_SERVICE_ACCOUNT_ACTIVATION
+	}
+	return fmt.Sprintf("%s\n\nCause: %v", FAILED_SERVICE_ACCOUNT_ACTIVATION, e.Err)
+}
+
+func (e *ActivateServiceAccountError) Unwrap() error {
+	return e.Err
 }
 
 type SetInexistentProfile struct {
