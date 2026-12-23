@@ -26,13 +26,13 @@ stackit mongodbflex backup update-schedule [flags]
 ### Options
 
 ```
-  -h, --help[=true|false]                  Help for "stackit mongodbflex backup update-schedule"
-      --instance-id string                 Instance ID
-      --schedule string                    Backup schedule, in the cron scheduling system format e.g. '0 0 * * *'
-      --store-daily-backup-days int        Number of days to retain daily backups. Should be less than or equal to the number of days of the selected weekly or monthly value.
-      --store-for-days int                 Number of days to retain backups. Should be less than or equal to the value of the daily backup.
-      --store-monthly-backups-months int   Number of months to retain monthly backups
-      --store-weekly-backup-weeks int      Number of weeks to retain weekly backups. Should be less than or equal to the number of weeks of the selected monthly value.
+  -h, --help[=true|false]                    Help for "stackit mongodbflex backup update-schedule"
+      --instance-id string                   Instance ID
+      --schedule string                      Backup schedule, in the cron scheduling system format e.g. '0 0 * * *'
+      --store-daily-backup-days int32        Number of days to retain daily backups. Should be less than or equal to the number of days of the selected weekly or monthly value.
+      --store-for-days int32                 Number of days to retain backups. Should be less than or equal to the value of the daily backup.
+      --store-monthly-backups-months int32   Number of months to retain monthly backups
+      --store-weekly-backup-weeks int32      Number of weeks to retain weekly backups. Should be less than or equal to the number of weeks of the selected monthly value.
 ```
 
 ### Options inherited from parent commands
