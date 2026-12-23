@@ -1,0 +1,240 @@
+package create
+
+import (
+	"context"
+	"testing"
+
+	"github.com/google/go-cmp/cmp"
+	"github.com/google/go-cmp/cmp/cmpopts"
+	"github.com/google/uuid"
+	identity "github.com/stackitcloud/stackit-sdk-go/services/identity/v1api"
+
+	"github.com/stackitcloud/stackit-cli/internal/pkg/globalflags"
+	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
+	"github.com/stackitcloud/stackit-cli/internal/pkg/testparams"
+	"github.com/stackitcloud/stackit-cli/internal/pkg/testutils"
+	"github.com/stackitcloud/stackit-cli/internal/pkg/utils"
+)
+
+type testCtxKey struct{}
+
+var (
+	testCtx     = context.WithValue(context.Background(), testCtxKey{}, "foo")
+	testClient  = &identity.APIClient{DefaultAPI: &identity.DefaultAPIService{}}
+	testOrgId   = uuid.NewString()
+	testGroupId = uuid.NewString()
+)
+
+func fixtureFlagValues(mods ...func(flagValues map[string]string)) map[string]string {
+	flagValues := map[string]string{
+		organizationIdFlag: testOrgId,
+		displayNameFlag:    "developers",
+	}
+	for _, mod := range mods {
+		mod(flagValues)
+	}
+
+	return flagValues
+}
+
+func fixtureInputModel(mods ...func(model *inputModel)) *inputModel {
+	model := &inputModel{
+		GlobalFlagModel: &globalflags.GlobalFlagModel{
+			Verbosity: globalflags.VerbosityDefault,
+		},
+		OrganizationId: testOrgId,
+		DisplayName:    "developers",
+	}
+	for _, mod := range mods {
+		mod(model)
+	}
+
+	return model
+}
+
+func fixturePayload(mods ...func(payload *identity.CreateGroupPayload)) identity.CreateGroupPayload {
+	var payload identity.CreateGroupPayload
+	payload.SetDisplayName("developers")
+
+	for _, mod := range mods {
+		mod(&payload)
+	}
+
+	return payload
+}
+
+func fixtureRequest(mods ...func(request *identity.ApiCreateGroupRequest)) identity.ApiCreateGroupRequest {
+	request := testClient.DefaultAPI.CreateGroup(testCtx, testOrgId).CreateGroupPayload(fixturePayload())
+	for _, mod := range mods {
+		mod(&request)
+	}
+
+	return request
+}
+
+func fixtureResponse(mods ...func(resp *identity.CreateGroupResponse)) *identity.CreateGroupResponse {
+	resp := &identity.CreateGroupResponse{}
+	resp.SetId(testGroupId)
+
+	for _, mod := range mods {
+		mod(resp)
+	}
+
+	return resp
+}
+
+func TestParseInput(t *testing.T) {
+	tests := []struct {
+		description   string
+		argValues     []string
+		flagValues    map[string]string
+		isValid       bool
+		expectedModel *inputModel
+	}{
+		{
+			description:   "base",
+			flagValues:    fixtureFlagValues(),
+			isValid:       true,
+			expectedModel: fixtureInputModel(),
+		},
+		{
+			description: "all flags specified",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[descriptionFlag] = "Core engineering team"
+			}),
+			isValid: true,
+			expectedModel: fixtureInputModel(func(model *inputModel) {
+				model.Description = utils.Ptr("Core engineering team")
+			}),
+		},
+		{
+			description: "missing organization-id",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				delete(flagValues, organizationIdFlag)
+			}),
+			isValid: false,
+		},
+		{
+			description: "invalid organization-id uuid",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				flagValues[organizationIdFlag] = "not-a-uuid"
+			}),
+			isValid: false,
+		},
+		{
+			description: "missing display-name",
+			flagValues: fixtureFlagValues(func(flagValues map[string]string) {
+				delete(flagValues, displayNameFlag)
+			}),
+			isValid: false,
+		},
+		{
+			description: "unexpected positional arg",
+			argValues:   []string{"extra-arg"},
+			flagValues:  fixtureFlagValues(),
+			isValid:     false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.description, func(t *testing.T) {
+			testutils.TestParseInput(t, NewCmd, parseInput, tt.expectedModel, tt.argValues, tt.flagValues, tt.isValid)
+		})
+	}
+}
+
+func TestBuildRequest(t *testing.T) {
+	tests := []struct {
+		description     string
+		model           *inputModel
+		expectedRequest identity.ApiCreateGroupRequest
+	}{
+		{
+			description:     "base request",
+			model:           fixtureInputModel(),
+			expectedRequest: fixtureRequest(),
+		},
+		{
+			description: "with description",
+			model: fixtureInputModel(func(model *inputModel) {
+				model.Description = utils.Ptr("Core engineering team")
+			}),
+			expectedRequest: fixtureRequest(func(request *identity.ApiCreateGroupRequest) {
+				*request = request.CreateGroupPayload(fixturePayload(func(payload *identity.CreateGroupPayload) {
+					payload.SetDescription("Core engineering team")
+				}))
+			}),
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.description, func(t *testing.T) {
+			actual := buildRequest(testCtx, tt.model, testClient.DefaultAPI)
+
+			diff := cmp.Diff(
+				tt.expectedRequest,
+				actual,
+				cmp.AllowUnexported(identity.ApiCreateGroupRequest{}),
+				cmpopts.IgnoreFields(identity.ApiCreateGroupRequest{}, "ctx", "ApiService"),
+			)
+			if diff != "" {
+				t.Errorf("request mismatch (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
+
+func TestOutputResult(t *testing.T) {
+	tests := []struct {
+		description  string
+		outputFormat string
+		resp         *identity.CreateGroupResponse
+		isValid      bool
+	}{
+		{
+			description:  "nil response",
+			outputFormat: "",
+			resp:         nil,
+			isValid:      false,
+		},
+		{
+			description:  "default output",
+			outputFormat: "",
+			resp:         fixtureResponse(),
+			isValid:      true,
+		},
+		{
+			description:  "pretty output",
+			outputFormat: print.PrettyOutputFormat,
+			resp:         fixtureResponse(),
+			isValid:      true,
+		},
+		{
+			description:  "json output",
+			outputFormat: print.JSONOutputFormat,
+			resp:         fixtureResponse(),
+			isValid:      true,
+		},
+		{
+			description:  "yaml output",
+			outputFormat: print.YAMLOutputFormat,
+			resp:         fixtureResponse(),
+			isValid:      true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.description, func(t *testing.T) {
+			params := testparams.NewTestParams()
+
+			err := outputResult(params.Printer, tt.outputFormat, "developers", tt.resp)
+			if tt.isValid && err != nil {
+				t.Errorf("unexpected error: %v", err)
+			}
+
+			if !tt.isValid && err == nil {
+				t.Errorf("expected error but got none")
+			}
+		})
+	}
+}
