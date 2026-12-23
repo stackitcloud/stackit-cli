@@ -17,7 +17,6 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/pkg/flags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/globalflags"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
-	"github.com/stackitcloud/stackit-cli/internal/pkg/services/resourcemanager/client"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/tables"
 )
 
@@ -62,14 +61,8 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 
 			model.Member = auth.GetProfileEmail(activeProfile)
 
-			// Configure API client
-			apiClient, err := client.ConfigureClient(params.Printer, params.CliVersion)
-			if err != nil {
-				return err
-			}
-
 			// Call API
-			req := buildRequest(ctx, model, apiClient)
+			req := buildRequest(ctx, model, params.Clients.ResourcemanagerV0Client)
 
 			resp, err := req.Execute()
 			if err != nil {
@@ -113,8 +106,8 @@ func parseInput(p *print.Printer, cmd *cobra.Command, _ []string) (*inputModel, 
 	return &model, nil
 }
 
-func buildRequest(ctx context.Context, model *inputModel, apiClient *resourcemanager.APIClient) resourcemanager.ApiListOrganizationsRequest {
-	req := apiClient.DefaultAPI.ListOrganizations(ctx)
+func buildRequest(ctx context.Context, model *inputModel, apiClient resourcemanager.DefaultAPI) resourcemanager.ApiListOrganizationsRequest {
+	req := apiClient.ListOrganizations(ctx)
 
 	req = req.Member(model.Member)
 	if model.Limit != nil {

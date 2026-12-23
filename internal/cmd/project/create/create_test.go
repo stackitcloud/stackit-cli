@@ -329,7 +329,7 @@ func TestBuildRequest(t *testing.T) {
 				t.Setenv("STACKIT_ACCESS_TOKEN", *tt.accessToken)
 			}
 
-			request, err := buildRequest(testCtx, tt.model, testClient)
+			request, err := buildRequest(testCtx, tt.model, testClient.DefaultAPI)
 			if err != nil {
 				if !tt.isValid {
 					return

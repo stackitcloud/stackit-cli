@@ -6,8 +6,6 @@ import (
 
 	"github.com/stackitcloud/stackit-cli/internal/pkg/types"
 
-	rmClient "github.com/stackitcloud/stackit-cli/internal/pkg/services/resourcemanager/client"
-
 	"github.com/spf13/cobra"
 	iaas "github.com/stackitcloud/stackit-sdk-go/services/iaas/v2api"
 
@@ -86,16 +84,11 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 
 			var orgLabel string
 
-			rmApiClient, err := rmClient.ConfigureClient(params.Printer, params.CliVersion)
-			if err == nil {
-				orgLabel, err = rmUtils.GetOrganizationName(ctx, rmApiClient.DefaultAPI, model.OrganizationId)
-				if err != nil {
-					params.Printer.Debug(print.ErrorLevel, "get organization name: %v", err)
+			orgLabel, err = rmUtils.GetOrganizationName(ctx, params.Clients.ResourcemanagerV0Client, model.OrganizationId)
+			if err != nil {
+				params.Printer.Debug(print.ErrorLevel, "get organization name: %v", err)
 
-					orgLabel = model.OrganizationId
-				}
-			} else {
-				params.Printer.Debug(print.ErrorLevel, "configure resource manager client: %v", err)
+				orgLabel = model.OrganizationId
 			}
 
 			if orgLabel == "" {

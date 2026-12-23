@@ -78,7 +78,7 @@ func NewCmd(p *types.CmdParams) *cobra.Command {
 
 			projectLabel := model.ProjectId
 			if len(intakes) == 0 {
-				projectLabel, err = projectname.GetProjectName(ctx, p.Printer, p.CliVersion, cmd)
+				projectLabel, err = projectname.GetProjectName(ctx, p.Printer, p.Clients.ResourcemanagerV0Client, cmd)
 				if err != nil {
 					p.Printer.Debug(print.ErrorLevel, "get project name: %v", err)
 				}

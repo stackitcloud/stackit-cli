@@ -83,7 +83,7 @@ func NewCmd(params *types.CmdParams) *cobra.Command {
 				resp.Gateways = resp.Gateways[:*model.Limit]
 			}
 
-			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.CliVersion, cmd)
+			projectLabel, err := projectname.GetProjectName(ctx, params.Printer, params.Clients.ResourcemanagerV0Client, cmd)
 			if err != nil || projectLabel == "" {
 				projectLabel = model.ProjectId
 			}
