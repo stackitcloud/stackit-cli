@@ -51,6 +51,7 @@ func TestDuplicateFlags(t *testing.T) {
 		input string
 		want  string
 	}{
+		{"completion bash -h --help=false", "help"},
 		{"ls -aa", "all"},
 		{"list -a --all=false", "all"},
 		{"list --limit 1 --limit=1", "limit"},
@@ -134,5 +135,31 @@ func TestExecuteCompletionRequest(t *testing.T) {
 				t.Fatalf("success = %v, stdout = %q, stderr = %q", ok, stdout.String(), stderr.String())
 			}
 		})
+	}
+}
+
+func TestExecuteHelpBeforeCompletionShell(t *testing.T) {
+	for _, shell := range []string{"bash", "zsh", "fish", "powershell"} {
+		for _, flags := range []string{"", " --region=A --region=B"} {
+			input := "completion -h " + shell + " --no-descriptions" + flags + " --help=false"
+			t.Run(input, func(t *testing.T) {
+				var stdout bytes.Buffer
+
+				args := strings.Fields(input)
+				root := NewRootCmd(&types.CmdParams{
+					Printer: print.NewPrinter(nil, &stdout, io.Discard),
+					Args:    args,
+				})
+
+				if err := checkDuplicateFlags(root, args); err != nil {
+					t.Fatal(err)
+				}
+
+				err := root.Execute()
+				if err == nil || err.Error() != "unknown flag: --no-descriptions" || stdout.Len() != 0 {
+					t.Fatalf("error = %v, stdout bytes = %d", err, stdout.Len())
+				}
+			})
+		}
 	}
 }

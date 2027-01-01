@@ -255,12 +255,15 @@ func checkDuplicateFlags(root *cobra.Command, argv []string) error {
 		return nil
 	}
 
-	target.InitDefaultHelpFlag()
-
 	fs := pflag.NewFlagSet(target.Name(), pflag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	fs.SetNormalizeFunc(target.Flags().GetNormalizeFunc())
 	fs.AddFlagSet(target.Flags())
+
+	// Adding help to the command can change how Cobra resolves it on the next Find.
+	if fs.Lookup("help") == nil {
+		fs.BoolP("help", "h", false, "")
+	}
 
 	seen := make(map[*pflag.Flag]bool)
 
