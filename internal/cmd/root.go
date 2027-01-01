@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"fmt"
+	"io"
 	"strings"
 	"time"
 
@@ -53,6 +54,7 @@ import (
 	"github.com/stackitcloud/stackit-cli/internal/pkg/types"
 
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 	"github.com/spf13/viper"
 )
 
@@ -228,13 +230,61 @@ func traverseCommands(c *cobra.Command, f func(*cobra.Command)) {
 	}
 }
 
+// checkDuplicateFlags counts occurrences before pflag can overwrite scalar values.
+// ParseAll uses pflag's own argument rules without calling Value.Set (which may read files).
+func checkDuplicateFlags(root *cobra.Command, argv []string) error {
+	target, remaining, err := root.Find(argv)
+	if err != nil || target.DisableFlagParsing {
+		return nil
+	}
+
+	fs := pflag.NewFlagSet(target.Name(), pflag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	fs.SetNormalizeFunc(target.Flags().GetNormalizeFunc())
+	fs.AddFlagSet(target.Flags())
+
+	seen := make(map[*pflag.Flag]bool)
+
+	var duplicate error
+
+	// Leave unknown flags and missing values to Cobra's normal error handling.
+	_ = fs.ParseAll(remaining, func(f *pflag.Flag, _ string) error {
+		// STACKIT's custom slice flags also report the pflag type "stringSlice".
+		kind := f.Value.Type()
+		if strings.HasSuffix(kind, "Slice") {
+			return nil
+		}
+
+		switch kind {
+		case "stringArray", "stringToString", "stringToInt", "stringToInt64", "count":
+			return nil
+		}
+
+		if seen[f] {
+			duplicate = fmt.Errorf("flag --%s may only be specified once", f.Name)
+
+			return duplicate
+		}
+
+		seen[f] = true
+
+		return nil
+	})
+
+	return duplicate
+}
+
 // Execute executes the RootCmd and returns true on success and false on failure.
 func Execute(params *types.CmdParams) bool {
 	cmd := NewRootCmd(params)
 
 	p := params.Printer
 
-	err := cmd.Execute()
+	err := checkDuplicateFlags(cmd, params.Args)
+	if err == nil {
+		err = cmd.Execute()
+	}
+
 	if err != nil {
 		err := beautifyUnknownAndMissingCommandsError(cmd, err, params.Args)
 		p.Debug(print.ErrorLevel, "execute command: %v", err)
