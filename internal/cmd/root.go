@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 	"time"
 
@@ -233,10 +234,28 @@ func traverseCommands(c *cobra.Command, f func(*cobra.Command)) {
 // checkDuplicateFlags counts occurrences before pflag can overwrite scalar values.
 // ParseAll uses pflag's own argument rules without calling Value.Set (which may read files).
 func checkDuplicateFlags(root *cobra.Command, argv []string) error {
+	// Cobra normally adds completion commands in ExecuteC, after this check.
+	root.InitDefaultCompletionCmd(argv...)
+
+	// The hidden request command has no public initializer. Let Find resolve
+	// it (including global flags and aliases), then leave execution to Cobra.
+	if slices.Contains(argv, cobra.ShellCompRequestCmd) || slices.Contains(argv, cobra.ShellCompNoDescRequestCmd) {
+		request := &cobra.Command{
+			Use:                cobra.ShellCompRequestCmd,
+			Aliases:            []string{cobra.ShellCompNoDescRequestCmd},
+			DisableFlagParsing: true,
+		}
+
+		root.AddCommand(request)
+		defer root.RemoveCommand(request)
+	}
+
 	target, remaining, err := root.Find(argv)
 	if err != nil || target.DisableFlagParsing {
 		return nil
 	}
+
+	target.InitDefaultHelpFlag()
 
 	fs := pflag.NewFlagSet(target.Name(), pflag.ContinueOnError)
 	fs.SetOutput(io.Discard)

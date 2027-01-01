@@ -55,6 +55,10 @@ func TestDuplicateFlags(t *testing.T) {
 		{"list -a --all=false", "all"},
 		{"list --limit 1 --limit=1", "limit"},
 		{"-ojson ls --output yaml", "output"},
+		{"-o __complete ls --output yaml", "output"},
+		{"ls --unknown -aa", ""},
+		{"ls -aa --unknown", "all"},
+		{"completion bash -h --no-descriptions --no-descriptions", "no-descriptions"},
 		{"list --name= --name private", "name"},
 		{"list --name --all -a", ""},
 		{"list -o-a -a -- -a --output", ""},
@@ -88,5 +92,47 @@ func BenchmarkCheckDuplicateFlags(b *testing.B) {
 		if err := checkDuplicateFlags(root, argv); err != nil {
 			b.Fatal(err)
 		}
+	}
+}
+
+func TestExecuteCompletionFlags(t *testing.T) {
+	for _, shell := range []string{"bash", "zsh", "fish", "powershell"} {
+		for _, tt := range []struct {
+			flags string
+			want  string
+		}{
+			{"--no-descriptions --no-descriptions=false", "no-descriptions"},
+			{"--no-descriptions --region=A --region=B", "region"},
+			{"--region=A --region=B --no-descriptions", "region"},
+		} {
+			input := "completion " + shell + " " + tt.flags
+			t.Run(input, func(t *testing.T) {
+				var stderr bytes.Buffer
+
+				ok := Execute(&types.CmdParams{
+					Printer: print.NewPrinter(nil, io.Discard, &stderr),
+					Args:    strings.Fields(input),
+				})
+				if ok || !strings.Contains(stderr.String(), "flag --"+tt.want+" may only be specified once") {
+					t.Fatalf("success = %v, stderr = %q", ok, stderr.String())
+				}
+			})
+		}
+	}
+}
+
+func TestExecuteCompletionRequest(t *testing.T) {
+	for _, request := range []string{cobra.ShellCompRequestCmd, cobra.ShellCompNoDescRequestCmd} {
+		t.Run(request, func(t *testing.T) {
+			var stdout, stderr bytes.Buffer
+
+			ok := Execute(&types.CmdParams{
+				Printer: print.NewPrinter(nil, &stdout, &stderr),
+				Args:    []string{request, "image", "list", "--region", "A", "--region", "B", "--la"},
+			})
+			if !ok || !strings.Contains(stdout.String(), "--label-selector") {
+				t.Fatalf("success = %v, stdout = %q, stderr = %q", ok, stdout.String(), stderr.String())
+			}
+		})
 	}
 }
